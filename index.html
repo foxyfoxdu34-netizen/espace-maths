@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Espace maths</title>
+<meta name="claude:search" content="Espace de suivi pour une professeure de maths en cours particuliers. Elle se connecte, ajoute ses élèves avec leur classe du CP à la terminale et voit leur liste. Page sobre, cartes blanches sur fond clair.">
+<style>
+  :root { --fond:#f6f7f9; --carte:#fff; --texte:#1d2330; --doux:#5b6475; --accent:#2457c5; --ligne:#e2e5eb; --erreur:#b42318; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--fond); color:var(--texte); }
+  main { max-width:720px; margin:0 auto; padding:32px 20px; }
+  h1 { font-size:1.6rem; margin:0 0 4px; }
+  h2 { font-size:1.1rem; margin:0 0 12px; }
+  .sous { color:var(--doux); margin:0 0 24px; }
+  .carte { background:var(--carte); border:1px solid var(--ligne); border-radius:12px; padding:20px; margin-bottom:20px; }
+  label { display:block; font-size:.9rem; color:var(--doux); margin-bottom:4px; }
+  input, select { width:100%; padding:10px 12px; border:1px solid var(--ligne); border-radius:8px; font:inherit; background:#fff; }
+  .champ { margin-bottom:14px; }
+  .ligne { display:grid; grid-template-columns:1fr 1fr 120px auto; gap:10px; align-items:end; }
+  button { padding:10px 16px; border:0; border-radius:8px; background:var(--accent); color:#fff; font:inherit; cursor:pointer; }
+  button.discret { background:transparent; color:var(--doux); padding:6px 10px; }
+  button.discret:hover { color:var(--erreur); }
+  .entete { display:flex; justify-content:space-between; align-items:start; gap:12px; }
+  .bandeau { background:#fff7e0; border:1px solid #f1d58a; border-radius:8px; padding:10px 14px; font-size:.9rem; margin-bottom:20px; }
+  .erreur { color:var(--erreur); font-size:.9rem; min-height:1.2em; margin:8px 0 0; }
+  ul.eleves { list-style:none; margin:0; padding:0; }
+  ul.eleves li { display:flex; align-items:center; gap:12px; padding:10px 0; border-top:1px solid var(--ligne); }
+  ul.eleves li:first-child { border-top:0; }
+  .classe { font-size:.8rem; font-weight:600; background:#e8eefb; color:var(--accent); border-radius:999px; padding:2px 10px; min-width:48px; text-align:center; }
+  .nom { flex:1; }
+  .vide { color:var(--doux); }
+  [hidden] { display:none !important; }
+  @media (max-width:600px) { .ligne { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <div id="bandeau-essai" class="bandeau" hidden>
+    Mode essai : Supabase n'est pas encore relié. Les données restent dans ce navigateur.
+  </div>
+
+  <!-- Connexion -->
+  <section id="vue-connexion" hidden>
+    <h1>Espace maths</h1>
+    <p class="sous">Connectez-vous pour accéder à votre espace.</p>
+    <form id="form-connexion" class="carte">
+      <div class="champ">
+        <label for="email">Adresse e-mail</label>
+        <input id="email" type="email" autocomplete="username" required>
+      </div>
+      <div class="champ">
+        <label for="mdp">Mot de passe</label>
+        <input id="mdp" type="password" autocomplete="current-password" required>
+      </div>
+      <button type="submit">Se connecter</button>
+      <p id="erreur-connexion" class="erreur"></p>
+    </form>
+  </section>
+
+  <!-- Espace prof -->
+  <section id="vue-prof" hidden>
+    <div class="entete">
+      <div>
+        <h1>Mes élèves</h1>
+        <p class="sous" id="qui"></p>
+      </div>
+      <button class="discret" id="deconnexion" type="button">Se déconnecter</button>
+    </div>
+
+    <form id="form-eleve" class="carte">
+      <h2>Ajouter un élève</h2>
+      <div class="ligne">
+        <div><label for="prenom">Prénom</label><input id="prenom" required></div>
+        <div><label for="nom">Nom</label><input id="nom"></div>
+        <div><label for="classe">Classe</label><select id="classe" required></select></div>
+        <button type="submit">Ajouter</button>
+      </div>
+      <p id="erreur-eleve" class="erreur"></p>
+    </form>
+
+    <div class="carte">
+      <h2 id="titre-liste">Liste</h2>
+      <ul id="liste" class="eleves"></ul>
+    </div>
+  </section>
+</main>
+
+<script type="module">
+// Valeurs publiques du projet Supabase (Project Settings > API). Les données sont protégées par les règles RLS.
+const SUPABASE_URL = "https://yjfhbdssgavxxlmznsoz.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_FrRlgpeemlxOpSJof9pg3A_uQFPq0Rk";
+
+const CLASSES = ["CP","CE1","CE2","CM1","CM2","6e","5e","4e","3e","2nde","1re","Tle"];
+const $ = (id) => document.getElementById(id);
+
+// ---- Accès aux données : Supabase si configuré, sinon mode essai local ----
+async function creerDonnees() {
+  if (SUPABASE_URL && SUPABASE_ANON_KEY) {
+    const { createClient } = await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm");
+    const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const ok = (r) => { if (r.error) throw r.error; return r.data; };
+    return {
+      async utilisateur() { return (await sb.auth.getSession()).data.session?.user ?? null; },
+      async connexion(email, mdp) { return ok(await sb.auth.signInWithPassword({ email, password: mdp })).user; },
+      async deconnexion() { await sb.auth.signOut(); },
+      async eleves() { return ok(await sb.from("eleves").select("*")); },
+      async ajouter(e) { ok(await sb.from("eleves").insert(e)); },
+      async supprimer(id) { ok(await sb.from("eleves").delete().eq("id", id)); },
+    };
+  }
+  $("bandeau-essai").hidden = false;
+  const lire = (k, d) => JSON.parse(localStorage.getItem(k) ?? JSON.stringify(d));
+  const ecrire = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+  return {
+    async utilisateur() { return lire("essai-user", null); },
+    async connexion(email) { const u = { email }; ecrire("essai-user", u); return u; },
+    async deconnexion() { localStorage.removeItem("essai-user"); },
+    async eleves() { return lire("essai-eleves", []); },
+    async ajouter(e) { ecrire("essai-eleves", [...lire("essai-eleves", []), { id: crypto.randomUUID(), ...e }]); },
+    async supprimer(id) { ecrire("essai-eleves", lire("essai-eleves", []).filter((e) => e.id !== id)); },
+  };
+}
+
+const donnees = await creerDonnees();
+
+$("classe").innerHTML = '<option value="">—</option>' + CLASSES.map((c) => `<option>${c}</option>`).join("");
+
+function montrer(vue) {
+  $("vue-connexion").hidden = vue !== "connexion";
+  $("vue-prof").hidden = vue !== "prof";
+}
+
+async function afficherProf(user) {
+  $("qui").textContent = `Compte : ${user.email}`;
+  montrer("prof");
+  await rafraichir();
+}
+
+async function rafraichir() {
+  const liste = $("liste");
+  liste.replaceChildren();
+  let eleves;
+  try {
+    eleves = (await donnees.eleves()).sort((a, b) =>
+      CLASSES.indexOf(a.classe) - CLASSES.indexOf(b.classe) || a.prenom.localeCompare(b.prenom));
+  }
+  catch (e) { $("erreur-eleve").textContent = "Impossible de charger les élèves : " + e.message; return; }
+  $("titre-liste").textContent = `Liste (${eleves.length} élève${eleves.length > 1 ? "s" : ""})`;
+  if (!eleves.length) {
+    const li = document.createElement("li");
+    li.className = "vide";
+    li.textContent = "Aucun élève pour l'instant.";
+    liste.append(li);
+    return;
+  }
+  for (const e of eleves) {
+    const li = document.createElement("li");
+    const classe = document.createElement("span");
+    classe.className = "classe"; classe.textContent = e.classe;
+    const nom = document.createElement("span");
+    nom.className = "nom"; nom.textContent = `${e.prenom} ${e.nom}`.trim();
+    const suppr = document.createElement("button");
+    suppr.className = "discret"; suppr.type = "button"; suppr.textContent = "Retirer";
+    suppr.addEventListener("click", async () => {
+      if (suppr.dataset.sur !== "1") { suppr.dataset.sur = "1"; suppr.textContent = "Confirmer le retrait"; return; }
+      try { await donnees.supprimer(e.id); await rafraichir(); }
+      catch (err) { $("erreur-eleve").textContent = err.message; }
+    });
+    li.append(classe, nom, suppr);
+    liste.append(li);
+  }
+}
+
+$("form-connexion").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  $("erreur-connexion").textContent = "";
+  try { await afficherProf(await donnees.connexion($("email").value.trim(), $("mdp").value)); }
+  catch (e) { $("erreur-connexion").textContent = "Connexion refusée : vérifiez l'e-mail et le mot de passe."; }
+});
+
+$("form-eleve").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  $("erreur-eleve").textContent = "";
+  const eleve = { prenom: $("prenom").value.trim(), nom: $("nom").value.trim(), classe: $("classe").value };
+  if (!eleve.prenom || !eleve.classe) return;
+  try { await donnees.ajouter(eleve); ev.target.reset(); $("prenom").focus(); await rafraichir(); }
+  catch (e) { $("erreur-eleve").textContent = "Ajout impossible : " + e.message; }
+});
+
+$("deconnexion").addEventListener("click", async () => { await donnees.deconnexion(); montrer("connexion"); });
+
+const user = await donnees.utilisateur();
+if (user) await afficherProf(user); else montrer("connexion");
+</script>
+</body>
+</html>
