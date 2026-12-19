@@ -29,6 +29,10 @@ const LISTE = [
   ["Tle", "Maths expertes : arithmétique", "Divisibilité et congruences", "Tle/divisibilite-congruences.md"],
   ["Tle", "Maths expertes : arithmétique", "PGCD, théorèmes de Bézout et de Gauss", "Tle/pgcd-bezout-gauss.md"],
   ["Tle", "Maths expertes : arithmétique", "Nombres premiers", "Tle/nombres-premiers.md"],
+  ["Tle", "Maths expertes : graphes et matrices", "Graphes", "Tle/graphes.md"],
+  ["Tle", "Maths expertes : graphes et matrices", "Matrices et calcul matriciel", "Tle/matrices.md"],
+  ["Tle", "Maths expertes : graphes et matrices", "Suites de matrices", "Tle/suites-matrices.md"],
+  ["Tle", "Maths expertes : graphes et matrices", "Chaînes de Markov", "Tle/chaines-markov.md"],
 ];
 
 const dossier = new URL(".", import.meta.url).pathname;

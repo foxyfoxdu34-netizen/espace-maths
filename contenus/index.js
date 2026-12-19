@@ -26,4 +26,8 @@ export const CONTENUS = {
   "tle|maths-expertes-arithmetique|divisibilite-et-congruences": "contenus/Tle/divisibilite-congruences.md",
   "tle|maths-expertes-arithmetique|pgcd-theoremes-de-bezout-et-de-gauss": "contenus/Tle/pgcd-bezout-gauss.md",
   "tle|maths-expertes-arithmetique|nombres-premiers": "contenus/Tle/nombres-premiers.md",
+  "tle|maths-expertes-graphes-et-matrices|graphes": "contenus/Tle/graphes.md",
+  "tle|maths-expertes-graphes-et-matrices|matrices-et-calcul-matriciel": "contenus/Tle/matrices.md",
+  "tle|maths-expertes-graphes-et-matrices|suites-de-matrices": "contenus/Tle/suites-matrices.md",
+  "tle|maths-expertes-graphes-et-matrices|chaines-de-markov": "contenus/Tle/chaines-markov.md",
 };
