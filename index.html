@@ -81,6 +81,27 @@
   .statuts button[aria-pressed="true"].s-non_vue { background:#e2e5eb; color:var(--texte); }
   .statuts button[aria-pressed="true"].s-en_cours { background:#e0a100; color:#fff; }
   .statuts button[aria-pressed="true"].s-acquise { background:var(--ok); color:#fff; }
+  .notion a.lien-notion { color:var(--accent); text-decoration:none; font-weight:500; }
+  .notion a.lien-notion:hover { text-decoration:underline; }
+  .onglets { display:flex; gap:6px; flex-wrap:wrap; border-bottom:1px solid var(--ligne); margin-bottom:20px; }
+  .onglets button { background:none; color:var(--doux); border-radius:8px 8px 0 0; padding:10px 14px; border-bottom:3px solid transparent; }
+  .onglets button[aria-selected="true"] { color:var(--accent); border-bottom-color:var(--accent); font-weight:600; }
+  .contenu { line-height:1.65; }
+  .contenu h2 { font-size:1.2rem; margin:28px 0 10px; }
+  .contenu h2:first-child { margin-top:0; }
+  .contenu h3 { font-size:1.05rem; margin:24px 0 8px; }
+  .contenu blockquote { margin:14px 0; padding:10px 16px; background:#f1f5fe; border-left:4px solid var(--accent); border-radius:0 8px 8px 0; }
+  .contenu blockquote p { margin:6px 0; }
+  .contenu table { border-collapse:collapse; margin:10px 0 16px; font-size:.95rem; display:block; overflow-x:auto; }
+  .contenu th, .contenu td { border:1px solid var(--ligne); padding:6px 10px; text-align:center; }
+  .contenu th { background:#f6f7f9; }
+  .contenu pre { background:#1d2330; color:#f6f7f9; padding:12px 14px; border-radius:8px; overflow-x:auto; font-size:.9rem; }
+  .contenu details { margin:8px 0 18px; border:1px solid var(--ligne); border-radius:8px; padding:8px 12px; background:#fbfcfe; }
+  .contenu details summary { cursor:pointer; color:var(--accent); font-weight:600; }
+  .contenu ol > li details { display:inline-block; margin:2px 0 8px 8px; padding:2px 10px; vertical-align:top; }
+  .contenu ol > li { margin-bottom:6px; }
+  .contenu .katex-display { overflow-x:auto; overflow-y:hidden; padding:4px 0; }
+  .etoiles { color:#e0a100; letter-spacing:1px; }
   [hidden] { display:none !important; }
   @media (max-width:600px) { .ligne, .deux { grid-template-columns:1fr; } }
 </style>
@@ -233,6 +254,20 @@
       <ul id="seances" class="seances" tabindex="0" aria-label="Séances, de la plus ancienne à la plus récente"></ul>
     </div>
   </section>
+  <!-- Contenu d'une notion -->
+  <section id="vue-notion" hidden>
+    <a class="retour" id="retour-notion" href="#">← Retour</a>
+    <div class="entete">
+      <div>
+        <h1 id="notion-titre"></h1>
+        <p class="sous"><span id="notion-classe" class="classe"></span> <span id="notion-domaine"></span></p>
+      </div>
+    </div>
+    <div class="carte">
+      <div class="onglets" role="tablist" id="onglets"></div>
+      <div class="contenu" id="notion-contenu">Chargement…</div>
+    </div>
+  </section>
 </main>
 
 <script>
@@ -253,6 +288,7 @@ const SUPABASE_ANON_KEY = "sb_publishable_FrRlgpeemlxOpSJof9pg3A_uQFPq0Rk";
 const ESSAI = new URLSearchParams(location.search).has("essai") || !SUPABASE_URL;
 
 import { NOTIONS, idNotion, STATUTS } from "./notions.js";
+import { CONTENUS } from "./contenus/index.js";
 
 const CLASSES = ["CP","CE1","CE2","CM1","CM2","6e","5e","4e","3e","2nde","1re","Tle"];
 const $ = (id) => document.getElementById(id);
@@ -342,7 +378,7 @@ let estProf = false;
 $("classe").innerHTML = '<option value="">—</option>' + CLASSES.map((c) => `<option>${c}</option>`).join("");
 
 function montrer(vue) {
-  for (const v of ["connexion", "prof", "fiche", "inconnu"]) $("vue-" + v).hidden = v !== vue;
+  for (const v of ["connexion", "prof", "fiche", "inconnu", "notion"]) $("vue-" + v).hidden = v !== vue;
 }
 
 function aujourdhui() {
@@ -375,6 +411,8 @@ async function detecterRole() {
 // ---- Routage : #eleve-<id> ouvre une fiche, sinon la liste ----
 async function router() {
   if (!utilisateur) { montrer("connexion"); return; }
+  const n = location.hash.match(/^#notion-(.+)$/);
+  if (n) { await afficherNotion(decodeURIComponent(n[1])); return; }
   if (moiEleve) { await afficherEspaceEleve(); return; }
   if (!estProf) { $("inconnu-email").textContent = utilisateur.email; montrer("inconnu"); return; }
   const m = location.hash.match(/^#eleve-(.+)$/);
@@ -497,7 +535,13 @@ async function afficherNotions() {
       const id = ids[i];
       const ligne = document.createElement("div");
       ligne.className = "notion";
-      const nom = document.createElement("span");
+      let nom;
+      if (CONTENUS[id]) {
+        nom = document.createElement("a");
+        nom.className = "lien-notion";
+        nom.href = "#notion-" + encodeURIComponent(id);
+        nom.addEventListener("click", () => { retourNotion = location.hash || "#"; });
+      } else nom = document.createElement("span");
       nom.textContent = n;
       if (moiEleve) {
         const st = statuts[id] ?? "non_vue";
@@ -612,6 +656,98 @@ async function afficherSeances() {
   ul.scrollLeft = ul.scrollWidth;
   ul.style.scrollBehavior = "";
   majFleches();
+}
+
+// ---- Contenu d'une notion : cours, exercices, automatismes, fiches méthodes ----
+let retourNotion = "#";
+const PARTIES = ["Cours", "Exercices", "Automatismes", "Fiches méthodes"];
+const cacheContenus = {};
+
+function chargerScript(src) {
+  return new Promise((ok, ko) => {
+    if (document.querySelector(`script[src="${src}"]`)) return ok();
+    const sc = document.createElement("script");
+    sc.src = src; sc.onload = ok; sc.onerror = () => ko(new Error("chargement impossible : " + src));
+    document.head.append(sc);
+  });
+}
+
+let biblios = null;
+function chargerBiblios() {
+  if (!biblios) {
+    const css = document.createElement("link");
+    css.rel = "stylesheet"; css.href = "https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css";
+    document.head.append(css);
+    biblios = Promise.all([
+      chargerScript("https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js"),
+      chargerScript("https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"),
+    ]);
+  }
+  return biblios;
+}
+
+// Markdown + formules : on met les formules de côté avant Markdown, puis on les rend avec KaTeX.
+function rendre(md) {
+  const formules = [];
+  const garde = (tex, bloc) => { formules.push([tex, bloc]); return `@@F${formules.length - 1}@@`; };
+  md = md.replace(/\$\$([\s\S]+?)\$\$/g, (_, t) => garde(t, true))
+         .replace(/\$([^$\n]+?)\$/g, (_, t) => garde(t, false));
+  let html = window.marked.parse(md);
+  html = html.replace(/@@F(\d+)@@/g, (_, i) => {
+    const [tex, bloc] = formules[+i];
+    try { return window.katex.renderToString(tex, { displayMode: bloc, throwOnError: false }); }
+    catch { return tex; }
+  });
+  // Étoiles de difficulté en couleur
+  return html.replace(/([★☆]{5})/g, '<span class="etoiles" aria-label="difficulté">$1</span>');
+}
+
+function trouverNotion(id) {
+  for (const [classe, domaines] of Object.entries(NOTIONS))
+    for (const [d, ns] of domaines)
+      for (const n of ns) if (idNotion(classe, d, n) === id) return { classe, domaine: d, notion: n };
+  return null;
+}
+
+async function afficherNotion(id) {
+  const info = trouverNotion(id);
+  if (!info || !CONTENUS[id]) { location.hash = ""; return; }
+  $("retour-notion").href = retourNotion;
+  $("retour-notion").textContent = moiEleve ? "← Mon espace" : "← Retour à la fiche";
+  $("notion-titre").textContent = info.notion;
+  $("notion-classe").textContent = info.classe;
+  $("notion-domaine").textContent = info.domaine;
+  montrer("notion");
+  window.scrollTo(0, 0);
+  const zone = $("notion-contenu");
+  zone.textContent = "Chargement…";
+  let parties;
+  try {
+    await chargerBiblios();
+    if (!cacheContenus[id]) {
+      const r = await fetch(CONTENUS[id]);
+      if (!r.ok) throw new Error("contenu introuvable");
+      cacheContenus[id] = await r.text();
+    }
+    parties = {};
+    for (const bloc of cacheContenus[id].split(/^# /m).slice(1)) {
+      const fin = bloc.indexOf("\n");
+      parties[bloc.slice(0, fin).trim()] = bloc.slice(fin + 1);
+    }
+  } catch (err) { zone.textContent = "Impossible d'afficher ce contenu : " + err.message; return; }
+  const onglets = $("onglets");
+  onglets.replaceChildren();
+  const ouvrir = (nomPartie) => {
+    for (const b of onglets.children) b.setAttribute("aria-selected", String(b.textContent === nomPartie));
+    zone.innerHTML = rendre(parties[nomPartie] ?? "");
+  };
+  for (const nomPartie of PARTIES.filter((x) => parties[x])) {
+    const b = document.createElement("button");
+    b.type = "button"; b.setAttribute("role", "tab"); b.textContent = nomPartie;
+    b.addEventListener("click", () => ouvrir(nomPartie));
+    onglets.append(b);
+  }
+  ouvrir(PARTIES.find((x) => parties[x]));
 }
 
 // ---- Flèches du ruban ----
