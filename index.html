@@ -4,40 +4,51 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Espace maths</title>
-<meta name="claude:search" content="Espace de suivi pour une professeure de maths en cours particuliers. Elle se connecte, ajoute ses élèves avec leur classe du CP à la terminale et voit leur liste. Page sobre, cartes blanches sur fond clair.">
+<meta name="claude:search" content="Espace de suivi pour une professeure de maths en cours particuliers. Elle se connecte, ajoute ses élèves avec leur classe du CP à la terminale, ouvre la fiche de chacun pour noter ses objectifs et tenir le journal des séances. Page sobre, cartes blanches sur fond clair.">
 <style>
-  :root { --fond:#f6f7f9; --carte:#fff; --texte:#1d2330; --doux:#5b6475; --accent:#2457c5; --ligne:#e2e5eb; --erreur:#b42318; }
-  * { box-sizing: border-box; }
+  :root { --fond:#f6f7f9; --carte:#fff; --texte:#1d2330; --doux:#5b6475; --accent:#2457c5; --ligne:#e2e5eb; --erreur:#b42318; --ok:#1a7f4b; }
+  * { box-sizing: border-box; min-width:0; }
   body { margin:0; font:16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--fond); color:var(--texte); }
-  main { max-width:720px; margin:0 auto; padding:32px 20px; }
+  main { max-width:760px; margin:0 auto; padding:32px 20px; }
   h1 { font-size:1.6rem; margin:0 0 4px; }
   h2 { font-size:1.1rem; margin:0 0 12px; }
   .sous { color:var(--doux); margin:0 0 24px; }
   .carte { background:var(--carte); border:1px solid var(--ligne); border-radius:12px; padding:20px; margin-bottom:20px; }
   label { display:block; font-size:.9rem; color:var(--doux); margin-bottom:4px; }
-  input, select { width:100%; padding:10px 12px; border:1px solid var(--ligne); border-radius:8px; font:inherit; background:#fff; }
+  input, select, textarea { width:100%; padding:10px 12px; border:1px solid var(--ligne); border-radius:8px; font:inherit; background:#fff; color:inherit; }
+  textarea { resize:vertical; min-height:70px; }
   .champ { margin-bottom:14px; }
   .ligne { display:grid; grid-template-columns:1fr 1fr 120px auto; gap:10px; align-items:end; }
+  .deux { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
   button { padding:10px 16px; border:0; border-radius:8px; background:var(--accent); color:#fff; font:inherit; cursor:pointer; }
   button.discret { background:transparent; color:var(--doux); padding:6px 10px; }
   button.discret:hover { color:var(--erreur); }
+  a { color:var(--accent); }
   .entete { display:flex; justify-content:space-between; align-items:start; gap:12px; }
   .bandeau { background:#fff7e0; border:1px solid #f1d58a; border-radius:8px; padding:10px 14px; font-size:.9rem; margin-bottom:20px; }
   .erreur { color:var(--erreur); font-size:.9rem; min-height:1.2em; margin:8px 0 0; }
-  ul.eleves { list-style:none; margin:0; padding:0; }
+  .info { color:var(--ok); font-size:.9rem; margin-left:10px; }
+  ul.eleves, ul.seances { list-style:none; margin:0; padding:0; }
   ul.eleves li { display:flex; align-items:center; gap:12px; padding:10px 0; border-top:1px solid var(--ligne); }
-  ul.eleves li:first-child { border-top:0; }
+  ul.eleves li:first-child, ul.seances li:first-child { border-top:0; }
+  ul.eleves a.nom { flex:1; text-decoration:none; color:inherit; font-weight:500; }
+  ul.eleves a.nom:hover { color:var(--accent); text-decoration:underline; }
   .classe { font-size:.8rem; font-weight:600; background:#e8eefb; color:var(--accent); border-radius:999px; padding:2px 10px; min-width:48px; text-align:center; }
-  .nom { flex:1; }
+  ul.seances li { padding:14px 0; border-top:1px solid var(--ligne); }
+  .seance-tete { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+  .date { font-weight:600; }
+  .bloc { margin:6px 0 0; white-space:pre-wrap; }
+  .bloc b { font-weight:600; color:var(--doux); font-size:.85rem; display:block; }
+  .retour { display:inline-block; margin-bottom:16px; text-decoration:none; }
   .vide { color:var(--doux); }
   [hidden] { display:none !important; }
-  @media (max-width:600px) { .ligne { grid-template-columns:1fr; } }
+  @media (max-width:600px) { .ligne, .deux { grid-template-columns:1fr; } }
 </style>
 </head>
 <body>
 <main>
   <div id="bandeau-essai" class="bandeau" hidden>
-    Mode essai : Supabase n'est pas encore relié. Les données restent dans ce navigateur.
+    Mode essai : les données restent dans ce navigateur, rien n'est envoyé en ligne.
   </div>
 
   <!-- Connexion -->
@@ -58,14 +69,14 @@
     </form>
   </section>
 
-  <!-- Espace prof -->
+  <!-- Liste des élèves -->
   <section id="vue-prof" hidden>
     <div class="entete">
       <div>
         <h1>Mes élèves</h1>
         <p class="sous" id="qui"></p>
       </div>
-      <button class="discret" id="deconnexion" type="button">Se déconnecter</button>
+      <button class="discret deconnexion" type="button">Se déconnecter</button>
     </div>
 
     <form id="form-eleve" class="carte">
@@ -84,19 +95,72 @@
       <ul id="liste" class="eleves"></ul>
     </div>
   </section>
+
+  <!-- Fiche d'un élève -->
+  <section id="vue-fiche" hidden>
+    <a class="retour" href="#">← Mes élèves</a>
+    <div class="entete">
+      <div>
+        <h1 id="fiche-nom"></h1>
+        <p class="sous"><span id="fiche-classe" class="classe"></span></p>
+      </div>
+      <button class="discret deconnexion" type="button">Se déconnecter</button>
+    </div>
+
+    <form id="form-objectifs" class="carte">
+      <h2>Objectifs et remarques</h2>
+      <div class="champ">
+        <label for="objectifs">Ce que l'élève vise, ses points forts et ses difficultés</label>
+        <textarea id="objectifs" rows="4"></textarea>
+      </div>
+      <button type="submit">Enregistrer</button><span id="objectifs-ok" class="info"></span>
+      <p id="erreur-objectifs" class="erreur"></p>
+    </form>
+
+    <form id="form-seance" class="carte">
+      <h2>Nouvelle séance</h2>
+      <div class="champ" style="max-width:220px">
+        <label for="s-date">Date</label>
+        <input id="s-date" type="date" required>
+      </div>
+      <div class="champ">
+        <label for="s-travail">Ce qui a été travaillé</label>
+        <textarea id="s-travail" rows="3" required></textarea>
+      </div>
+      <div class="deux">
+        <div class="champ">
+          <label for="s-obs">Observations</label>
+          <textarea id="s-obs" rows="3"></textarea>
+        </div>
+        <div class="champ">
+          <label for="s-faire">Travail à faire</label>
+          <textarea id="s-faire" rows="3"></textarea>
+        </div>
+      </div>
+      <button type="submit">Ajouter la séance</button>
+      <p id="erreur-seance" class="erreur"></p>
+    </form>
+
+    <div class="carte">
+      <h2 id="titre-seances">Séances</h2>
+      <ul id="seances" class="seances"></ul>
+    </div>
+  </section>
 </main>
 
 <script type="module">
 // Valeurs publiques du projet Supabase (Project Settings > API). Les données sont protégées par les règles RLS.
 const SUPABASE_URL = "https://yjfhbdssgavxxlmznsoz.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_FrRlgpeemlxOpSJof9pg3A_uQFPq0Rk";
+// Ajouter ?essai à l'adresse pour essayer le site sans toucher aux vraies données.
+const ESSAI = new URLSearchParams(location.search).has("essai") || !SUPABASE_URL;
 
 const CLASSES = ["CP","CE1","CE2","CM1","CM2","6e","5e","4e","3e","2nde","1re","Tle"];
 const $ = (id) => document.getElementById(id);
 
-// ---- Accès aux données : Supabase si configuré, sinon mode essai local ----
+// ---- Accès aux données : Supabase, ou mode essai local ----
 async function creerDonnees() {
-  if (SUPABASE_URL && SUPABASE_ANON_KEY) {
+  if (!ESSAI) {
     const { createClient } = await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm");
     const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     const ok = (r) => { if (r.error) throw r.error; return r.data; };
@@ -105,39 +169,78 @@ async function creerDonnees() {
       async connexion(email, mdp) { return ok(await sb.auth.signInWithPassword({ email, password: mdp })).user; },
       async deconnexion() { await sb.auth.signOut(); },
       async eleves() { return ok(await sb.from("eleves").select("*")); },
+      async eleve(id) { return ok(await sb.from("eleves").select("*").eq("id", id).maybeSingle()); },
       async ajouter(e) { ok(await sb.from("eleves").insert(e)); },
       async supprimer(id) { ok(await sb.from("eleves").delete().eq("id", id)); },
+      async majObjectifs(id, objectifs) { ok(await sb.from("eleves").update({ objectifs }).eq("id", id)); },
+      async seances(eleveId) { return ok(await sb.from("seances").select("*").eq("eleve_id", eleveId)); },
+      async ajouterSeance(s) { ok(await sb.from("seances").insert(s)); },
+      async supprimerSeance(id) { ok(await sb.from("seances").delete().eq("id", id)); },
     };
   }
   $("bandeau-essai").hidden = false;
   const lire = (k, d) => JSON.parse(localStorage.getItem(k) ?? JSON.stringify(d));
   const ecrire = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+  const E = "essai-eleves", S = "essai-seances";
   return {
     async utilisateur() { return lire("essai-user", null); },
     async connexion(email) { const u = { email }; ecrire("essai-user", u); return u; },
     async deconnexion() { localStorage.removeItem("essai-user"); },
-    async eleves() { return lire("essai-eleves", []); },
-    async ajouter(e) { ecrire("essai-eleves", [...lire("essai-eleves", []), { id: crypto.randomUUID(), ...e }]); },
-    async supprimer(id) { ecrire("essai-eleves", lire("essai-eleves", []).filter((e) => e.id !== id)); },
+    async eleves() { return lire(E, []); },
+    async eleve(id) { return lire(E, []).find((e) => e.id === id) ?? null; },
+    async ajouter(e) { ecrire(E, [...lire(E, []), { id: crypto.randomUUID(), objectifs: "", ...e }]); },
+    async supprimer(id) {
+      ecrire(E, lire(E, []).filter((e) => e.id !== id));
+      ecrire(S, lire(S, []).filter((s) => s.eleve_id !== id));
+    },
+    async majObjectifs(id, objectifs) { ecrire(E, lire(E, []).map((e) => e.id === id ? { ...e, objectifs } : e)); },
+    async seances(eleveId) { return lire(S, []).filter((s) => s.eleve_id === eleveId); },
+    async ajouterSeance(s) { ecrire(S, [...lire(S, []), { id: crypto.randomUUID(), created_at: new Date().toISOString(), ...s }]); },
+    async supprimerSeance(id) { ecrire(S, lire(S, []).filter((s) => s.id !== id)); },
   };
 }
 
 const donnees = await creerDonnees();
+let utilisateur = null;
 
 $("classe").innerHTML = '<option value="">—</option>' + CLASSES.map((c) => `<option>${c}</option>`).join("");
 
 function montrer(vue) {
-  $("vue-connexion").hidden = vue !== "connexion";
-  $("vue-prof").hidden = vue !== "prof";
+  for (const v of ["connexion", "prof", "fiche"]) $("vue-" + v).hidden = v !== vue;
 }
 
-async function afficherProf(user) {
-  $("qui").textContent = `Compte : ${user.email}`;
+function aujourdhui() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+function dateLisible(iso) {
+  const [a, m, j] = iso.split("-").map(Number);
+  return new Date(a, m - 1, j).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+}
+
+// Bouton qui demande un second clic pour confirmer
+function boutonRetirer(texte, action, zoneErreur) {
+  const b = document.createElement("button");
+  b.className = "discret"; b.type = "button"; b.textContent = texte;
+  b.addEventListener("click", async () => {
+    if (b.dataset.sur !== "1") { b.dataset.sur = "1"; b.textContent = "Confirmer"; return; }
+    try { await action(); } catch (err) { $(zoneErreur).textContent = err.message; }
+  });
+  return b;
+}
+
+// ---- Routage : #eleve-<id> ouvre une fiche, sinon la liste ----
+async function router() {
+  if (!utilisateur) { montrer("connexion"); return; }
+  const m = location.hash.match(/^#eleve-(.+)$/);
+  if (m) await afficherFiche(m[1]); else await afficherListe();
+}
+
+// ---- Liste des élèves ----
+async function afficherListe() {
+  $("qui").textContent = `Compte : ${utilisateur.email}`;
   montrer("prof");
-  await rafraichir();
-}
-
-async function rafraichir() {
   const liste = $("liste");
   liste.replaceChildren();
   let eleves;
@@ -158,24 +261,78 @@ async function rafraichir() {
     const li = document.createElement("li");
     const classe = document.createElement("span");
     classe.className = "classe"; classe.textContent = e.classe;
-    const nom = document.createElement("span");
-    nom.className = "nom"; nom.textContent = `${e.prenom} ${e.nom}`.trim();
-    const suppr = document.createElement("button");
-    suppr.className = "discret"; suppr.type = "button"; suppr.textContent = "Retirer";
-    suppr.addEventListener("click", async () => {
-      if (suppr.dataset.sur !== "1") { suppr.dataset.sur = "1"; suppr.textContent = "Confirmer le retrait"; return; }
-      try { await donnees.supprimer(e.id); await rafraichir(); }
-      catch (err) { $("erreur-eleve").textContent = err.message; }
-    });
-    li.append(classe, nom, suppr);
+    const nom = document.createElement("a");
+    nom.className = "nom"; nom.href = "#eleve-" + e.id; nom.textContent = `${e.prenom} ${e.nom}`.trim();
+    li.append(classe, nom, boutonRetirer("Retirer", async () => { await donnees.supprimer(e.id); await afficherListe(); }, "erreur-eleve"));
     liste.append(li);
   }
 }
 
+// ---- Fiche d'un élève ----
+let eleveCourant = null;
+
+async function afficherFiche(id) {
+  let e;
+  try { e = await donnees.eleve(id); } catch (err) { e = null; }
+  if (!e) { location.hash = ""; return; }
+  eleveCourant = e;
+  $("fiche-nom").textContent = `${e.prenom} ${e.nom}`.trim();
+  $("fiche-classe").textContent = e.classe;
+  $("objectifs").value = e.objectifs ?? "";
+  $("objectifs-ok").textContent = "";
+  for (const x of ["erreur-objectifs", "erreur-seance"]) $(x).textContent = "";
+  $("form-seance").reset();
+  $("s-date").value = aujourdhui();
+  montrer("fiche");
+  window.scrollTo(0, 0);
+  await afficherSeances();
+}
+
+async function afficherSeances() {
+  const ul = $("seances");
+  ul.replaceChildren();
+  let seances;
+  try {
+    seances = (await donnees.seances(eleveCourant.id)).sort((a, b) =>
+      b.date.localeCompare(a.date) || (b.created_at ?? "").localeCompare(a.created_at ?? ""));
+  } catch (err) { $("erreur-seance").textContent = "Impossible de charger les séances : " + err.message; return; }
+  $("titre-seances").textContent = `Séances (${seances.length})`;
+  if (!seances.length) {
+    const li = document.createElement("li");
+    li.className = "vide"; li.textContent = "Aucune séance notée pour l'instant.";
+    ul.append(li);
+    return;
+  }
+  for (const s of seances) {
+    const li = document.createElement("li");
+    const tete = document.createElement("div");
+    tete.className = "seance-tete";
+    const d = document.createElement("span");
+    d.className = "date"; d.textContent = dateLisible(s.date);
+    tete.append(d, boutonRetirer("Supprimer", async () => { await donnees.supprimerSeance(s.id); await afficherSeances(); }, "erreur-seance"));
+    li.append(tete);
+    for (const [titre, texte] of [["Travaillé", s.travail], ["Observations", s.observations], ["À faire", s.a_faire]]) {
+      if (!texte) continue;
+      const p = document.createElement("p");
+      p.className = "bloc";
+      const b = document.createElement("b");
+      b.textContent = titre;
+      p.append(b, texte);
+      li.append(p);
+    }
+    ul.append(li);
+  }
+}
+
+// ---- Événements ----
 $("form-connexion").addEventListener("submit", async (ev) => {
   ev.preventDefault();
   $("erreur-connexion").textContent = "";
-  try { await afficherProf(await donnees.connexion($("email").value.trim(), $("mdp").value)); }
+  try {
+    utilisateur = await donnees.connexion($("email").value.trim(), $("mdp").value);
+    $("mdp").value = "";
+    await router();
+  }
   catch (e) { $("erreur-connexion").textContent = "Connexion refusée : vérifiez l'e-mail et le mot de passe."; }
 });
 
@@ -184,14 +341,51 @@ $("form-eleve").addEventListener("submit", async (ev) => {
   $("erreur-eleve").textContent = "";
   const eleve = { prenom: $("prenom").value.trim(), nom: $("nom").value.trim(), classe: $("classe").value };
   if (!eleve.prenom || !eleve.classe) return;
-  try { await donnees.ajouter(eleve); ev.target.reset(); $("prenom").focus(); await rafraichir(); }
+  try { await donnees.ajouter(eleve); ev.target.reset(); $("prenom").focus(); await afficherListe(); }
   catch (e) { $("erreur-eleve").textContent = "Ajout impossible : " + e.message; }
 });
 
-$("deconnexion").addEventListener("click", async () => { await donnees.deconnexion(); montrer("connexion"); });
+$("form-objectifs").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  $("erreur-objectifs").textContent = ""; $("objectifs-ok").textContent = "";
+  try {
+    await donnees.majObjectifs(eleveCourant.id, $("objectifs").value.trim());
+    $("objectifs-ok").textContent = "Enregistré";
+  } catch (e) { $("erreur-objectifs").textContent = "Enregistrement impossible : " + e.message; }
+});
 
-const user = await donnees.utilisateur();
-if (user) await afficherProf(user); else montrer("connexion");
+$("objectifs").addEventListener("input", () => { $("objectifs-ok").textContent = ""; });
+
+$("form-seance").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  $("erreur-seance").textContent = "";
+  const s = {
+    eleve_id: eleveCourant.id,
+    date: $("s-date").value,
+    travail: $("s-travail").value.trim(),
+    observations: $("s-obs").value.trim(),
+    a_faire: $("s-faire").value.trim(),
+  };
+  if (!s.date || !s.travail) return;
+  try {
+    await donnees.ajouterSeance(s);
+    ev.target.reset(); $("s-date").value = aujourdhui();
+    await afficherSeances();
+  } catch (e) { $("erreur-seance").textContent = "Ajout impossible : " + e.message; }
+});
+
+for (const b of document.querySelectorAll(".deconnexion")) {
+  b.addEventListener("click", async () => {
+    await donnees.deconnexion(); utilisateur = null;
+    history.replaceState(null, "", location.pathname + location.search);
+    montrer("connexion");
+  });
+}
+
+window.addEventListener("hashchange", router);
+
+utilisateur = await donnees.utilisateur();
+await router();
 </script>
 </body>
 </html>
