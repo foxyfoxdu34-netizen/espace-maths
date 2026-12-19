@@ -210,4 +210,6 @@ const exercices = [
 
 function gcd(a, b) { while (b) [a, b] = [b, a % b]; return a; }
 
-export default { competences, automatismes, exercices };
+const touches = [{ latex: "m" }];
+
+export default { competences, automatismes, exercices, touches };
