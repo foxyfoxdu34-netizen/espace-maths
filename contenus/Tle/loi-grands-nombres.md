@@ -119,7 +119,7 @@ On lance $1000$ fois un dé équilibré. $F$ est la fréquence d'apparition du $
 1. $\dfrac{1}{4} - p(1 - p) = p^2 - p + \dfrac{1}{4} = \left(p - \dfrac{1}{2}\right)^2 \geq 0$.
 2. Par l'inégalité de concentration, $P\big(|F_n - p| \geq 0{,}03\big) \leq \dfrac{p(1 - p)}{n \times 0{,}03^2} \leq \dfrac{1}{4n \times 0{,}0009}$.
 
-Il suffit que $\dfrac{1}{0{,}0036\,n} \leq 0{,}05$, soit $n \geq \dfrac{1}{0{,}00018} \approx 5555{,}6$. On interroge $n = 5556$ personnes.
+   Il suffit que $\dfrac{1}{0{,}0036\,n} \leq 0{,}05$, soit $n \geq \dfrac{1}{0{,}00018} \approx 5555{,}6$. On interroge $n = 5556$ personnes.
 
 </details>
 
@@ -133,18 +133,18 @@ Il suffit que $\dfrac{1}{0{,}0036\,n} \leq 0{,}05$, soit $n \geq \dfrac{1}{0{,}0
 1. $E(X) = -\frac{1}{8} + \frac{1}{8} = 0$ et $V(X) = E(X^2) = \frac{1}{8} + \frac{1}{8} = \frac{1}{4}$. $P\big(|X| \geq 1\big) = \frac{1}{4}$ et la borne vaut $\dfrac{1/4}{1^2} = \dfrac{1}{4}$ : il y a **égalité**. L'inégalité ne peut donc pas être améliorée en général, même si elle est grossière pour beaucoup de lois.
 2. Par exemple :
 
-```python
-from math import comb
+   ```python
+   from math import comb
 
-def proba_ecart(n, p, delta):
-    m = n * p
-    return sum(comb(n, k) * p**k * (1 - p)**(n - k)
-               for k in range(n + 1) if abs(k - m) >= delta)
+   def proba_ecart(n, p, delta):
+       m = n * p
+       return sum(comb(n, k) * p**k * (1 - p)**(n - k)
+                  for k in range(n + 1) if abs(k - m) >= delta)
 
-print(proba_ecart(100, 0.5, 10))   # environ 0,057
-```
+   print(proba_ecart(100, 0.5, 10))   # environ 0,057
+   ```
 
-La borne vaut $\dfrac{25}{100} = 0{,}25$, plus de quatre fois la valeur exacte.
+   La borne vaut $\dfrac{25}{100} = 0{,}25$, plus de quatre fois la valeur exacte.
 
 </details>
 

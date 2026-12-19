@@ -4,6 +4,10 @@ import { writeFileSync, existsSync } from "node:fs";
 import { idNotion, NOTIONS } from "../notions.js";
 
 const LISTE = [
+  ["Tle", "Algèbre et géométrie", "Combinatoire et dénombrement", "Tle/denombrement.md"],
+  ["Tle", "Algèbre et géométrie", "Vecteurs, droites et plans de l’espace", "Tle/vecteurs-espace.md"],
+  ["Tle", "Algèbre et géométrie", "Orthogonalité et distances dans l’espace", "Tle/orthogonalite-distances.md"],
+  ["Tle", "Algèbre et géométrie", "Représentations paramétriques et équations cartésiennes", "Tle/representations-parametriques.md"],
   ["Tle", "Analyse", "Suites", "Tle/suites.md"],
   ["Tle", "Analyse", "Limites des fonctions", "Tle/limites-fonctions.md"],
   ["Tle", "Analyse", "Compléments sur la dérivation", "Tle/derivation.md"],

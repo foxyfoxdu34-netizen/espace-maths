@@ -1,6 +1,10 @@
 // Fichier généré par contenus/generer-index.mjs : ne pas modifier à la main.
 // Chaque fichier Markdown a quatre parties : # Cours, # Exercices, # Automatismes, # Fiches méthodes.
 export const CONTENUS = {
+  "tle|algebre-et-geometrie|combinatoire-et-denombrement": "contenus/Tle/denombrement.md",
+  "tle|algebre-et-geometrie|vecteurs-droites-et-plans-de-l-espace": "contenus/Tle/vecteurs-espace.md",
+  "tle|algebre-et-geometrie|orthogonalite-et-distances-dans-l-espace": "contenus/Tle/orthogonalite-distances.md",
+  "tle|algebre-et-geometrie|representations-parametriques-et-equations-cartesiennes": "contenus/Tle/representations-parametriques.md",
   "tle|analyse|suites": "contenus/Tle/suites.md",
   "tle|analyse|limites-des-fonctions": "contenus/Tle/limites-fonctions.md",
   "tle|analyse|complements-sur-la-derivation": "contenus/Tle/derivation.md",

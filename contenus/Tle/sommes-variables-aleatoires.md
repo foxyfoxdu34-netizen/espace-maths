@@ -118,9 +118,9 @@ Un QCM comporte $20$ questions à $4$ réponses dont une seule juste. Une bonne 
 1. $N = X - \dfrac{1}{3}(20 - X) = \dfrac{4X - 20}{3}$.
 2. $X \sim \mathcal{B}(20\,;0{,}25)$ : $E(X) = 5$, $V(X) = 20 \times 0{,}25 \times 0{,}75 = 3{,}75$.
 
-$E(N) = \dfrac{4 \times 5 - 20}{3} = 0$ et $V(N) = \dfrac{16}{9} \times 3{,}75 \approx 6{,}67$, d'où $\sigma(N) \approx 2{,}58$.
+   $E(N) = \dfrac{4 \times 5 - 20}{3} = 0$ et $V(N) = \dfrac{16}{9} \times 3{,}75 \approx 6{,}67$, d'où $\sigma(N) \approx 2{,}58$.
 
-En moyenne, répondre au hasard ne rapporte rien : la pénalité de $\frac{1}{3}$ est choisie pour cela.
+   En moyenne, répondre au hasard ne rapporte rien : la pénalité de $\frac{1}{3}$ est choisie pour cela.
 
 </details>
 
