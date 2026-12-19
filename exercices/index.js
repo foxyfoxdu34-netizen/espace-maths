@@ -24,6 +24,9 @@ const LISTE = [
   ["Tle", "Maths expertes : nombres complexes", "Nombres complexes et trigonométrie", "complexes-trigonometrie"],
   ["Tle", "Maths expertes : nombres complexes", "Équations polynomiales", "equations-polynomiales"],
   ["Tle", "Maths expertes : nombres complexes", "Nombres complexes en géométrie", "complexes-geometrie"],
+  ["Tle", "Maths expertes : arithmétique", "Divisibilité et congruences", "divisibilite-congruences"],
+  ["Tle", "Maths expertes : arithmétique", "PGCD, théorèmes de Bézout et de Gauss", "pgcd-bezout-gauss"],
+  ["Tle", "Maths expertes : arithmétique", "Nombres premiers", "nombres-premiers"],
 ];
 
 export const BANQUES = Object.fromEntries(LISTE.map(([c, d, n, f]) => [idNotion(c, d, n), `./${c}/${f}.js`]));
