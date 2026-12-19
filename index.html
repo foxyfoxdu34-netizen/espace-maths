@@ -424,7 +424,11 @@ async function afficherEspaceEleve() {
 async function afficherFiche(id) {
   let e;
   try { e = await donnees.eleve(id); } catch (err) { e = null; }
-  if (!e) { location.hash = ""; return; }
+  if (!e) {
+    location.hash = "";
+    $("erreur-eleve").textContent = "Impossible d'ouvrir cette fiche. Rechargez la page, et vérifiez que vous êtes bien connectée avec votre compte prof.";
+    return;
+  }
   eleveCourant = e;
   modeFiche(false);
   $("fiche-nom").textContent = `${e.prenom} ${e.nom}`.trim();
@@ -705,6 +709,12 @@ for (const b of document.querySelectorAll(".deconnexion")) {
 }
 
 window.addEventListener("hashchange", router);
+
+// Si un autre onglet de ce navigateur se connecte avec un autre compte (par exemple
+// celui d'un élève), la session change ici aussi : on recharge pour repartir du bon compte.
+window.addEventListener("storage", (ev) => {
+  if (ev.key && (ev.key === "essai-user" || (ev.key.startsWith("sb-") && ev.key.endsWith("-auth-token")))) location.reload();
+});
 
 utilisateur = await donnees.utilisateur();
 if (utilisateur) await detecterRole();
