@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Espace maths</title>
-<meta name="claude:search" content="Espace de suivi pour une professeure de maths en cours particuliers. Elle se connecte, ajoute ses élèves avec leur classe du CP à la terminale, ouvre la fiche de chacun pour noter ses objectifs, suivre les notions du programme (non vue, en cours, acquise) et tenir le journal des séances. Page sobre, cartes blanches sur fond clair.">
+<meta name="claude:search" content="Espace de suivi pour une professeure de maths en cours particuliers. Elle se connecte, ajoute ses élèves avec leur classe du CP à la terminale, ouvre la fiche de chacun pour noter ses objectifs, suivre les notions du programme (non vue, en cours, acquise) et tenir le journal des séances. Chaque élève peut aussi se connecter pour voir ses séances, son travail à faire et ses progrès. Page sobre, cartes blanches sur fond clair.">
 <style>
   :root { --fond:#f6f7f9; --carte:#fff; --texte:#1d2330; --doux:#5b6475; --accent:#2457c5; --ligne:#e2e5eb; --erreur:#b42318; --ok:#1a7f4b; }
   * { box-sizing: border-box; min-width:0; }
@@ -51,6 +51,14 @@
   .bloc b { font-weight:600; color:var(--doux); font-size:.85rem; display:block; }
   .retour { display:inline-block; margin-bottom:16px; text-decoration:none; }
   .vide { color:var(--doux); }
+  .a-faire { border-color:#e0a100; background:#fffaf0; }
+  .a-faire p { margin:0; white-space:pre-wrap; }
+  .badge { font-size:.8rem; font-weight:600; border-radius:999px; padding:3px 10px; white-space:nowrap; }
+  .badge.s-non_vue { background:#e9ecf1; color:var(--doux); }
+  .badge.s-en_cours { background:#fdf0c8; color:#8a6200; }
+  .badge.s-acquise { background:#d9f2e4; color:var(--ok); }
+  .acces { display:flex; gap:10px; align-items:end; flex-wrap:wrap; }
+  .acces > div { flex:1 1 260px; }
   label.option { display:flex; align-items:center; gap:8px; margin:0; color:var(--texte); font-size:.95rem; cursor:pointer; }
   label.option input { width:20px; height:20px; margin:0; }
   .barre { display:flex; height:12px; border-radius:999px; background:#e9ecf1; overflow:hidden; margin:6px 0 4px; }
@@ -139,6 +147,11 @@
       <button class="discret deconnexion" type="button">Se déconnecter</button>
     </div>
 
+    <div id="carte-a-faire" class="carte a-faire" hidden>
+      <h2>À faire pour la prochaine séance</h2>
+      <p id="texte-a-faire"></p>
+    </div>
+
     <form id="form-objectifs" class="carte">
       <h2>Objectifs et remarques</h2>
       <div class="champ">
@@ -159,6 +172,20 @@
       <div id="notions"></div>
       <p id="erreur-notions" class="erreur"></p>
     </div>
+
+    <form id="form-acces" class="carte">
+      <h2>Accès de l'élève</h2>
+      <div class="acces">
+        <div>
+          <label for="email-acces">E-mail avec lequel l'élève se connecte</label>
+          <input id="email-acces" type="email" placeholder="Pas encore d'accès">
+        </div>
+        <button type="submit">Enregistrer</button>
+      </div>
+      <span id="acces-ok" class="info"></span>
+      <p class="legende" style="margin:8px 0 0">L'élève verra ses séances (sans vos observations), son travail à faire et ses notions. Il ne verra pas vos objectifs et remarques.</p>
+      <p id="erreur-acces" class="erreur"></p>
+    </form>
 
     <form id="form-seance" class="carte">
       <h2>Nouvelle séance</h2>
@@ -225,6 +252,11 @@ async function creerDonnees() {
       async supprimer(id) { ok(await sb.from("eleves").delete().eq("id", id)); },
       async majObjectifs(id, objectifs) { ok(await sb.from("eleves").update({ objectifs }).eq("id", id)); },
       async majExpertes(id, maths_expertes) { ok(await sb.from("eleves").update({ maths_expertes }).eq("id", id)); },
+      async majAcces(id, email_acces) { ok(await sb.from("eleves").update({ email_acces }).eq("id", id)); },
+      // Côté élève : uniquement via des fonctions qui ne renvoient que ce qu'il peut voir
+      async maFiche() { return ok(await sb.rpc("ma_fiche"))[0] ?? null; },
+      async mesSeances() { return ok(await sb.rpc("mes_seances")); },
+      async mesNotions() { return Object.fromEntries(ok(await sb.rpc("mes_notions")).map((l) => [l.notion_id, l.statut])); },
       async seances(eleveId) { return ok(await sb.from("seances").select("*").eq("eleve_id", eleveId)); },
       async ajouterSeance(s) { ok(await sb.from("seances").insert(s)); },
       async supprimerSeance(id) { ok(await sb.from("seances").delete().eq("id", id)); },
@@ -256,6 +288,17 @@ async function creerDonnees() {
     },
     async majObjectifs(id, objectifs) { ecrire(E, lire(E, []).map((e) => e.id === id ? { ...e, objectifs } : e)); },
     async majExpertes(id, maths_expertes) { ecrire(E, lire(E, []).map((e) => e.id === id ? { ...e, maths_expertes } : e)); },
+    async majAcces(id, email_acces) { ecrire(E, lire(E, []).map((e) => e.id === id ? { ...e, email_acces } : e)); },
+    async maFiche() {
+      const email = (lire("essai-user", null)?.email ?? "").toLowerCase();
+      const e = lire(E, []).find((x) => x.email_acces && x.email_acces.toLowerCase() === email);
+      return e ? { id: e.id, prenom: e.prenom, nom: e.nom, classe: e.classe, maths_expertes: e.maths_expertes } : null;
+    },
+    async mesSeances() {
+      const moi = await this.maFiche();
+      return moi ? lire(S, []).filter((x) => x.eleve_id === moi.id).map(({ observations, ...x }) => x) : [];
+    },
+    async mesNotions() { const moi = await this.maFiche(); return moi ? (lire("essai-notions", {})[moi.id] ?? {}) : {}; },
     async seances(eleveId) { return lire(S, []).filter((s) => s.eleve_id === eleveId); },
     async ajouterSeance(s) { ecrire(S, [...lire(S, []), { id: crypto.randomUUID(), created_at: new Date().toISOString(), ...s }]); },
     async supprimerSeance(id) { ecrire(S, lire(S, []).filter((s) => s.id !== id)); },
@@ -270,6 +313,7 @@ async function creerDonnees() {
 
 const donnees = await creerDonnees();
 let utilisateur = null;
+let moiEleve = null; // fiche de l'élève connecté, ou null si c'est la prof
 
 $("classe").innerHTML = '<option value="">—</option>' + CLASSES.map((c) => `<option>${c}</option>`).join("");
 
@@ -301,6 +345,7 @@ function boutonRetirer(texte, action, zoneErreur) {
 // ---- Routage : #eleve-<id> ouvre une fiche, sinon la liste ----
 async function router() {
   if (!utilisateur) { montrer("connexion"); return; }
+  if (moiEleve) { await afficherEspaceEleve(); return; }
   const m = location.hash.match(/^#eleve-(.+)$/);
   if (m) await afficherFiche(m[1]); else await afficherListe();
 }
@@ -339,12 +384,32 @@ async function afficherListe() {
 // ---- Fiche d'un élève ----
 let eleveCourant = null;
 
+// Les éléments réservés à la prof sont masqués dans l'espace élève
+function modeFiche(eleve) {
+  for (const id of ["form-objectifs", "form-acces", "form-seance", "option-expertes"]) $(id).hidden = eleve;
+  document.querySelector("#vue-fiche .retour").hidden = eleve;
+  $("carte-a-faire").hidden = true;
+}
+
+async function afficherEspaceEleve() {
+  eleveCourant = moiEleve;
+  modeFiche(true);
+  $("fiche-nom").textContent = `Bonjour ${moiEleve.prenom}`;
+  $("fiche-classe").textContent = moiEleve.classe;
+  for (const x of ["erreur-seance", "erreur-notions"]) $(x).textContent = "";
+  montrer("fiche");
+  await Promise.all([afficherSeances(), afficherNotions()]);
+}
+
 async function afficherFiche(id) {
   let e;
   try { e = await donnees.eleve(id); } catch (err) { e = null; }
   if (!e) { location.hash = ""; return; }
   eleveCourant = e;
+  modeFiche(false);
   $("fiche-nom").textContent = `${e.prenom} ${e.nom}`.trim();
+  $("email-acces").value = e.email_acces ?? "";
+  $("acces-ok").textContent = ""; $("erreur-acces").textContent = "";
   $("fiche-classe").textContent = e.classe;
   $("objectifs").value = e.objectifs ?? "";
   $("objectifs-ok").textContent = "";
@@ -371,9 +436,9 @@ async function afficherNotions() {
   const e = eleveCourant;
   const domaines = domainesDe(e);
   $("titre-notions").textContent = `Notions du programme (${e.classe})`;
-  $("option-expertes").hidden = e.classe !== "Tle";
+  $("option-expertes").hidden = !!moiEleve || e.classe !== "Tle";
   $("expertes").checked = !!e.maths_expertes;
-  try { statuts = await donnees.statutsNotions(e.id); }
+  try { statuts = moiEleve ? await donnees.mesNotions() : await donnees.statutsNotions(e.id); }
   catch (err) { $("erreur-notions").textContent = "Impossible de charger les notions : " + err.message; statuts = {}; }
   for (const [domaine, notions] of domaines) {
     const det = document.createElement("details");
@@ -398,6 +463,15 @@ async function afficherNotions() {
       ligne.className = "notion";
       const nom = document.createElement("span");
       nom.textContent = n;
+      if (moiEleve) {
+        const st = statuts[id] ?? "non_vue";
+        const badge = document.createElement("span");
+        badge.className = "badge s-" + st;
+        badge.textContent = STATUTS.find((x) => x.v === st)?.libelle ?? "Non vue";
+        ligne.append(nom, badge);
+        det.append(ligne);
+        return;
+      }
       const groupe = document.createElement("div");
       groupe.className = "statuts";
       groupe.setAttribute("role", "group");
@@ -455,7 +529,7 @@ async function afficherSeances() {
   let seances;
   try {
     // De la plus ancienne (à gauche) à la plus récente (à droite)
-    seances = (await donnees.seances(eleveCourant.id)).sort((a, b) =>
+    seances = (moiEleve ? await donnees.mesSeances() : await donnees.seances(eleveCourant.id)).sort((a, b) =>
       a.date.localeCompare(b.date) || (a.created_at ?? "").localeCompare(b.created_at ?? ""));
   } catch (err) { $("erreur-seance").textContent = "Impossible de charger les séances : " + err.message; return; }
   $("titre-seances").textContent = `Séances (${seances.length})`;
@@ -477,7 +551,8 @@ async function afficherSeances() {
     tete.className = "seance-tete";
     const d = document.createElement("span");
     d.className = "date"; d.textContent = dateLisible(s.date);
-    tete.append(d, boutonRetirer("Supprimer", async () => { await donnees.supprimerSeance(s.id); await afficherSeances(); }, "erreur-seance"));
+    tete.append(d);
+    if (!moiEleve) tete.append(boutonRetirer("Supprimer", async () => { await donnees.supprimerSeance(s.id); await afficherSeances(); }, "erreur-seance"));
     li.append(tete);
     for (const [titre, texte] of [["Travaillé", s.travail], ["Observations", s.observations], ["À faire", s.a_faire]]) {
       if (!texte) continue;
@@ -490,6 +565,12 @@ async function afficherSeances() {
     }
     ul.append(li);
   });
+  // Côté élève : le dernier travail à faire est mis en avant en haut de page
+  if (moiEleve) {
+    const derniere = [...seances].reverse().find((x) => x.a_faire);
+    $("carte-a-faire").hidden = !derniere;
+    if (derniere) $("texte-a-faire").textContent = derniere.a_faire;
+  }
   // On arrive sur la séance la plus récente
   ul.style.scrollBehavior = "auto";
   ul.scrollLeft = ul.scrollWidth;
@@ -523,6 +604,7 @@ $("form-connexion").addEventListener("submit", async (ev) => {
   try {
     utilisateur = await donnees.connexion($("email").value.trim(), $("mdp").value);
     $("mdp").value = "";
+    moiEleve = await donnees.maFiche();
     await router();
   }
   catch (e) { $("erreur-connexion").textContent = "Connexion refusée : vérifiez l'e-mail et le mot de passe."; }
@@ -559,6 +641,21 @@ $("expertes").addEventListener("change", async (ev) => {
   }
 });
 
+$("form-acces").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  $("erreur-acces").textContent = ""; $("acces-ok").textContent = "";
+  const email = $("email-acces").value.trim().toLowerCase() || null;
+  try {
+    await donnees.majAcces(eleveCourant.id, email);
+    eleveCourant.email_acces = email;
+    $("acces-ok").textContent = "Enregistré";
+  } catch (e) {
+    $("erreur-acces").textContent = e.code === "23505"
+      ? "Cet e-mail est déjà utilisé pour un autre élève."
+      : "Enregistrement impossible : " + e.message;
+  }
+});
+
 $("objectifs").addEventListener("input", () => { $("objectifs-ok").textContent = ""; });
 
 $("form-seance").addEventListener("submit", async (ev) => {
@@ -581,7 +678,7 @@ $("form-seance").addEventListener("submit", async (ev) => {
 
 for (const b of document.querySelectorAll(".deconnexion")) {
   b.addEventListener("click", async () => {
-    await donnees.deconnexion(); utilisateur = null;
+    await donnees.deconnexion(); utilisateur = null; moiEleve = null;
     history.replaceState(null, "", location.pathname + location.search);
     montrer("connexion");
   });
@@ -590,6 +687,7 @@ for (const b of document.querySelectorAll(".deconnexion")) {
 window.addEventListener("hashchange", router);
 
 utilisateur = await donnees.utilisateur();
+if (utilisateur) { try { moiEleve = await donnees.maFiche(); } catch { moiEleve = null; } }
 await router();
 </script>
 </body>
