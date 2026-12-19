@@ -1,7 +1,7 @@
 // Régénère contenus/index.js à partir de la liste ci-dessous.
 // Utilisation : node contenus/generer-index.mjs
 import { writeFileSync, existsSync } from "node:fs";
-import { idNotion } from "../notions.js";
+import { idNotion, NOTIONS } from "../notions.js";
 
 const LISTE = [
   ["Tle", "Analyse", "Suites", "Tle/suites.md"],
@@ -12,11 +12,16 @@ const LISTE = [
   ["Tle", "Analyse", "Fonctions sinus et cosinus", "Tle/sinus-cosinus.md"],
   ["Tle", "Analyse", "Primitives, équations différentielles", "Tle/primitives-equations-differentielles.md"],
   ["Tle", "Analyse", "Calcul intégral", "Tle/calcul-integral.md"],
+  ["Tle", "Probabilités", "Succession d’épreuves indépendantes, schéma de Bernoulli", "Tle/bernoulli-binomiale.md"],
+  ["Tle", "Probabilités", "Sommes de variables aléatoires", "Tle/sommes-variables-aleatoires.md"],
+  ["Tle", "Probabilités", "Concentration, loi des grands nombres", "Tle/loi-grands-nombres.md"],
 ];
 
 const dossier = new URL(".", import.meta.url).pathname;
 const lignes = LISTE.map(([c, d, n, f]) => {
   if (!existsSync(dossier + f)) throw new Error("fichier manquant : " + f);
+  const domaine = (NOTIONS[c] || []).find(([nom]) => nom === d);
+  if (!domaine || !domaine[1].includes(n)) throw new Error("notion inconnue dans notions.js : " + [c, d, n].join(" | "));
   return `  ${JSON.stringify(idNotion(c, d, n))}: ${JSON.stringify("contenus/" + f)},`;
 });
 writeFileSync(dossier + "index.js",

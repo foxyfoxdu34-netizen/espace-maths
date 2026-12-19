@@ -9,4 +9,7 @@ export const CONTENUS = {
   "tle|analyse|fonctions-sinus-et-cosinus": "contenus/Tle/sinus-cosinus.md",
   "tle|analyse|primitives-equations-differentielles": "contenus/Tle/primitives-equations-differentielles.md",
   "tle|analyse|calcul-integral": "contenus/Tle/calcul-integral.md",
+  "tle|probabilites|succession-d-epreuves-independantes-schema-de-bernoulli": "contenus/Tle/bernoulli-binomiale.md",
+  "tle|probabilites|sommes-de-variables-aleatoires": "contenus/Tle/sommes-variables-aleatoires.md",
+  "tle|probabilites|concentration-loi-des-grands-nombres": "contenus/Tle/loi-grands-nombres.md",
 };
