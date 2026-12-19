@@ -109,6 +109,16 @@
     </form>
   </section>
 
+  <!-- Compte ni prof ni relié à une fiche -->
+  <section id="vue-inconnu" hidden>
+    <h1>Espace maths</h1>
+    <div class="carte">
+      <p style="margin-top:0">Vous êtes connecté avec <b id="inconnu-email"></b>, mais ce compte n'est relié à aucune fiche élève.</p>
+      <p>Demandez à votre professeur de saisir cet e-mail dans votre fiche, puis reconnectez-vous.</p>
+      <button class="discret deconnexion" type="button">Se déconnecter</button>
+    </div>
+  </section>
+
   <!-- Liste des élèves -->
   <section id="vue-prof" hidden>
     <div class="entete">
@@ -255,6 +265,7 @@ async function creerDonnees() {
       async majAcces(id, email_acces) { ok(await sb.from("eleves").update({ email_acces }).eq("id", id)); },
       // Côté élève : uniquement via des fonctions qui ne renvoient que ce qu'il peut voir
       async maFiche() { return ok(await sb.rpc("ma_fiche"))[0] ?? null; },
+      async estProf() { return ok(await sb.rpc("est_prof")) === true; },
       async mesSeances() { return ok(await sb.rpc("mes_seances")); },
       async mesNotions() { return Object.fromEntries(ok(await sb.rpc("mes_notions")).map((l) => [l.notion_id, l.statut])); },
       async seances(eleveId) { return ok(await sb.from("seances").select("*").eq("eleve_id", eleveId)); },
@@ -298,6 +309,7 @@ async function creerDonnees() {
       const moi = await this.maFiche();
       return moi ? lire(S, []).filter((x) => x.eleve_id === moi.id).map(({ observations, ...x }) => x) : [];
     },
+    async estProf() { return !(await this.maFiche()); },
     async mesNotions() { const moi = await this.maFiche(); return moi ? (lire("essai-notions", {})[moi.id] ?? {}) : {}; },
     async seances(eleveId) { return lire(S, []).filter((s) => s.eleve_id === eleveId); },
     async ajouterSeance(s) { ecrire(S, [...lire(S, []), { id: crypto.randomUUID(), created_at: new Date().toISOString(), ...s }]); },
@@ -313,12 +325,13 @@ async function creerDonnees() {
 
 const donnees = await creerDonnees();
 let utilisateur = null;
-let moiEleve = null; // fiche de l'élève connecté, ou null si c'est la prof
+let moiEleve = null; // fiche de l'élève connecté, ou null
+let estProf = false;
 
 $("classe").innerHTML = '<option value="">—</option>' + CLASSES.map((c) => `<option>${c}</option>`).join("");
 
 function montrer(vue) {
-  for (const v of ["connexion", "prof", "fiche"]) $("vue-" + v).hidden = v !== vue;
+  for (const v of ["connexion", "prof", "fiche", "inconnu"]) $("vue-" + v).hidden = v !== vue;
 }
 
 function aujourdhui() {
@@ -342,10 +355,17 @@ function boutonRetirer(texte, action, zoneErreur) {
   return b;
 }
 
+// ---- Rôle du compte connecté : élève relié à une fiche, prof, ou aucun des deux ----
+async function detecterRole() {
+  try { moiEleve = await donnees.maFiche(); } catch { moiEleve = null; }
+  try { estProf = !moiEleve && await donnees.estProf(); } catch { estProf = false; }
+}
+
 // ---- Routage : #eleve-<id> ouvre une fiche, sinon la liste ----
 async function router() {
   if (!utilisateur) { montrer("connexion"); return; }
   if (moiEleve) { await afficherEspaceEleve(); return; }
+  if (!estProf) { $("inconnu-email").textContent = utilisateur.email; montrer("inconnu"); return; }
   const m = location.hash.match(/^#eleve-(.+)$/);
   if (m) await afficherFiche(m[1]); else await afficherListe();
 }
@@ -604,7 +624,7 @@ $("form-connexion").addEventListener("submit", async (ev) => {
   try {
     utilisateur = await donnees.connexion($("email").value.trim(), $("mdp").value);
     $("mdp").value = "";
-    moiEleve = await donnees.maFiche();
+    await detecterRole();
     await router();
   }
   catch (e) { $("erreur-connexion").textContent = "Connexion refusée : vérifiez l'e-mail et le mot de passe."; }
@@ -678,7 +698,7 @@ $("form-seance").addEventListener("submit", async (ev) => {
 
 for (const b of document.querySelectorAll(".deconnexion")) {
   b.addEventListener("click", async () => {
-    await donnees.deconnexion(); utilisateur = null; moiEleve = null;
+    await donnees.deconnexion(); utilisateur = null; moiEleve = null; estProf = false;
     history.replaceState(null, "", location.pathname + location.search);
     montrer("connexion");
   });
@@ -687,7 +707,7 @@ for (const b of document.querySelectorAll(".deconnexion")) {
 window.addEventListener("hashchange", router);
 
 utilisateur = await donnees.utilisateur();
-if (utilisateur) { try { moiEleve = await donnees.maFiche(); } catch { moiEleve = null; } }
+if (utilisateur) await detecterRole();
 await router();
 </script>
 </body>
