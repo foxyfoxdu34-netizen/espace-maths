@@ -1,5 +1,5 @@
 // Notions de mathématiques par classe, d'après les programmes officiels
-// (cycle 2, cycle 3, cycle 4, 2nde, 1re spécialité, Tle spécialité).
+// (cycle 2, cycle 3, cycle 4, 2nde, 1re spécialité, Tle spécialité + maths expertes).
 // Une notion = un chapitre du programme de l'année.
 // Ne pas renommer une notion déjà utilisée : son identifiant dépend de son texte
 // et les statuts enregistrés pour les élèves seraient perdus.
@@ -92,6 +92,9 @@ export const NOTIONS = {
     ["Probabilités", ["Succession d’épreuves indépendantes, schéma de Bernoulli", "Sommes de variables aléatoires", "Concentration, loi des grands nombres"]],
     ["Algorithmique et programmation", ["Notion de liste"]],
     ["Vocabulaire ensembliste et logique", ["Vocabulaire ensembliste et logique"]],
+    ["Maths expertes : nombres complexes", ["Nombres complexes : point de vue algébrique", "Nombres complexes : point de vue géométrique", "Nombres complexes et trigonométrie", "Équations polynomiales", "Nombres complexes en géométrie"]],
+    ["Maths expertes : arithmétique", ["Divisibilité et congruences", "PGCD, théorèmes de Bézout et de Gauss", "Nombres premiers"]],
+    ["Maths expertes : graphes et matrices", ["Graphes", "Matrices et calcul matriciel", "Suites de matrices", "Chaînes de Markov"]],
   ],
 };
 
