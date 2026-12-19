@@ -27,6 +27,10 @@ const LISTE = [
   ["Tle", "Maths expertes : arithmétique", "Divisibilité et congruences", "divisibilite-congruences"],
   ["Tle", "Maths expertes : arithmétique", "PGCD, théorèmes de Bézout et de Gauss", "pgcd-bezout-gauss"],
   ["Tle", "Maths expertes : arithmétique", "Nombres premiers", "nombres-premiers"],
+  ["Tle", "Maths expertes : graphes et matrices", "Graphes", "graphes"],
+  ["Tle", "Maths expertes : graphes et matrices", "Matrices et calcul matriciel", "matrices"],
+  ["Tle", "Maths expertes : graphes et matrices", "Suites de matrices", "suites-matrices"],
+  ["Tle", "Maths expertes : graphes et matrices", "Chaînes de Markov", "chaines-markov"],
 ];
 
 export const BANQUES = Object.fromEntries(LISTE.map(([c, d, n, f]) => [idNotion(c, d, n), `./${c}/${f}.js`]));
