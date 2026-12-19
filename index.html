@@ -51,6 +51,8 @@
   .bloc b { font-weight:600; color:var(--doux); font-size:.85rem; display:block; }
   .retour { display:inline-block; margin-bottom:16px; text-decoration:none; }
   .vide { color:var(--doux); }
+  label.option { display:flex; align-items:center; gap:8px; margin:0; color:var(--texte); font-size:.95rem; cursor:pointer; }
+  label.option input { width:20px; height:20px; margin:0; }
   .barre { display:flex; height:12px; border-radius:999px; background:#e9ecf1; overflow:hidden; margin:6px 0 4px; }
   .barre span { display:block; height:100%; transition:width .3s; }
   .barre .b-acquise { background:var(--ok); }
@@ -148,7 +150,10 @@
     </form>
 
     <div class="carte">
-      <h2 id="titre-notions">Notions du programme</h2>
+      <div class="ruban-tete">
+        <h2 id="titre-notions">Notions du programme</h2>
+        <label class="option" id="option-expertes" hidden><input type="checkbox" id="expertes"> Suit les maths expertes</label>
+      </div>
       <div class="barre" id="barre-notions"></div>
       <p class="legende" id="legende-notions"></p>
       <div id="notions"></div>
@@ -219,6 +224,7 @@ async function creerDonnees() {
       async ajouter(e) { ok(await sb.from("eleves").insert(e)); },
       async supprimer(id) { ok(await sb.from("eleves").delete().eq("id", id)); },
       async majObjectifs(id, objectifs) { ok(await sb.from("eleves").update({ objectifs }).eq("id", id)); },
+      async majExpertes(id, maths_expertes) { ok(await sb.from("eleves").update({ maths_expertes }).eq("id", id)); },
       async seances(eleveId) { return ok(await sb.from("seances").select("*").eq("eleve_id", eleveId)); },
       async ajouterSeance(s) { ok(await sb.from("seances").insert(s)); },
       async supprimerSeance(id) { ok(await sb.from("seances").delete().eq("id", id)); },
@@ -249,6 +255,7 @@ async function creerDonnees() {
       ecrire(S, lire(S, []).filter((s) => s.eleve_id !== id));
     },
     async majObjectifs(id, objectifs) { ecrire(E, lire(E, []).map((e) => e.id === id ? { ...e, objectifs } : e)); },
+    async majExpertes(id, maths_expertes) { ecrire(E, lire(E, []).map((e) => e.id === id ? { ...e, maths_expertes } : e)); },
     async seances(eleveId) { return lire(S, []).filter((s) => s.eleve_id === eleveId); },
     async ajouterSeance(s) { ecrire(S, [...lire(S, []), { id: crypto.randomUUID(), created_at: new Date().toISOString(), ...s }]); },
     async supprimerSeance(id) { ecrire(S, lire(S, []).filter((s) => s.id !== id)); },
@@ -351,14 +358,21 @@ async function afficherFiche(id) {
 
 // ---- Notions du programme ----
 let statuts = {};
+
+// Domaines suivis par l'élève : les maths expertes seulement si la case est cochée
+function domainesDe(e) {
+  return (NOTIONS[e.classe] ?? []).filter(([d]) => !d.startsWith("Maths expertes") || e.maths_expertes);
+}
 const domainesOuverts = new Set();
 
 async function afficherNotions() {
   const zone = $("notions");
   zone.replaceChildren();
   const e = eleveCourant;
-  const domaines = NOTIONS[e.classe] ?? [];
+  const domaines = domainesDe(e);
   $("titre-notions").textContent = `Notions du programme (${e.classe})`;
+  $("option-expertes").hidden = e.classe !== "Tle";
+  $("expertes").checked = !!e.maths_expertes;
   try { statuts = await donnees.statutsNotions(e.id); }
   catch (err) { $("erreur-notions").textContent = "Impossible de charger les notions : " + err.message; statuts = {}; }
   for (const [domaine, notions] of domaines) {
@@ -417,7 +431,7 @@ async function afficherNotions() {
 
 function majBarre() {
   const e = eleveCourant;
-  const ids = (NOTIONS[e.classe] ?? []).flatMap(([d, ns]) => ns.map((n) => idNotion(e.classe, d, n)));
+  const ids = domainesDe(e).flatMap(([d, ns]) => ns.map((n) => idNotion(e.classe, d, n)));
   const total = ids.length || 1;
   const a = ids.filter((id) => statuts[id] === "acquise").length;
   const c = ids.filter((id) => statuts[id] === "en_cours").length;
@@ -530,6 +544,19 @@ $("form-objectifs").addEventListener("submit", async (ev) => {
     await donnees.majObjectifs(eleveCourant.id, $("objectifs").value.trim());
     $("objectifs-ok").textContent = "Enregistré";
   } catch (e) { $("erreur-objectifs").textContent = "Enregistrement impossible : " + e.message; }
+});
+
+$("expertes").addEventListener("change", async (ev) => {
+  const coche = ev.target.checked;
+  $("erreur-notions").textContent = "";
+  try {
+    await donnees.majExpertes(eleveCourant.id, coche);
+    eleveCourant.maths_expertes = coche;
+    await afficherNotions();
+  } catch (e) {
+    ev.target.checked = !coche;
+    $("erreur-notions").textContent = "Enregistrement impossible : " + e.message;
+  }
 });
 
 $("objectifs").addEventListener("input", () => { $("objectifs-ok").textContent = ""; });
