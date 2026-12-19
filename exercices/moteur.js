@@ -44,8 +44,42 @@ function jetons(s) {
   return t;
 }
 
+// Calcul sur les réels (par défaut) ou sur les complexes [re, im] (réponses avec i).
+const REELS = {
+  nombre: (v) => v, constante: (c) => CONSTANTES[c], lettre: (l, e) => e[l],
+  plus: (a, b) => a + b, moins: (a, b) => a - b, fois: (a, b) => a * b, divise: (a, b) => a / b, oppose: (a) => -a,
+  puissance: (a, b) => Math.pow(a, b), fonction: (f, a) => FONCTIONS[f](a),
+};
+const cMul = (a, b) => [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]];
+const cDiv = (a, b) => { const d = b[0] * b[0] + b[1] * b[1]; return [(a[0] * b[0] + a[1] * b[1]) / d, (a[1] * b[0] - a[0] * b[1]) / d]; };
+const cExp = (a) => [Math.exp(a[0]) * Math.cos(a[1]), Math.exp(a[0]) * Math.sin(a[1])];
+const cLn = (a) => [Math.log(Math.hypot(a[0], a[1])), Math.atan2(a[1], a[0])];
+const FONCTIONS_C = {
+  exp: cExp, ln: cLn,
+  sqrt: (a) => { const r = Math.hypot(a[0], a[1]); return [Math.sqrt((r + a[0]) / 2), Math.sign(a[1] || 1) * Math.sqrt((r - a[0]) / 2)]; },
+  cos: (a) => [Math.cos(a[0]) * Math.cosh(a[1]), -Math.sin(a[0]) * Math.sinh(a[1])],
+  sin: (a) => [Math.sin(a[0]) * Math.cosh(a[1]), Math.cos(a[0]) * Math.sinh(a[1])],
+  tan: (a) => cDiv(FONCTIONS_C.sin(a), FONCTIONS_C.cos(a)),
+  abs: (a) => [Math.hypot(a[0], a[1]), 0],
+};
+const COMPLEXES = {
+  nombre: (v) => [v, 0], constante: (c) => [CONSTANTES[c], 0],
+  lettre: (l) => { if (l === "i") return [0, 1]; throw new Error(`la lettre ${l} n'est pas attendue dans cette réponse`); },
+  plus: (a, b) => [a[0] + b[0], a[1] + b[1]], moins: (a, b) => [a[0] - b[0], a[1] - b[1]], fois: cMul, divise: cDiv, oppose: (a) => [-a[0], -a[1]],
+  puissance: (a, b) => {
+    if (b[1] === 0 && Number.isInteger(b[0]) && Math.abs(b[0]) <= 64) {
+      let r = [1, 0];
+      for (let k = 0; k < Math.abs(b[0]); k++) r = cMul(r, a);
+      return b[0] < 0 ? cDiv([1, 0], r) : r;
+    }
+    if (a[0] === Math.E && a[1] === 0) return cExp(b);
+    return cExp(cMul(b, cLn(a)));
+  },
+  fonction: (f, a) => FONCTIONS_C[f](a),
+};
+
 // Transforme le texte en fonction calculable ; renvoie aussi les lettres utilisées.
-export function compiler(texte) {
+export function compiler(texte, A = REELS) {
   const t = jetons(texte);
   const lettres = new Set(t.filter((k) => k.type === "var").map((k) => k.v));
   let p = 0;
@@ -56,7 +90,7 @@ export function compiler(texte) {
     let g = terme();
     while (est("+") || est("-")) {
       const o = t[p++].v, a = g, d = terme();
-      g = o === "+" ? (e) => a(e) + d(e) : (e) => a(e) - d(e);
+      g = o === "+" ? (e) => A.plus(a(e), d(e)) : (e) => A.moins(a(e), d(e));
     }
     return g;
   }
@@ -65,22 +99,22 @@ export function compiler(texte) {
     for (;;) {
       if (est("*") || est("/")) {
         const o = t[p++].v, a = g, d = unaire();
-        g = o === "*" ? (e) => a(e) * d(e) : (e) => a(e) / d(e);
+        g = o === "*" ? (e) => A.fois(a(e), d(e)) : (e) => A.divise(a(e), d(e));
       } else if (debutFacteur()) {
         const a = g, d = puissance();
-        g = (e) => a(e) * d(e);
+        g = (e) => A.fois(a(e), d(e));
       } else break;
     }
     return g;
   }
   function unaire() {
-    if (est("-")) { p++; const a = unaire(); return (e) => -a(e); }
+    if (est("-")) { p++; const a = unaire(); return (e) => A.oppose(a(e)); }
     if (est("+")) { p++; return unaire(); }
     return puissance();
   }
   function puissance() {
     const b = primaire();
-    if (est("^")) { p++; const x = unaire(); return (e) => Math.pow(b(e), x(e)); }
+    if (est("^")) { p++; const x = unaire(); return (e) => A.puissance(b(e), x(e)); }
     return b;
   }
   function parenthese() {
@@ -92,13 +126,12 @@ export function compiler(texte) {
   function primaire() {
     const k = t[p++];
     if (!k) throw new Error("la réponse est incomplète");
-    if (k.type === "nb") return () => k.v;
-    if (k.type === "cst") { const v = CONSTANTES[k.v]; return () => v; }
-    if (k.type === "var") return (e) => e[k.v];
+    if (k.type === "nb") { const v = A.nombre(k.v); return () => v; }
+    if (k.type === "cst") { const v = A.constante(k.v); return () => v; }
+    if (k.type === "var") { if (A === COMPLEXES) { const v = A.lettre(k.v); return () => v; } return (e) => A.lettre(k.v, e); }
     if (k.type === "fn") {
-      const f = FONCTIONS[k.v];
       const a = est("(") ? (p++, parenthese()) : puissance();
-      return (e) => f(a(e));
+      return (e) => A.fonction(k.v, a(e));
     }
     if (k.type === "op" && k.v === "(") return parenthese();
     throw new Error("la réponse est mal écrite");
@@ -109,13 +142,23 @@ export function compiler(texte) {
   return { f, lettres };
 }
 
+// Réponse complexe : on compare les deux nombres complexes.
+function comparerComplexe(texte, attendu, tol) {
+  let u;
+  try { u = compiler(texte, COMPLEXES).f({}); } catch (err) { return { ok: false, erreur: err.message }; }
+  const a = compiler(attendu, COMPLEXES).f({});
+  if (!u.every(Number.isFinite)) return { ok: false };
+  return { ok: Math.hypot(u[0] - a[0], u[1] - a[1]) <= tol * Math.max(1, Math.hypot(a[0], a[1])) };
+}
+
 const VALEURS = { n: [1, 2, 3, 4, 7, 12], k: [1, 2, 3, 5, 8, 11], x: [0.37, 1.21, 2.6, -0.8, 3.3, -1.7], t: [0.25, 1.1, 2.3, 0.6, 3.7, 1.9] };
 
 // Compare la saisie à la réponse attendue en les calculant pour plusieurs valeurs des lettres.
 // aConstantePres : une primitive est juste si elle ne diffère de l'attendue que d'une constante.
-export function comparer(saisie, attendu, lettres = [], tol = 1e-9, aConstantePres = false) {
+export function comparer(saisie, attendu, lettres = [], tol = 1e-9, aConstantePres = false, complexe = false) {
   const texte = saisie.split("=").pop().trim();
   if (!texte) return { ok: false, vide: true };
+  if (complexe) return comparerComplexe(texte, attendu, tol);
   let u;
   try { u = compiler(texte); } catch (err) { return { ok: false, erreur: err.message }; }
   for (const l of u.lettres)
@@ -323,7 +366,7 @@ export async function monterEntrainement(boite, options) {
           res = { ok: lu.choisi === r.bonne, vide: lu.choisi < 0 };
           for (const b of lu.boutons.children) b.disabled = true;
         } else {
-          res = comparer(lu.texte, r.attendu, r.lettres || [], r.tol ?? 1e-9, !!r.constante);
+          res = comparer(lu.texte, r.attendu, r.lettres || [], r.tol ?? 1e-9, !!r.constante, !!r.complexe);
           lu.champ.readOnly = true;
         }
         if (res.ok) bonnes++;

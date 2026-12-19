@@ -19,6 +19,11 @@ const LISTE = [
   ["Tle", "Probabilités", "Concentration, loi des grands nombres", "loi-grands-nombres"],
   ["Tle", "Algorithmique et programmation", "Notion de liste", "listes"],
   ["Tle", "Vocabulaire ensembliste et logique", "Vocabulaire ensembliste et logique", "logique"],
+  ["Tle", "Maths expertes : nombres complexes", "Nombres complexes : point de vue algébrique", "complexes-algebrique"],
+  ["Tle", "Maths expertes : nombres complexes", "Nombres complexes : point de vue géométrique", "complexes-geometrique"],
+  ["Tle", "Maths expertes : nombres complexes", "Nombres complexes et trigonométrie", "complexes-trigonometrie"],
+  ["Tle", "Maths expertes : nombres complexes", "Équations polynomiales", "equations-polynomiales"],
+  ["Tle", "Maths expertes : nombres complexes", "Nombres complexes en géométrie", "complexes-geometrie"],
 ];
 
 export const BANQUES = Object.fromEntries(LISTE.map(([c, d, n, f]) => [idNotion(c, d, n), `./${c}/${f}.js`]));
