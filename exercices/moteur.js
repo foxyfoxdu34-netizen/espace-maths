@@ -1,0 +1,401 @@
+// Exercices interactifs : saisie avec un clavier mathématique (MathLive),
+// vérification automatique des réponses, correction et bilan des notions à revoir.
+
+const MATHLIVE = "https://cdn.jsdelivr.net/npm/mathlive@0.111.4/mathlive.min.mjs";
+
+// ---------- Lecture et calcul d'une expression ----------
+// La saisie arrive au format « ascii-math » de MathLive : (3)/(4), 3 * 2^n, sqrt(x), e^(2x), ln (x), +oo…
+
+const FONCTIONS = { sqrt: Math.sqrt, ln: Math.log, exp: Math.exp, cos: Math.cos, sin: Math.sin, tan: Math.tan, abs: Math.abs };
+const CONSTANTES = { pi: Math.PI, e: Math.E, oo: Infinity };
+const NOMS = [...Object.keys(FONCTIONS), "pi", "oo"].sort((a, b) => b.length - a.length);
+
+function jetons(s) {
+  const t = [];
+  let i = 0;
+  while (i < s.length) {
+    const c = s[i];
+    if (/\s/.test(c)) { i++; continue; }
+    if (/[0-9.,]/.test(c)) {
+      const m = /^(\d+(?:[.,]\d+)?|[.,]\d+)/.exec(s.slice(i));
+      if (!m) throw new Error(`virgule mal placée`);
+      t.push({ type: "nb", v: parseFloat(m[0].replace(",", ".")) });
+      i += m[0].length;
+      continue;
+    }
+    if (/[a-zA-Z]/.test(c)) {
+      let j = i;
+      while (j < s.length && /[a-zA-Z]/.test(s[j])) j++;
+      const mot = s.slice(i, j);
+      let k = 0;
+      while (k < mot.length) {
+        const nom = NOMS.find((n) => mot.startsWith(n, k));
+        if (nom) { t.push({ type: nom in FONCTIONS ? "fn" : "cst", v: nom }); k += nom.length; }
+        else { t.push(mot[k] === "e" ? { type: "cst", v: "e" } : { type: "var", v: mot[k] }); k++; }
+      }
+      i = j;
+      continue;
+    }
+    const op = { "+": "+", "-": "-", "−": "-", "*": "*", "×": "*", "·": "*", "/": "/", "÷": "/", "^": "^", "(": "(", ")": ")" }[c];
+    if (op) { t.push({ type: "op", v: op }); i++; continue; }
+    if (c === "_") throw new Error("écris seulement l'expression, sans indice");
+    throw new Error(`symbole non reconnu : « ${c} »`);
+  }
+  return t;
+}
+
+// Transforme le texte en fonction calculable ; renvoie aussi les lettres utilisées.
+export function compiler(texte) {
+  const t = jetons(texte);
+  const lettres = new Set(t.filter((k) => k.type === "var").map((k) => k.v));
+  let p = 0;
+  const est = (v) => t[p] && t[p].type === "op" && t[p].v === v;
+  const debutFacteur = () => t[p] && (t[p].type !== "op" || t[p].v === "(");
+
+  function expr() {
+    let g = terme();
+    while (est("+") || est("-")) {
+      const o = t[p++].v, a = g, d = terme();
+      g = o === "+" ? (e) => a(e) + d(e) : (e) => a(e) - d(e);
+    }
+    return g;
+  }
+  function terme() {
+    let g = unaire();
+    for (;;) {
+      if (est("*") || est("/")) {
+        const o = t[p++].v, a = g, d = unaire();
+        g = o === "*" ? (e) => a(e) * d(e) : (e) => a(e) / d(e);
+      } else if (debutFacteur()) {
+        const a = g, d = puissance();
+        g = (e) => a(e) * d(e);
+      } else break;
+    }
+    return g;
+  }
+  function unaire() {
+    if (est("-")) { p++; const a = unaire(); return (e) => -a(e); }
+    if (est("+")) { p++; return unaire(); }
+    return puissance();
+  }
+  function puissance() {
+    const b = primaire();
+    if (est("^")) { p++; const x = unaire(); return (e) => Math.pow(b(e), x(e)); }
+    return b;
+  }
+  function parenthese() {
+    const a = expr();
+    if (!est(")")) throw new Error("une parenthèse n'est pas fermée");
+    p++;
+    return a;
+  }
+  function primaire() {
+    const k = t[p++];
+    if (!k) throw new Error("la réponse est incomplète");
+    if (k.type === "nb") return () => k.v;
+    if (k.type === "cst") { const v = CONSTANTES[k.v]; return () => v; }
+    if (k.type === "var") return (e) => e[k.v];
+    if (k.type === "fn") {
+      const f = FONCTIONS[k.v];
+      const a = est("(") ? (p++, parenthese()) : puissance();
+      return (e) => f(a(e));
+    }
+    if (k.type === "op" && k.v === "(") return parenthese();
+    throw new Error("la réponse est mal écrite");
+  }
+
+  const f = expr();
+  if (p < t.length) throw new Error("la réponse est mal écrite");
+  return { f, lettres };
+}
+
+const VALEURS = { n: [1, 2, 3, 4, 7, 12], k: [1, 2, 3, 5, 8, 11], x: [0.37, 1.21, 2.6, -0.8, 3.3, -1.7], t: [0.25, 1.1, 2.3, 0.6, 3.7, 1.9] };
+
+// Compare la saisie à la réponse attendue en les calculant pour plusieurs valeurs des lettres.
+export function comparer(saisie, attendu, lettres = [], tol = 1e-9) {
+  const texte = saisie.split("=").pop().trim();
+  if (!texte) return { ok: false, vide: true };
+  let u;
+  try { u = compiler(texte); } catch (err) { return { ok: false, erreur: err.message }; }
+  for (const l of u.lettres)
+    if (!lettres.includes(l)) return { ok: false, erreur: `la lettre ${l} n'est pas attendue dans cette réponse` };
+  const a = compiler(attendu);
+  for (let i = 0; i < 6; i++) {
+    const env = {};
+    for (const l of lettres) env[l] = (VALEURS[l] || VALEURS.x)[i];
+    const va = a.f(env), vu = u.f(env);
+    if (Number.isNaN(va)) continue;
+    if (!Number.isFinite(va)) { if (vu !== va) return { ok: false }; continue; }
+    if (!Number.isFinite(vu) || Math.abs(vu - va) > tol * Math.max(1, Math.abs(va))) return { ok: false };
+  }
+  return { ok: true };
+}
+
+// ---------- Clavier mathématique ----------
+let mathlive = null;
+function chargerMathLive() {
+  if (!mathlive) {
+    mathlive = import(MATHLIVE).then(() => customElements.whenDefined("math-field")).then(() => {
+      const MF = customElements.get("math-field");
+      MF.soundsDirectory = null;
+      MF.keypressSound = null;
+      MF.plonkSound = null;
+      const k = window.mathVirtualKeyboard;
+      k.layouts = [{
+        label: "Maths",
+        displayEditToolbar: false,
+        rows: [
+          ["[7]", "[8]", "[9]", "[/]", { latex: "\\frac{\\square}{\\square}", insert: "\\frac{#@}{#?}", tooltip: "fraction" }, { latex: "n" }, { latex: "x" }, "[(]", "[)]"],
+          ["[4]", "[5]", "[6]", "[*]", { latex: "\\square^{\\square}", insert: "#@^{#?}", tooltip: "puissance" }, { latex: "\\square^2", insert: "#@^2", tooltip: "carré" }, { latex: "\\sqrt{\\square}", insert: "\\sqrt{#0}", tooltip: "racine carrée" }, { label: "ln", insert: "\\ln\\left(#0\\right)", tooltip: "logarithme népérien" }, { latex: "e^{\\square}", insert: "e^{#0}", tooltip: "exponentielle" }],
+          ["[1]", "[2]", "[3]", "[-]", { latex: "\\pi" }, { latex: "\\infty" }, { latex: "+\\infty" }, { latex: "-\\infty" }, "[left]"],
+          ["[0]", { label: ",", insert: "{,}", tooltip: "virgule" }, "[+]", { label: "effacer", command: ["deleteAll"], class: "action small" }, "[backspace]", "[right]", { label: "fermer", command: ["hideVirtualKeyboard"], class: "action small", width: 1.5 }],
+        ],
+      }];
+      // Le clavier ne doit pas cacher la fin de la page.
+      k.addEventListener("geometrychange", () => {
+        document.body.style.paddingBottom = k.visible ? k.boundingRect.height + "px" : "";
+      });
+    });
+  }
+  return mathlive;
+}
+
+function creerChamp() {
+  const mf = document.createElement("math-field");
+  mf.className = "ent-champ";
+  // Propriétés posées en attributs : le champ n'est pas encore dans la page.
+  mf.setAttribute("math-virtual-keyboard-policy", "manual");
+  mf.setAttribute("smart-fence", "");
+  mf.addEventListener("focusin", () => {
+    window.mathVirtualKeyboard.show();
+    setTimeout(() => mf.scrollIntoView({ block: "center", behavior: "smooth" }), 250);
+  });
+  return mf;
+}
+
+// ---------- Suivi (sur cet appareil) ----------
+function lireSuivi(cle) {
+  try { return JSON.parse(localStorage.getItem(cle) || "{}"); } catch { return {}; }
+}
+function ajouterSuivi(cle, resultats) {
+  const s = lireSuivi(cle);
+  for (const [c, { ok, total }] of Object.entries(resultats)) {
+    s[c] = s[c] || { ok: 0, total: 0 };
+    s[c].ok += ok; s[c].total += total;
+  }
+  try { localStorage.setItem(cle, JSON.stringify(s)); } catch {}
+  return s;
+}
+
+// ---------- Interface ----------
+const el = (tag, cls, texte) => {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (texte !== undefined) e.textContent = texte;
+  return e;
+};
+
+// options : { mode: "Exercices" | "Automatismes", chemin, rendre, revoir(partie, titre), cleSuivi }
+export async function monterEntrainement(boite, options) {
+  const { mode, rendre, revoir, cleSuivi } = options;
+  boite.className = "entrainement";
+  boite.append(el("p", "ent-attente", "Chargement des exercices…"));
+  const [banque] = await Promise.all([import(options.chemin).then((m) => m.default), chargerMathLive()]);
+  boite.replaceChildren();
+
+  const entete = el("div", "ent-entete");
+  entete.append(el("h2", "", mode === "Automatismes" ? "S'entraîner : automatismes" : "S'entraîner : exercices"));
+  entete.append(el("p", "ent-aide", "Les questions changent à chaque fois. Clique dans une case réponse : le clavier mathématique s'ouvre en bas de l'écran (tu peux aussi taper au clavier). Valide pour obtenir la correction et le bilan."));
+  const commandes = el("div", "ent-commandes");
+  entete.append(commandes);
+  const zone = el("div", "ent-zone");
+  boite.append(entete, zone);
+
+  let niveau = 0;
+  if (mode === "Exercices") {
+    const groupe = el("div", "ent-niveaux");
+    groupe.setAttribute("role", "radiogroup");
+    groupe.setAttribute("aria-label", "Difficulté");
+    const libelles = ["Au hasard", "★", "★★", "★★★", "★★★★", "★★★★★"];
+    libelles.forEach((l, i) => {
+      const b = el("button", "", l);
+      b.type = "button";
+      b.setAttribute("aria-pressed", String(i === niveau));
+      b.addEventListener("click", () => {
+        niveau = i;
+        for (const x of groupe.children) x.setAttribute("aria-pressed", String(x === b));
+        nouveau();
+      });
+      groupe.append(b);
+    });
+    commandes.append(groupe);
+  }
+  const bNouveau = el("button", "ent-nouveau", mode === "Automatismes" ? "Nouvelle série" : "Nouvel exercice");
+  bNouveau.type = "button";
+  bNouveau.addEventListener("click", () => nouveau());
+  commandes.append(bNouveau);
+
+  function tirer() {
+    if (mode === "Automatismes") {
+      const gens = [];
+      let pool = [];
+      while (gens.length < 10) {
+        if (!pool.length) pool = [...banque.automatismes].sort(() => Math.random() - 0.5);
+        gens.push(pool.pop());
+      }
+      return { titre: "Série de 10 questions", questions: gens.map((g) => g()) };
+    }
+    const candidats = banque.exercices.filter((e) => !niveau || e.niveau === niveau);
+    const g = candidats[Math.floor(Math.random() * candidats.length)];
+    return { niveau: g.niveau, ...g.creer() };
+  }
+
+  function nouveau() {
+    window.mathVirtualKeyboard?.hide();
+    const ex = tirer();
+    zone.replaceChildren();
+    const carte = el("div", "ent-carte");
+    const titre = el("h3", "", ex.titre);
+    if (ex.niveau) titre.innerHTML += ` <span class="etoiles">${"★".repeat(ex.niveau)}${"☆".repeat(5 - ex.niveau)}</span>`;
+    carte.append(titre);
+    if (ex.enonce) { const e = el("div", "ent-enonce"); e.innerHTML = rendre(ex.enonce); carte.append(e); }
+    const liste = el("ol", "ent-questions");
+    const saisies = ex.questions.map((q) => {
+      const li = el("li");
+      const texte = el("div", "ent-texte");
+      texte.innerHTML = rendre(q.texte);
+      const ligne = el("div", "ent-saisie");
+      let lire;
+      if (q.reponse.type === "choix") {
+        const g = el("div", "ent-choix");
+        g.setAttribute("role", "radiogroup");
+        let choisi = -1;
+        q.reponse.options.forEach((o, i) => {
+          const b = el("button", "");
+          b.type = "button";
+          b.innerHTML = rendre(o).replace(/^<p>|<\/p>\s*$/g, "");
+          b.setAttribute("aria-pressed", "false");
+          b.addEventListener("click", () => {
+            choisi = i;
+            for (const x of g.children) x.setAttribute("aria-pressed", String(x === b));
+          });
+          g.append(b);
+        });
+        ligne.append(g);
+        lire = () => ({ choisi, boutons: g });
+      } else {
+        const mf = creerChamp();
+        ligne.append(mf);
+        lire = () => ({ texte: mf.getValue("ascii-math"), champ: mf });
+      }
+      const verdict = el("div", "ent-verdict");
+      li.append(texte, ligne, verdict);
+      liste.append(li);
+      return { q, lire, verdict, li };
+    });
+    carte.append(liste);
+    const bValider = el("button", "ent-valider", "Valider mes réponses");
+    bValider.type = "button";
+    const bilan = el("div", "ent-bilan");
+    carte.append(bValider, bilan);
+    zone.append(carte);
+
+    bValider.addEventListener("click", () => {
+      window.mathVirtualKeyboard?.hide();
+      bValider.disabled = true;
+      const parCompetence = {};
+      let bonnes = 0;
+      for (const s of saisies) {
+        const r = s.q.reponse;
+        const lu = s.lire();
+        let res;
+        if (r.type === "choix") {
+          res = { ok: lu.choisi === r.bonne, vide: lu.choisi < 0 };
+          for (const b of lu.boutons.children) b.disabled = true;
+        } else {
+          res = comparer(lu.texte, r.attendu, r.lettres || [], r.tol ?? 1e-9);
+          lu.champ.readOnly = true;
+        }
+        if (res.ok) bonnes++;
+        const c = s.q.competence;
+        parCompetence[c] = parCompetence[c] || { ok: 0, total: 0 };
+        parCompetence[c].total++;
+        if (res.ok) parCompetence[c].ok++;
+        s.li.classList.add(res.ok ? "juste" : "faux");
+        const attendu = r.type === "choix" ? r.options[r.bonne] : `$${r.tex}$`;
+        let message = res.ok ? "✓ Juste." : res.vide ? "✗ Pas de réponse." : "✗ Ce n'est pas la bonne réponse.";
+        if (res.erreur) message = `✗ Réponse illisible : ${res.erreur}.`;
+        if (!res.ok) message += ` Réponse attendue : ${attendu}`;
+        s.verdict.innerHTML = rendre(message);
+        if (s.q.correction) {
+          const d = el("details", "ent-correction");
+          d.open = !res.ok;
+          d.append(el("summary", "", "Correction"));
+          const corps = el("div");
+          corps.innerHTML = rendre(s.q.correction);
+          d.append(corps);
+          s.li.append(d);
+        }
+      }
+      afficherBilan(bilan, bonnes, saisies.length, parCompetence);
+      bilan.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    });
+  }
+
+  function afficherBilan(bilan, bonnes, total, parCompetence) {
+    bilan.replaceChildren();
+    const note = el("p", "ent-score");
+    note.innerHTML = `<b>${bonnes} / ${total}</b> ${bonnes === total ? "— bravo, tout est juste !" : ""}`;
+    bilan.append(el("h4", "", "Bilan"), note);
+    const aRevoir = [], acquis = [];
+    for (const [c, r] of Object.entries(parCompetence)) (r.ok === r.total ? acquis : aRevoir).push(c);
+    const comp = (c) => banque.competences[c] || { libelle: c };
+    if (acquis.length) {
+      const p = el("p", "ent-acquis");
+      p.append(el("b", "", "Réussi : "), acquis.map((c) => comp(c).libelle).join(" ; "));
+      bilan.append(p);
+    }
+    if (aRevoir.length) {
+      bilan.append(el("p", "ent-revoir-titre", "Notions à revoir :"));
+      const ul = el("ul", "ent-revoir");
+      for (const c of aRevoir) {
+        const info = comp(c);
+        const li = el("li");
+        li.append(el("span", "", info.libelle + " "));
+        if (info.partie) {
+          const b = el("button", "lien", info.partie === "Cours" ? "→ revoir le cours" : "→ fiche méthode");
+          b.type = "button";
+          b.addEventListener("click", () => revoir(info.partie, info.titre));
+          li.append(b);
+        }
+        ul.append(li);
+      }
+      bilan.append(ul);
+    }
+    // Suivi cumulé sur cet appareil
+    const suivi = ajouterSuivi(cleSuivi, parCompetence);
+    const det = el("details", "ent-suivi");
+    det.append(el("summary", "", "Mon suivi sur cette notion (sur cet appareil)"));
+    const table = el("table");
+    for (const [c, r] of Object.entries(suivi).sort((a, b) => a[1].ok / a[1].total - b[1].ok / b[1].total)) {
+      const tr = el("tr");
+      const pct = Math.round((100 * r.ok) / r.total);
+      tr.append(el("td", "", comp(c).libelle), el("td", "", `${r.ok} / ${r.total}`));
+      const td = el("td");
+      const barre = el("span", "ent-barre");
+      barre.style.setProperty("--p", pct + "%");
+      barre.title = pct + " %";
+      td.append(barre);
+      tr.append(td);
+      table.append(tr);
+    }
+    det.append(table);
+    bilan.append(det);
+    const suite = el("button", "ent-nouveau", mode === "Automatismes" ? "Nouvelle série" : "Exercice suivant");
+    suite.type = "button";
+    suite.addEventListener("click", () => { nouveau(); boite.scrollIntoView({ block: "start", behavior: "smooth" }); });
+    bilan.append(suite);
+  }
+
+  nouveau();
+}

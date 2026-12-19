@@ -1,0 +1,72 @@
+// Outils communs aux banques d'exercices : tirages aléatoires et écriture des nombres.
+
+export const entier = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+export const choix = (t) => t[Math.floor(Math.random() * t.length)];
+export function entierNonNul(a, b) {
+  let v;
+  do v = entier(a, b); while (v === 0);
+  return v;
+}
+export function melanger(t) {
+  const r = [...t];
+  for (let i = r.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [r[i], r[j]] = [r[j], r[i]];
+  }
+  return r;
+}
+
+export function pgcd(a, b) {
+  a = Math.abs(a); b = Math.abs(b);
+  while (b) [a, b] = [b, a % b];
+  return a || 1;
+}
+
+// Fraction irréductible, dénominateur positif.
+export function frac(p, q = 1) {
+  if (q < 0) { p = -p; q = -q; }
+  const d = pgcd(p, q);
+  return { p: p / d, q: q / d };
+}
+
+// Nombre décimal en LaTeX, virgule française : 2.5 → 2{,}5
+export function nb(x) {
+  const s = String(Math.round(x * 1e9) / 1e9);
+  return s.replace(".", "{,}");
+}
+
+// Fraction en LaTeX : entier, ou \dfrac avec le signe devant.
+export function texFrac(p, q = 1) {
+  const f = frac(p, q);
+  if (f.q === 1) return String(f.p);
+  return (f.p < 0 ? "-" : "") + `\\dfrac{${Math.abs(f.p)}}{${f.q}}`;
+}
+
+// Fraction pour la vérification : (p)/(q)
+export const txtFrac = (p, q = 1) => { const f = frac(p, q); return f.q === 1 ? `(${f.p})` : `(${f.p})/(${f.q})`; };
+
+// Somme de termes « coefficient × monôme » en LaTeX, sans coefficient 1 ni terme nul.
+// termes : [[3, "n^2"], [-2, "n"], [5, ""]] → "3n^2 - 2n + 5"
+export function texSomme(termes, nombre = nb) {
+  let s = "";
+  for (const [c, m] of termes) {
+    if (c === 0) continue;
+    const abs = Math.abs(c);
+    const coef = m && abs === 1 ? "" : nombre(abs);
+    const t = coef + m;
+    s += s === "" ? (c < 0 ? "-" : "") + t : (c < 0 ? " - " : " + ") + t;
+  }
+  return s || "0";
+}
+// Même somme pour la vérification : "3*n^2+(-2)*n+5"
+export const txtSomme = (termes) =>
+  termes.filter(([c]) => c !== 0).map(([c, m]) => (m ? `(${c})*${m}` : `(${c})`)).join("+") || "0";
+
+// Raison ou nombre entre parenthèses si besoin pour une puissance : (-2)^n, \left(\dfrac{1}{2}\right)^n
+export function texBase(p, q = 1) {
+  const t = texFrac(p, q);
+  return /^\d+$/.test(t) ? t : `\\left(${t}\\right)`;
+}
+export function texBaseDec(x) {
+  return x >= 0 && Number.isInteger(x) ? String(x) : `\\left(${nb(x)}\\right)`;
+}
