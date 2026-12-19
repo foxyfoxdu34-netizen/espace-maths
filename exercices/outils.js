@@ -70,3 +70,27 @@ export function texBase(p, q = 1) {
 export function texBaseDec(x) {
   return x >= 0 && Number.isInteger(x) ? String(x) : `\\left(${nb(x)}\\right)`;
 }
+
+// ---------- Réponses attendues ----------
+// expr : réponse calculable (comparée numériquement), tex : son affichage, lettres : variables permises.
+export const expr = (attendu, tex, lettres = []) => ({ type: "expr", attendu, tex, lettres });
+export const valeur = (x, tex = nb(x)) => expr(`(${x})`, tex);
+export const fraction = (p, q) => expr(txtFrac(p, q), texFrac(p, q));
+// Valeur approchée acceptée à « tol » près (tolérance absolue).
+export const approx = (x, tol, tex) => ({ type: "expr", attendu: `(${x})`, tex, tol: tol / Math.max(1, Math.abs(x)) });
+export const qcm = (options, bonne) => ({ type: "choix", options, bonne });
+export const vraiFaux = (vrai) => qcm(["Vrai", "Faux"], vrai ? 0 : 1);
+export const PLUS_INF = expr("+oo", "+\\infty");
+export const MOINS_INF = expr("-oo", "-\\infty");
+export const limite = (L) => (L === Infinity ? PLUS_INF : L === -Infinity ? MOINS_INF : valeur(L));
+// QCM dont les options sont mélangées : la bonne est la première de la liste donnée.
+export function qcmMelange(bonne, ...autres) {
+  const opts = melanger([bonne, ...autres.filter((o, i, t) => o !== bonne && t.indexOf(o) === i)]);
+  return qcm(opts, opts.indexOf(bonne));
+}
+// Nombre entre parenthèses s'il est négatif : (-3)
+export const par = (x, tex = nb(x)) => (x < 0 ? `(${tex})` : tex);
+// « + 3 » ou « - 3 » pour écrire la suite d'une expression
+export const signe = (x, tex = nb(Math.abs(x))) => (x < 0 ? `- ${tex}` : `+ ${tex}`);
+// Primitive : juste à une constante près.
+export const primitive = (attendu, tex, lettres = ["x"]) => ({ type: "expr", attendu, tex, lettres, constante: true });

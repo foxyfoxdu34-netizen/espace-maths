@@ -112,7 +112,8 @@ export function compiler(texte) {
 const VALEURS = { n: [1, 2, 3, 4, 7, 12], k: [1, 2, 3, 5, 8, 11], x: [0.37, 1.21, 2.6, -0.8, 3.3, -1.7], t: [0.25, 1.1, 2.3, 0.6, 3.7, 1.9] };
 
 // Compare la saisie à la réponse attendue en les calculant pour plusieurs valeurs des lettres.
-export function comparer(saisie, attendu, lettres = [], tol = 1e-9) {
+// aConstantePres : une primitive est juste si elle ne diffère de l'attendue que d'une constante.
+export function comparer(saisie, attendu, lettres = [], tol = 1e-9, aConstantePres = false) {
   const texte = saisie.split("=").pop().trim();
   if (!texte) return { ok: false, vide: true };
   let u;
@@ -120,10 +121,15 @@ export function comparer(saisie, attendu, lettres = [], tol = 1e-9) {
   for (const l of u.lettres)
     if (!lettres.includes(l)) return { ok: false, erreur: `la lettre ${l} n'est pas attendue dans cette réponse` };
   const a = compiler(attendu);
+  let decalage = null;
   for (let i = 0; i < 6; i++) {
     const env = {};
     for (const l of lettres) env[l] = (VALEURS[l] || VALEURS.x)[i];
-    const va = a.f(env), vu = u.f(env);
+    let va = a.f(env), vu = u.f(env);
+    if (aConstantePres && Number.isFinite(va) && Number.isFinite(vu)) {
+      if (decalage === null) decalage = vu - va;
+      vu -= decalage;
+    }
     if (Number.isNaN(va)) continue;
     if (!Number.isFinite(va)) { if (vu !== va) return { ok: false }; continue; }
     if (!Number.isFinite(vu) || Math.abs(vu - va) > tol * Math.max(1, Math.abs(va))) return { ok: false };
@@ -141,16 +147,7 @@ function chargerMathLive() {
       MF.keypressSound = null;
       MF.plonkSound = null;
       const k = window.mathVirtualKeyboard;
-      k.layouts = [{
-        label: "Maths",
-        displayEditToolbar: false,
-        rows: [
-          ["[7]", "[8]", "[9]", "[/]", { latex: "\\frac{\\square}{\\square}", insert: "\\frac{#@}{#?}", tooltip: "fraction" }, { latex: "n" }, { latex: "x" }, "[(]", "[)]"],
-          ["[4]", "[5]", "[6]", "[*]", { latex: "\\square^{\\square}", insert: "#@^{#?}", tooltip: "puissance" }, { latex: "\\square^2", insert: "#@^2", tooltip: "carré" }, { latex: "\\sqrt{\\square}", insert: "\\sqrt{#0}", tooltip: "racine carrée" }, { label: "ln", insert: "\\ln\\left(#0\\right)", tooltip: "logarithme népérien" }, { latex: "e^{\\square}", insert: "e^{#0}", tooltip: "exponentielle" }],
-          ["[1]", "[2]", "[3]", "[-]", { latex: "\\pi" }, { latex: "\\infty" }, { latex: "+\\infty" }, { latex: "-\\infty" }, "[left]"],
-          ["[0]", { label: ",", insert: "{,}", tooltip: "virgule" }, "[+]", { label: "effacer", command: ["deleteAll"], class: "action small" }, "[backspace]", "[right]", { label: "fermer", command: ["hideVirtualKeyboard"], class: "action small", width: 1.5 }],
-        ],
-      }];
+      k.layouts = clavier([]);
       // Le clavier ne doit pas cacher la fin de la page.
       k.addEventListener("geometrychange", () => {
         document.body.style.paddingBottom = k.visible ? k.boundingRect.height + "px" : "";
@@ -158,6 +155,17 @@ function chargerMathLive() {
     });
   }
   return mathlive;
+}
+
+// Clavier de base, plus une ligne de touches propres à la notion (cos, sin, t…) si la banque en donne.
+const LIGNES_BASE = [
+  ["[7]", "[8]", "[9]", "[/]", { latex: "\\frac{\\square}{\\square}", insert: "\\frac{#@}{#?}", tooltip: "fraction" }, { latex: "n" }, { latex: "x" }, "[(]", "[)]"],
+  ["[4]", "[5]", "[6]", "[*]", { latex: "\\square^{\\square}", insert: "#@^{#?}", tooltip: "puissance" }, { latex: "\\square^2", insert: "#@^2", tooltip: "carré" }, { latex: "\\sqrt{\\square}", insert: "\\sqrt{#0}", tooltip: "racine carrée" }, { label: "ln", insert: "\\ln\\left(#0\\right)", tooltip: "logarithme népérien" }, { latex: "e^{\\square}", insert: "e^{#0}", tooltip: "exponentielle" }],
+  ["[1]", "[2]", "[3]", "[-]", { latex: "\\pi" }, { latex: "\\infty" }, { latex: "+\\infty" }, { latex: "-\\infty" }, "[left]"],
+  ["[0]", { label: ",", insert: "{,}", tooltip: "virgule" }, "[+]", { label: "effacer", command: ["deleteAll"], class: "action small" }, "[backspace]", "[right]", { label: "fermer", command: ["hideVirtualKeyboard"], class: "action small", width: 1.5 }],
+];
+function clavier(touches) {
+  return [{ label: "Maths", displayEditToolbar: false, rows: touches.length ? [touches, ...LIGNES_BASE] : LIGNES_BASE }];
 }
 
 function creerChamp() {
@@ -202,6 +210,7 @@ export async function monterEntrainement(boite, options) {
   boite.className = "entrainement";
   boite.append(el("p", "ent-attente", "Chargement des exercices…"));
   const [banque] = await Promise.all([import(options.chemin).then((m) => m.default), chargerMathLive()]);
+  window.mathVirtualKeyboard.layouts = clavier(banque.touches || []);
   boite.replaceChildren();
 
   const entete = el("div", "ent-entete");
@@ -314,7 +323,7 @@ export async function monterEntrainement(boite, options) {
           res = { ok: lu.choisi === r.bonne, vide: lu.choisi < 0 };
           for (const b of lu.boutons.children) b.disabled = true;
         } else {
-          res = comparer(lu.texte, r.attendu, r.lettres || [], r.tol ?? 1e-9);
+          res = comparer(lu.texte, r.attendu, r.lettres || [], r.tol ?? 1e-9, !!r.constante);
           lu.champ.readOnly = true;
         }
         if (res.ok) bonnes++;
