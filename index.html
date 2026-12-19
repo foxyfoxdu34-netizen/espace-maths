@@ -30,11 +30,21 @@
   .info { color:var(--ok); font-size:.9rem; margin-left:10px; }
   ul.eleves, ul.seances { list-style:none; margin:0; padding:0; }
   ul.eleves li { display:flex; align-items:center; gap:12px; padding:10px 0; border-top:1px solid var(--ligne); }
-  ul.eleves li:first-child, ul.seances li:first-child { border-top:0; }
+  ul.eleves li:first-child { border-top:0; }
   ul.eleves a.nom { flex:1; text-decoration:none; color:inherit; font-weight:500; }
   ul.eleves a.nom:hover { color:var(--accent); text-decoration:underline; }
   .classe { font-size:.8rem; font-weight:600; background:#e8eefb; color:var(--accent); border-radius:999px; padding:2px 10px; min-width:48px; text-align:center; }
-  ul.seances li { padding:14px 0; border-top:1px solid var(--ligne); }
+  .ruban-tete { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px; }
+  .ruban-tete h2 { margin:0; }
+  .fleches { display:flex; gap:8px; }
+  .fleches button { width:44px; height:44px; padding:0; font-size:1.3rem; line-height:1; background:#e8eefb; color:var(--accent); }
+  .fleches button:disabled { opacity:.35; cursor:default; }
+  ul.seances { display:flex; gap:12px; overflow-x:auto; scroll-snap-type:x mandatory; scroll-behavior:smooth; padding-bottom:8px; }
+  ul.seances li { flex:0 0 min(300px, 85%); scroll-snap-align:start; border:1px solid var(--ligne); border-radius:10px; padding:14px; background:#fbfcfe; }
+  ul.seances li.vide { flex-basis:100%; border:0; background:none; padding:0; }
+  ul.seances li.derniere { border-color:var(--accent); }
+  .position { font-size:.85rem; color:var(--doux); }
+  @media (prefers-reduced-motion: reduce) { ul.seances { scroll-behavior:auto; } }
   .seance-tete { display:flex; justify-content:space-between; align-items:center; gap:10px; }
   .date { font-weight:600; }
   .bloc { margin:6px 0 0; white-space:pre-wrap; }
@@ -142,8 +152,14 @@
     </form>
 
     <div class="carte">
-      <h2 id="titre-seances">Séances</h2>
-      <ul id="seances" class="seances"></ul>
+      <div class="ruban-tete">
+        <h2 id="titre-seances">Séances</h2>
+        <div class="fleches">
+          <button type="button" id="prec" aria-label="Séance précédente">‹</button>
+          <button type="button" id="suiv" aria-label="Séance suivante">›</button>
+        </div>
+      </div>
+      <ul id="seances" class="seances" tabindex="0" aria-label="Séances, de la plus ancienne à la plus récente"></ul>
     </div>
   </section>
 </main>
@@ -216,7 +232,7 @@ function aujourdhui() {
 
 function dateLisible(iso) {
   const [a, m, j] = iso.split("-").map(Number);
-  return new Date(a, m - 1, j).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  return new Date(a, m - 1, j).toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
 }
 
 // Bouton qui demande un second clic pour confirmer
@@ -293,18 +309,25 @@ async function afficherSeances() {
   ul.replaceChildren();
   let seances;
   try {
+    // De la plus ancienne (à gauche) à la plus récente (à droite)
     seances = (await donnees.seances(eleveCourant.id)).sort((a, b) =>
-      b.date.localeCompare(a.date) || (b.created_at ?? "").localeCompare(a.created_at ?? ""));
+      a.date.localeCompare(b.date) || (a.created_at ?? "").localeCompare(b.created_at ?? ""));
   } catch (err) { $("erreur-seance").textContent = "Impossible de charger les séances : " + err.message; return; }
   $("titre-seances").textContent = `Séances (${seances.length})`;
   if (!seances.length) {
     const li = document.createElement("li");
     li.className = "vide"; li.textContent = "Aucune séance notée pour l'instant.";
     ul.append(li);
+    majFleches();
     return;
   }
-  for (const s of seances) {
+  seances.forEach((s, i) => {
     const li = document.createElement("li");
+    if (i === seances.length - 1) li.className = "derniere";
+    const pos = document.createElement("div");
+    pos.className = "position";
+    pos.textContent = i === seances.length - 1 ? `Séance ${i + 1} · la plus récente` : `Séance ${i + 1}`;
+    li.append(pos);
     const tete = document.createElement("div");
     tete.className = "seance-tete";
     const d = document.createElement("span");
@@ -321,8 +344,32 @@ async function afficherSeances() {
       li.append(p);
     }
     ul.append(li);
-  }
+  });
+  // On arrive sur la séance la plus récente
+  ul.style.scrollBehavior = "auto";
+  ul.scrollLeft = ul.scrollWidth;
+  ul.style.scrollBehavior = "";
+  majFleches();
 }
+
+// ---- Flèches du ruban ----
+function pas() {
+  const li = $("seances").querySelector("li");
+  return li ? li.getBoundingClientRect().width + 12 : 300;
+}
+function majFleches() {
+  const ul = $("seances");
+  $("prec").disabled = ul.scrollLeft <= 2;
+  $("suiv").disabled = ul.scrollLeft + ul.clientWidth >= ul.scrollWidth - 2;
+}
+$("prec").addEventListener("click", () => $("seances").scrollBy({ left: -pas() }));
+$("suiv").addEventListener("click", () => $("seances").scrollBy({ left: pas() }));
+$("seances").addEventListener("scroll", majFleches, { passive: true });
+$("seances").addEventListener("keydown", (ev) => {
+  if (ev.key === "ArrowLeft") { ev.preventDefault(); $("prec").click(); }
+  if (ev.key === "ArrowRight") { ev.preventDefault(); $("suiv").click(); }
+});
+window.addEventListener("resize", majFleches);
 
 // ---- Événements ----
 $("form-connexion").addEventListener("submit", async (ev) => {
