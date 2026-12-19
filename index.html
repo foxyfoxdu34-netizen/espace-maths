@@ -730,7 +730,8 @@ async function afficherNotion(id) {
       cacheContenus[id] = await r.text();
     }
     parties = {};
-    for (const bloc of cacheContenus[id].split(/^# /m).slice(1)) {
+    // Coupe seulement sur les titres des quatre parties (un commentaire Python « # … » n'en est pas un).
+    for (const bloc of cacheContenus[id].split(/^# (?=(?:Cours|Exercices|Automatismes|Fiches méthodes)\s*$)/m).slice(1)) {
       const fin = bloc.indexOf("\n");
       parties[bloc.slice(0, fin).trim()] = bloc.slice(fin + 1);
     }

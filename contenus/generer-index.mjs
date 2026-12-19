@@ -19,6 +19,8 @@ const LISTE = [
   ["Tle", "Probabilités", "Succession d’épreuves indépendantes, schéma de Bernoulli", "Tle/bernoulli-binomiale.md"],
   ["Tle", "Probabilités", "Sommes de variables aléatoires", "Tle/sommes-variables-aleatoires.md"],
   ["Tle", "Probabilités", "Concentration, loi des grands nombres", "Tle/loi-grands-nombres.md"],
+  ["Tle", "Algorithmique et programmation", "Notion de liste", "Tle/listes.md"],
+  ["Tle", "Vocabulaire ensembliste et logique", "Vocabulaire ensembliste et logique", "Tle/logique.md"],
 ];
 
 const dossier = new URL(".", import.meta.url).pathname;

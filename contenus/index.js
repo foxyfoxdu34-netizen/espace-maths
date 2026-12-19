@@ -16,4 +16,6 @@ export const CONTENUS = {
   "tle|probabilites|succession-d-epreuves-independantes-schema-de-bernoulli": "contenus/Tle/bernoulli-binomiale.md",
   "tle|probabilites|sommes-de-variables-aleatoires": "contenus/Tle/sommes-variables-aleatoires.md",
   "tle|probabilites|concentration-loi-des-grands-nombres": "contenus/Tle/loi-grands-nombres.md",
+  "tle|algorithmique-et-programmation|notion-de-liste": "contenus/Tle/listes.md",
+  "tle|vocabulaire-ensembliste-et-logique|vocabulaire-ensembliste-et-logique": "contenus/Tle/logique.md",
 };
