@@ -1,0 +1,108 @@
+// Notions de mathématiques par classe, d'après les programmes officiels
+// (cycle 2, cycle 3, cycle 4, 2nde, 1re spécialité, Tle spécialité).
+// Une notion = un chapitre du programme de l'année.
+// Ne pas renommer une notion déjà utilisée : son identifiant dépend de son texte
+// et les statuts enregistrés pour les élèves seraient perdus.
+
+const CYCLE2_NOMBRES = ["Les nombres entiers", "Les quatre opérations", "Le calcul mental", "La résolution de problèmes"];
+
+export const NOTIONS = {
+  CP: [
+    ["Nombres, calcul et résolution de problèmes", CYCLE2_NOMBRES],
+    ["Grandeurs et mesures", ["Les longueurs", "Les masses", "La monnaie", "Le repérage dans le temps"]],
+    ["Espace et géométrie", ["Les solides", "La géométrie plane", "Le repérage dans l’espace"]],
+    ["Organisation et gestion de données", ["Organisation et gestion de données"]],
+  ],
+  CE1: [
+    ["Nombres, calcul et résolution de problèmes", ["Les nombres entiers", "Les fractions", "Les quatre opérations", "Le calcul mental", "La résolution de problèmes"]],
+    ["Grandeurs et mesures", ["Les longueurs", "Les masses", "La monnaie", "Le repérage dans le temps et les durées"]],
+    ["Espace et géométrie", ["Les solides", "La géométrie plane", "Le repérage dans l’espace"]],
+    ["Organisation et gestion de données", ["Organisation et gestion de données"]],
+  ],
+  CE2: [
+    ["Nombres, calcul et résolution de problèmes", ["Les nombres entiers", "Les fractions", "Les quatre opérations", "Le calcul mental", "La résolution de problèmes"]],
+    ["Grandeurs et mesures", ["Les longueurs", "Les masses", "Les contenances", "La monnaie", "Le repérage dans le temps et les durées"]],
+    ["Espace et géométrie", ["Les solides", "La géométrie plane"]],
+    ["Organisation et gestion de données", ["Organisation et gestion de données"]],
+  ],
+  CM1: [
+    ["Nombres, calcul et résolution de problèmes", ["Les nombres entiers", "Les fractions", "Les nombres décimaux", "Le calcul mental", "Les quatre opérations", "La résolution de problèmes", "Algèbre"]],
+    ["Grandeurs et mesures", ["Les longueurs", "Les masses", "Les contenances", "Les aires", "Les angles", "Le repérage dans le temps et les durées"]],
+    ["Espace et géométrie", ["La géométrie plane", "Les solides", "Le repérage dans l’espace"]],
+    ["Données et probabilités", ["Organisation et gestion de données", "Les probabilités"]],
+    ["Proportionnalité", ["La proportionnalité"]],
+    ["Pensée informatique", ["Initiation à la pensée informatique"]],
+  ],
+  CM2: [
+    ["Nombres, calcul et résolution de problèmes", ["Les nombres entiers", "Les fractions", "Les nombres décimaux", "Le calcul mental", "Les quatre opérations", "La résolution de problèmes", "Algèbre"]],
+    ["Grandeurs et mesures", ["Les aires", "Les angles", "Le repérage dans le temps et les durées"]],
+    ["Espace et géométrie", ["La géométrie plane", "Les solides", "Déplacements dans l’espace"]],
+    ["Données et probabilités", ["Organisation et gestion de données", "Les probabilités"]],
+    ["Proportionnalité", ["La proportionnalité"]],
+    ["Pensée informatique", ["Initiation à la pensée informatique"]],
+  ],
+  "6e": [
+    ["Nombres, calcul et résolution de problèmes", ["Les nombres entiers et décimaux", "Les fractions", "Algèbre"]],
+    ["Grandeurs et mesures", ["Les longueurs", "Les aires", "Les volumes", "Le repérage dans le temps et les durées"]],
+    ["Espace et géométrie", ["Étude de configurations planes", "La vision dans l’espace"]],
+    ["Données et probabilités", ["Organisation et gestion de données", "Les probabilités"]],
+    ["Proportionnalité", ["La proportionnalité"]],
+    ["Pensée informatique", ["Initiation à la pensée informatique"]],
+  ],
+  "5e": [
+    ["Nombres et calculs", ["Opérations", "Nombres relatifs", "Nombres rationnels", "Puissances", "Calcul littéral et algébrique"]],
+    ["Espace et géométrie", ["Repérage sur une droite et dans le plan", "Représentation de l’espace", "Transformations", "Angles", "Triangles", "Parallélogrammes"]],
+    ["Données et probabilités", ["Statistiques", "Probabilités"]],
+    ["Proportionnalité, fonctions", ["Proportionnalité", "Fonctions"]],
+    ["Pensée informatique", ["La pensée informatique"]],
+  ],
+  "4e": [
+    ["Nombres et calculs", ["Opérations sur les nombres relatifs", "Nombres rationnels", "Puissances", "Racine carrée", "Calcul littéral et algébrique"]],
+    ["Espace et géométrie", ["Transformations", "Repérage sur une droite et dans le plan", "Représentation de l’espace", "Parallélogrammes et translations", "Triangles"]],
+    ["Données et probabilités", ["Statistiques", "Probabilités"]],
+    ["Proportionnalité, fonctions", ["Proportionnalité", "Fonctions"]],
+    ["Pensée informatique", ["La pensée informatique"]],
+  ],
+  "3e": [
+    ["Nombres et calculs", ["Nombres rationnels", "Puissances", "Racine carrée", "Multiples et diviseurs", "Calcul littéral et algébrique"]],
+    ["Espace et géométrie", ["Repérage sur une droite et dans le plan", "Représentation de l’espace", "Triangles", "Translations et vecteurs"]],
+    ["Données et probabilités", ["Statistiques", "Probabilités"]],
+    ["Proportionnalité, fonctions", ["Proportionnalité", "Fonctions"]],
+    ["Pensée informatique", ["La pensée informatique"]],
+  ],
+  "2nde": [
+    ["Nombres et calculs", ["Manipuler les nombres réels", "Multiples, diviseurs et nombres premiers", "Calcul littéral"]],
+    ["Géométrie", ["Vecteurs du plan", "Problèmes de géométrie", "Droites du plan"]],
+    ["Fonctions", ["Fonctions de référence", "Représenter algébriquement et graphiquement les fonctions", "Variations et extremums"]],
+    ["Statistiques et probabilités", ["Information chiffrée et statistique descriptive", "Modéliser le hasard, calculer des probabilités", "Échantillonnage"]],
+    ["Algorithmique et programmation", ["Variables et instructions élémentaires", "Notion de fonction (programmation)"]],
+    ["Vocabulaire ensembliste et logique", ["Vocabulaire ensembliste et logique"]],
+  ],
+  "1re": [
+    ["Algèbre", ["Suites numériques, modèles discrets", "Équations, fonctions polynômes du second degré"]],
+    ["Analyse", ["Dérivation", "Variations et courbes représentatives des fonctions", "Fonction exponentielle", "Fonctions trigonométriques"]],
+    ["Géométrie", ["Calcul vectoriel et produit scalaire", "Géométrie repérée"]],
+    ["Probabilités et statistiques", ["Probabilités conditionnelles et indépendance", "Variables aléatoires réelles"]],
+    ["Algorithmique et programmation", ["Notion de liste"]],
+    ["Vocabulaire ensembliste et logique", ["Vocabulaire ensembliste et logique"]],
+  ],
+  Tle: [
+    ["Algèbre et géométrie", ["Combinatoire et dénombrement", "Vecteurs, droites et plans de l’espace", "Orthogonalité et distances dans l’espace", "Représentations paramétriques et équations cartésiennes"]],
+    ["Analyse", ["Suites", "Limites des fonctions", "Compléments sur la dérivation", "Continuité des fonctions", "Fonction logarithme", "Fonctions sinus et cosinus", "Primitives, équations différentielles", "Calcul intégral"]],
+    ["Probabilités", ["Succession d’épreuves indépendantes, schéma de Bernoulli", "Sommes de variables aléatoires", "Concentration, loi des grands nombres"]],
+    ["Algorithmique et programmation", ["Notion de liste"]],
+    ["Vocabulaire ensembliste et logique", ["Vocabulaire ensembliste et logique"]],
+  ],
+};
+
+// Identifiant stable d'une notion : classe + domaine + intitulé, simplifiés.
+export function idNotion(classe, domaine, notion) {
+  return [classe, domaine, notion].join("|").normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9|]+/g, "-");
+}
+
+export const STATUTS = [
+  { v: "non_vue", libelle: "Non vue" },
+  { v: "en_cours", libelle: "En cours" },
+  { v: "acquise", libelle: "Acquise" },
+];

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Espace maths</title>
-<meta name="claude:search" content="Espace de suivi pour une professeure de maths en cours particuliers. Elle se connecte, ajoute ses élèves avec leur classe du CP à la terminale, ouvre la fiche de chacun pour noter ses objectifs et tenir le journal des séances. Page sobre, cartes blanches sur fond clair.">
+<meta name="claude:search" content="Espace de suivi pour une professeure de maths en cours particuliers. Elle se connecte, ajoute ses élèves avec leur classe du CP à la terminale, ouvre la fiche de chacun pour noter ses objectifs, suivre les notions du programme (non vue, en cours, acquise) et tenir le journal des séances. Page sobre, cartes blanches sur fond clair.">
 <style>
   :root { --fond:#f6f7f9; --carte:#fff; --texte:#1d2330; --doux:#5b6475; --accent:#2457c5; --ligne:#e2e5eb; --erreur:#b42318; --ok:#1a7f4b; }
   * { box-sizing: border-box; min-width:0; }
@@ -51,6 +51,26 @@
   .bloc b { font-weight:600; color:var(--doux); font-size:.85rem; display:block; }
   .retour { display:inline-block; margin-bottom:16px; text-decoration:none; }
   .vide { color:var(--doux); }
+  .barre { display:flex; height:12px; border-radius:999px; background:#e9ecf1; overflow:hidden; margin:6px 0 4px; }
+  .barre span { display:block; height:100%; transition:width .3s; }
+  .barre .b-acquise { background:var(--ok); }
+  .barre .b-en_cours { background:#e0a100; }
+  .legende { font-size:.9rem; color:var(--doux); margin:0 0 12px; }
+  .legende b { color:var(--texte); }
+  details.domaine { border-top:1px solid var(--ligne); }
+  details.domaine summary { cursor:pointer; padding:12px 0; display:flex; justify-content:space-between; gap:10px; font-weight:600; list-style:none; }
+  details.domaine summary::-webkit-details-marker { display:none; }
+  details.domaine summary::before { content:"▸"; color:var(--doux); margin-right:6px; }
+  details.domaine[open] summary::before { content:"▾"; }
+  details.domaine summary .compte { font-weight:400; color:var(--doux); font-size:.9rem; white-space:nowrap; }
+  .titre-domaine { flex:1; }
+  .notion { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:6px 0 6px 18px; flex-wrap:wrap; }
+  .statuts { display:inline-flex; border:1px solid var(--ligne); border-radius:8px; overflow:hidden; }
+  .statuts button { background:#fff; color:var(--doux); border-radius:0; padding:6px 10px; font-size:.85rem; min-height:36px; }
+  .statuts button + button { border-left:1px solid var(--ligne); }
+  .statuts button[aria-pressed="true"].s-non_vue { background:#e2e5eb; color:var(--texte); }
+  .statuts button[aria-pressed="true"].s-en_cours { background:#e0a100; color:#fff; }
+  .statuts button[aria-pressed="true"].s-acquise { background:var(--ok); color:#fff; }
   [hidden] { display:none !important; }
   @media (max-width:600px) { .ligne, .deux { grid-template-columns:1fr; } }
 </style>
@@ -127,6 +147,14 @@
       <p id="erreur-objectifs" class="erreur"></p>
     </form>
 
+    <div class="carte">
+      <h2 id="titre-notions">Notions du programme</h2>
+      <div class="barre" id="barre-notions"></div>
+      <p class="legende" id="legende-notions"></p>
+      <div id="notions"></div>
+      <p id="erreur-notions" class="erreur"></p>
+    </div>
+
     <form id="form-seance" class="carte">
       <h2>Nouvelle séance</h2>
       <div class="champ" style="max-width:220px">
@@ -171,6 +199,8 @@ const SUPABASE_ANON_KEY = "sb_publishable_FrRlgpeemlxOpSJof9pg3A_uQFPq0Rk";
 // Ajouter ?essai à l'adresse pour essayer le site sans toucher aux vraies données.
 const ESSAI = new URLSearchParams(location.search).has("essai") || !SUPABASE_URL;
 
+import { NOTIONS, idNotion, STATUTS } from "./notions.js";
+
 const CLASSES = ["CP","CE1","CE2","CM1","CM2","6e","5e","4e","3e","2nde","1re","Tle"];
 const $ = (id) => document.getElementById(id);
 
@@ -192,6 +222,15 @@ async function creerDonnees() {
       async seances(eleveId) { return ok(await sb.from("seances").select("*").eq("eleve_id", eleveId)); },
       async ajouterSeance(s) { ok(await sb.from("seances").insert(s)); },
       async supprimerSeance(id) { ok(await sb.from("seances").delete().eq("id", id)); },
+      async statutsNotions(eleveId) {
+        const lignes = ok(await sb.from("notions_eleves").select("notion_id, statut").eq("eleve_id", eleveId));
+        return Object.fromEntries(lignes.map((l) => [l.notion_id, l.statut]));
+      },
+      async majStatut(eleveId, notionId, statut) {
+        ok(await sb.from("notions_eleves").upsert(
+          { eleve_id: eleveId, notion_id: notionId, statut, updated_at: new Date().toISOString() },
+          { onConflict: "eleve_id,notion_id" }));
+      },
     };
   }
   $("bandeau-essai").hidden = false;
@@ -213,6 +252,12 @@ async function creerDonnees() {
     async seances(eleveId) { return lire(S, []).filter((s) => s.eleve_id === eleveId); },
     async ajouterSeance(s) { ecrire(S, [...lire(S, []), { id: crypto.randomUUID(), created_at: new Date().toISOString(), ...s }]); },
     async supprimerSeance(id) { ecrire(S, lire(S, []).filter((s) => s.id !== id)); },
+    async statutsNotions(eleveId) { return lire("essai-notions", {})[eleveId] ?? {}; },
+    async majStatut(eleveId, notionId, statut) {
+      const tout = lire("essai-notions", {});
+      tout[eleveId] = { ...(tout[eleveId] ?? {}), [notionId]: statut };
+      ecrire("essai-notions", tout);
+    },
   };
 }
 
@@ -296,12 +341,98 @@ async function afficherFiche(id) {
   $("fiche-classe").textContent = e.classe;
   $("objectifs").value = e.objectifs ?? "";
   $("objectifs-ok").textContent = "";
-  for (const x of ["erreur-objectifs", "erreur-seance"]) $(x).textContent = "";
+  for (const x of ["erreur-objectifs", "erreur-seance", "erreur-notions"]) $(x).textContent = "";
   $("form-seance").reset();
   $("s-date").value = aujourdhui();
   montrer("fiche");
   window.scrollTo(0, 0);
-  await afficherSeances();
+  await Promise.all([afficherSeances(), afficherNotions()]);
+}
+
+// ---- Notions du programme ----
+let statuts = {};
+const domainesOuverts = new Set();
+
+async function afficherNotions() {
+  const zone = $("notions");
+  zone.replaceChildren();
+  const e = eleveCourant;
+  const domaines = NOTIONS[e.classe] ?? [];
+  $("titre-notions").textContent = `Notions du programme (${e.classe})`;
+  try { statuts = await donnees.statutsNotions(e.id); }
+  catch (err) { $("erreur-notions").textContent = "Impossible de charger les notions : " + err.message; statuts = {}; }
+  for (const [domaine, notions] of domaines) {
+    const det = document.createElement("details");
+    det.className = "domaine";
+    det.open = domainesOuverts.has(domaine);
+    det.addEventListener("toggle", () => { det.open ? domainesOuverts.add(domaine) : domainesOuverts.delete(domaine); });
+    const sum = document.createElement("summary");
+    const titre = document.createElement("span");
+    titre.className = "titre-domaine"; titre.textContent = domaine;
+    const compte = document.createElement("span");
+    compte.className = "compte";
+    sum.append(titre, compte);
+    det.append(sum);
+    const ids = notions.map((n) => idNotion(e.classe, domaine, n));
+    const majCompte = () => {
+      const a = ids.filter((id) => statuts[id] === "acquise").length;
+      compte.textContent = `${a}/${ids.length} acquise${a > 1 ? "s" : ""}`;
+    };
+    notions.forEach((n, i) => {
+      const id = ids[i];
+      const ligne = document.createElement("div");
+      ligne.className = "notion";
+      const nom = document.createElement("span");
+      nom.textContent = n;
+      const groupe = document.createElement("div");
+      groupe.className = "statuts";
+      groupe.setAttribute("role", "group");
+      groupe.setAttribute("aria-label", n);
+      const boutons = STATUTS.map(({ v, libelle }) => {
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "s-" + v; b.textContent = libelle;
+        b.addEventListener("click", async () => {
+          const avant = statuts[id] ?? "non_vue";
+          if (avant === v) return;
+          statuts[id] = v; peindre(); majCompte(); majBarre();
+          try { await donnees.majStatut(e.id, id, v); $("erreur-notions").textContent = ""; }
+          catch (err) {
+            statuts[id] = avant; peindre(); majCompte(); majBarre();
+            $("erreur-notions").textContent = "Enregistrement impossible : " + err.message;
+          }
+        });
+        return b;
+      });
+      const peindre = () => boutons.forEach((b, k) => b.setAttribute("aria-pressed", String(STATUTS[k].v === (statuts[id] ?? "non_vue"))));
+      peindre();
+      groupe.append(...boutons);
+      ligne.append(nom, groupe);
+      det.append(ligne);
+    });
+    majCompte();
+    zone.append(det);
+  }
+  majBarre();
+}
+
+function majBarre() {
+  const e = eleveCourant;
+  const ids = (NOTIONS[e.classe] ?? []).flatMap(([d, ns]) => ns.map((n) => idNotion(e.classe, d, n)));
+  const total = ids.length || 1;
+  const a = ids.filter((id) => statuts[id] === "acquise").length;
+  const c = ids.filter((id) => statuts[id] === "en_cours").length;
+  const barre = $("barre-notions");
+  barre.replaceChildren();
+  for (const [cls, n] of [["b-acquise", a], ["b-en_cours", c]]) {
+    const sp = document.createElement("span");
+    sp.className = cls; sp.style.width = (100 * n / total) + "%";
+    barre.append(sp);
+  }
+  const leg = $("legende-notions");
+  leg.replaceChildren();
+  const b1 = document.createElement("b"); b1.textContent = `${a} acquise${a > 1 ? "s" : ""}`;
+  const b2 = document.createElement("b"); b2.textContent = `${c} en cours`;
+  leg.append(b1, " · ", b2, ` · ${ids.length - a - c} non vue${ids.length - a - c > 1 ? "s" : ""} sur ${ids.length} notions`);
 }
 
 async function afficherSeances() {
