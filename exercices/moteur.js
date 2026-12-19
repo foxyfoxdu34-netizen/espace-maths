@@ -195,9 +195,10 @@ const el = (tag, cls, texte) => {
   return e;
 };
 
-// options : { mode: "Exercices" | "Automatismes", chemin, rendre, revoir(partie, titre), cleSuivi }
+// options : { mode: "Exercices" | "Automatismes", chemin, rendre, revoir(partie, titre), cleSuivi,
+//             enregistrer(resultat) facultatif : envoie le bilan en ligne (compte élève) }
 export async function monterEntrainement(boite, options) {
-  const { mode, rendre, revoir, cleSuivi } = options;
+  const { mode, rendre, revoir, cleSuivi, enregistrer } = options;
   boite.className = "entrainement";
   boite.append(el("p", "ent-attente", "Chargement des exercices…"));
   const [banque] = await Promise.all([import(options.chemin).then((m) => m.default), chargerMathLive()]);
@@ -371,6 +372,17 @@ export async function monterEntrainement(boite, options) {
         ul.append(li);
       }
       bilan.append(ul);
+    }
+    // Enregistrement en ligne (seulement pour un élève connecté)
+    if (enregistrer) {
+      const etat = el("p", "ent-enregistre", "Enregistrement du résultat…");
+      bilan.append(etat);
+      const details = {};
+      for (const [c, r] of Object.entries(parCompetence)) details[c] = { libelle: comp(c).libelle, ok: r.ok, total: r.total };
+      Promise.resolve()
+        .then(() => enregistrer({ mode, score: bonnes, total, details }))
+        .then(() => { etat.textContent = "✓ Résultat enregistré : ta prof le verra sur ta fiche."; })
+        .catch((err) => { etat.classList.add("ent-echec"); etat.textContent = "Le résultat n'a pas pu être enregistré (" + (err?.message || err) + ")."; });
     }
     // Suivi cumulé sur cet appareil
     const suivi = ajouterSuivi(cleSuivi, parCompetence);

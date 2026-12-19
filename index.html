@@ -73,6 +73,19 @@
   details.domaine summary::before { content:"▸"; color:var(--doux); margin-right:6px; }
   details.domaine[open] summary::before { content:"▾"; }
   details.domaine summary .compte { font-weight:400; color:var(--doux); font-size:.9rem; white-space:nowrap; }
+  details.resultat { border-top:1px solid var(--ligne); padding-bottom:4px; }
+  details.resultat summary { cursor:pointer; padding:12px 0; display:flex; justify-content:space-between; flex-wrap:wrap; gap:4px 10px; font-weight:600; list-style:none; }
+  details.resultat summary::-webkit-details-marker { display:none; }
+  details.resultat summary::before { content:"▸"; color:var(--doux); margin-right:6px; }
+  details.resultat[open] summary::before { content:"▾"; }
+  details.resultat summary .compte { font-weight:400; color:var(--doux); font-size:.9rem; }
+  details.resultat .a-revoir { margin:8px 0; }
+  table.series { width:100%; border-collapse:collapse; font-size:.9rem; margin:6px 0 10px; }
+  table.series th, table.series td { text-align:left; padding:5px 8px 5px 0; border-bottom:1px solid var(--ligne); vertical-align:top; }
+  table.series th { color:var(--doux); font-weight:600; }
+  table.series td:nth-child(-n+3) { white-space:nowrap; }
+  .ent-enregistre { color:var(--ok); font-size:.92rem; }
+  .ent-enregistre.ent-echec { color:var(--erreur); }
   .titre-domaine { flex:1; }
   .notion { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:6px 0 6px 18px; flex-wrap:wrap; }
   .statuts { display:inline-flex; border:1px solid var(--ligne); border-radius:8px; overflow:hidden; }
@@ -245,6 +258,13 @@
       <p id="erreur-notions" class="erreur"></p>
     </div>
 
+    <div class="carte" id="carte-resultats">
+      <h2 id="titre-resultats">Résultats des exercices</h2>
+      <p class="legende" id="legende-resultats"></p>
+      <div id="resultats"></div>
+      <p id="erreur-resultats" class="erreur"></p>
+    </div>
+
     <form id="form-acces" class="carte">
       <h2>Accès de l'élève</h2>
       <div class="acces">
@@ -363,6 +383,13 @@ async function creerDonnees() {
         const lignes = ok(await sb.from("notions_eleves").select("notion_id, statut").eq("eleve_id", eleveId));
         return Object.fromEntries(lignes.map((l) => [l.notion_id, l.statut]));
       },
+      async enregistrerResultat(notionId, r) {
+        ok(await sb.rpc("enregistrer_resultat", { p_notion: notionId, p_mode: r.mode, p_score: r.score, p_total: r.total, p_details: r.details }));
+      },
+      async mesResultats() { return ok(await sb.rpc("mes_resultats")); },
+      async resultats(eleveId) {
+        return ok(await sb.from("resultats").select("notion_id, mode, score, total, details, created_at").eq("eleve_id", eleveId).order("created_at", { ascending: false }));
+      },
       async majStatut(eleveId, notionId, statut) {
         ok(await sb.from("notions_eleves").upsert(
           { eleve_id: eleveId, notion_id: notionId, statut, updated_at: new Date().toISOString() },
@@ -403,6 +430,13 @@ async function creerDonnees() {
     async ajouterSeance(s) { ecrire(S, [...lire(S, []), { id: crypto.randomUUID(), created_at: new Date().toISOString(), ...s }]); },
     async supprimerSeance(id) { ecrire(S, lire(S, []).filter((s) => s.id !== id)); },
     async statutsNotions(eleveId) { return lire("essai-notions", {})[eleveId] ?? {}; },
+    async enregistrerResultat(notionId, r) {
+      const moi = await this.maFiche();
+      if (!moi) throw new Error("compte non relié à une fiche élève");
+      ecrire("essai-resultats", [{ eleve_id: moi.id, notion_id: notionId, ...r, created_at: new Date().toISOString() }, ...lire("essai-resultats", [])]);
+    },
+    async resultats(eleveId) { return lire("essai-resultats", []).filter((r) => r.eleve_id === eleveId); },
+    async mesResultats() { const moi = await this.maFiche(); return moi ? this.resultats(moi.id) : []; },
     async majStatut(eleveId, notionId, statut) {
       const tout = lire("essai-notions", {});
       tout[eleveId] = { ...(tout[eleveId] ?? {}), [notionId]: statut };
@@ -430,6 +464,11 @@ function aujourdhui() {
 function dateLisible(iso) {
   const [a, m, j] = iso.split("-").map(Number);
   return new Date(a, m - 1, j).toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+}
+
+// Date et heure locales d'un horodatage (ex. « sam. 19 déc. 2026, 18:42 »)
+function dateHeure(horodatage) {
+  return new Date(horodatage).toLocaleString("fr-FR", { weekday: "short", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
 }
 
 // Bouton qui demande un second clic pour confirmer
@@ -506,9 +545,9 @@ async function afficherEspaceEleve() {
   modeFiche(true);
   $("fiche-nom").textContent = `Bonjour ${moiEleve.prenom}`;
   $("fiche-classe").textContent = moiEleve.classe;
-  for (const x of ["erreur-seance", "erreur-notions"]) $(x).textContent = "";
+  for (const x of ["erreur-seance", "erreur-notions", "erreur-resultats"]) $(x).textContent = "";
   montrer("fiche");
-  await Promise.all([afficherSeances(), afficherNotions()]);
+  await Promise.all([afficherSeances(), afficherNotions(), afficherResultats()]);
 }
 
 async function afficherFiche(id) {
@@ -528,12 +567,12 @@ async function afficherFiche(id) {
   $("fiche-classe").textContent = e.classe;
   $("objectifs").value = e.objectifs ?? "";
   $("objectifs-ok").textContent = "";
-  for (const x of ["erreur-objectifs", "erreur-seance", "erreur-notions"]) $(x).textContent = "";
+  for (const x of ["erreur-objectifs", "erreur-seance", "erreur-notions", "erreur-resultats"]) $(x).textContent = "";
   $("form-seance").reset();
   $("s-date").value = aujourdhui();
   montrer("fiche");
   window.scrollTo(0, 0);
-  await Promise.all([afficherSeances(), afficherNotions()]);
+  await Promise.all([afficherSeances(), afficherNotions(), afficherResultats()]);
 }
 
 // ---- Notions du programme ----
@@ -642,6 +681,106 @@ function majBarre() {
   const b1 = document.createElement("b"); b1.textContent = `${a} acquise${a > 1 ? "s" : ""}`;
   const b2 = document.createElement("b"); b2.textContent = `${c} en cours`;
   leg.append(b1, " · ", b2, ` · ${ids.length - a - c} non vue${ids.length - a - c > 1 ? "s" : ""} sur ${ids.length} notions`);
+}
+
+// ---- Résultats des exercices interactifs ----
+const SEUIL_REVOIR = 0.7; // une compétence réussie à moins de 70 % est « à revoir »
+
+async function afficherResultats() {
+  const zone = $("resultats");
+  zone.replaceChildren();
+  $("titre-resultats").textContent = moiEleve ? "Mes résultats aux exercices" : "Résultats des exercices";
+  let lignes;
+  try { lignes = moiEleve ? await donnees.mesResultats() : await donnees.resultats(eleveCourant.id); }
+  catch (err) {
+    $("legende-resultats").textContent = "";
+    $("erreur-resultats").textContent = "Impossible de charger les résultats : " + err.message;
+    return;
+  }
+  const n = lignes.length;
+  $("legende-resultats").textContent = n
+    ? `${n} série${n > 1 ? "s" : ""} validée${n > 1 ? "s" : ""}. Une compétence réussie à moins de 70 % est signalée « à revoir ».`
+    : (moiEleve
+      ? "Tes séries d'automatismes et tes exercices validés apparaîtront ici."
+      : "Les séries d'automatismes et les exercices que l'élève valide depuis son compte apparaîtront ici.");
+  // Regroupement par notion, la plus récemment travaillée en premier
+  const parNotion = new Map();
+  for (const r of [...lignes].sort((a, b) => b.created_at.localeCompare(a.created_at))) {
+    if (!parNotion.has(r.notion_id)) parNotion.set(r.notion_id, []);
+    parNotion.get(r.notion_id).push(r);
+  }
+  for (const [notionId, series] of parNotion) {
+    const info = trouverNotion(notionId);
+    const score = series.reduce((t, r) => t + r.score, 0);
+    const total = series.reduce((t, r) => t + r.total, 0);
+    const comps = {};
+    for (const r of series) for (const [c, d] of Object.entries(r.details ?? {})) {
+      comps[c] = comps[c] || { libelle: d.libelle || c, ok: 0, total: 0 };
+      comps[c].ok += d.ok; comps[c].total += d.total;
+    }
+    const aRevoir = Object.values(comps).filter((c) => c.ok / c.total < SEUIL_REVOIR)
+      .sort((a, b) => a.ok / a.total - b.ok / b.total);
+
+    const det = document.createElement("details");
+    det.className = "resultat";
+    const sum = document.createElement("summary");
+    const nom = document.createElement("span");
+    nom.className = "titre-domaine";
+    nom.textContent = info ? info.notion : notionId;
+    const resume = document.createElement("span");
+    resume.className = "compte";
+    const pct = Math.round(100 * score / total);
+    resume.textContent = `${series.length} série${series.length > 1 ? "s" : ""} · ${pct} % de réussite · dernière : ${dateHeure(series[0].created_at)}`;
+    sum.append(nom, resume);
+    det.append(sum);
+
+    const barre = document.createElement("div");
+    barre.className = "barre";
+    const plein = document.createElement("span");
+    plein.className = "b-acquise"; plein.style.width = pct + "%";
+    barre.append(plein);
+    det.append(barre);
+
+    const p = document.createElement("p");
+    p.className = "a-revoir";
+    if (aRevoir.length) {
+      const b = document.createElement("b"); b.textContent = "À revoir : ";
+      p.append(b, aRevoir.map((c) => `${c.libelle} (${c.ok}/${c.total})`).join(" ; "));
+    } else p.textContent = "Rien à revoir : toutes les compétences travaillées sont réussies à 70 % ou plus.";
+    det.append(p);
+
+    const table = document.createElement("table");
+    table.className = "series";
+    const tete = document.createElement("tr");
+    for (const t of ["Date", "Type", "Score", "Compétences manquées"]) {
+      const th = document.createElement("th"); th.textContent = t; tete.append(th);
+    }
+    table.append(tete);
+    for (const r of series.slice(0, 10)) {
+      const tr = document.createElement("tr");
+      const ratees = Object.values(r.details ?? {}).filter((d) => d.ok < d.total).map((d) => d.libelle).join(" ; ");
+      for (const t of [dateHeure(r.created_at), r.mode === "Automatismes" ? "Automatismes" : "Exercice", `${r.score} / ${r.total}`, ratees || "—"]) {
+        const td = document.createElement("td"); td.textContent = t; tr.append(td);
+      }
+      table.append(tr);
+    }
+    det.append(table);
+    if (series.length > 10) {
+      const plus = document.createElement("p");
+      plus.className = "legende";
+      plus.textContent = `Les 10 dernières séries sont affichées (sur ${series.length}).`;
+      det.append(plus);
+    }
+    if (info && CONTENUS[notionId]) {
+      const lien = document.createElement("a");
+      lien.className = "lien-notion";
+      lien.href = "#notion-" + encodeURIComponent(notionId);
+      lien.textContent = moiEleve ? "→ M'entraîner sur cette notion" : "→ Ouvrir la notion";
+      lien.addEventListener("click", () => { retourNotion = location.hash || "#"; });
+      det.append(lien);
+    }
+    zone.append(det);
+  }
 }
 
 async function afficherSeances() {
@@ -796,6 +935,8 @@ async function afficherNotion(id) {
         chemin: new URL("./exercices/" + BANQUES[id].replace(/^\.\//, ""), location.href).href,
         rendre,
         cleSuivi: `suivi:${utilisateur?.id ?? "anonyme"}:${id}`,
+        // Seul un élève connecté enregistre ses bilans en ligne (la prof qui teste reste en local)
+        enregistrer: moiEleve ? (r) => donnees.enregistrerResultat(id, r) : null,
         revoir: (partie, debut) => {
           ouvrir(partie);
           const h = [...zone.querySelectorAll("h2, h3")].find((x) => x.textContent.startsWith(debut));
