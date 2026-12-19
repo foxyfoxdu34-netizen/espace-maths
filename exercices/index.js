@@ -14,6 +14,11 @@ const LISTE = [
   ["Tle", "Algèbre et géométrie", "Vecteurs, droites et plans de l’espace", "vecteurs-espace"],
   ["Tle", "Algèbre et géométrie", "Orthogonalité et distances dans l’espace", "orthogonalite-distances"],
   ["Tle", "Algèbre et géométrie", "Représentations paramétriques et équations cartésiennes", "representations-parametriques"],
+  ["Tle", "Probabilités", "Succession d’épreuves indépendantes, schéma de Bernoulli", "bernoulli-binomiale"],
+  ["Tle", "Probabilités", "Sommes de variables aléatoires", "sommes-variables-aleatoires"],
+  ["Tle", "Probabilités", "Concentration, loi des grands nombres", "loi-grands-nombres"],
+  ["Tle", "Algorithmique et programmation", "Notion de liste", "listes"],
+  ["Tle", "Vocabulaire ensembliste et logique", "Vocabulaire ensembliste et logique", "logique"],
 ];
 
 export const BANQUES = Object.fromEntries(LISTE.map(([c, d, n, f]) => [idNotion(c, d, n), `./${c}/${f}.js`]));

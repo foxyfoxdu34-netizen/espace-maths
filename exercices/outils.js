@@ -74,10 +74,12 @@ export function texBaseDec(x) {
 // ---------- Réponses attendues ----------
 // expr : réponse calculable (comparée numériquement), tex : son affichage, lettres : variables permises.
 export const expr = (attendu, tex, lettres = []) => ({ type: "expr", attendu, tex, lettres });
-export const valeur = (x, tex = nb(x)) => expr(`(${x})`, tex);
+// Écriture décimale d'un nombre pour le calcul (jamais de notation 1e-9, que le lecteur prendrait pour e).
+export const num = (x) => (x !== 0 && (Math.abs(x) < 1e-6 || Math.abs(x) >= 1e21) ? x.toFixed(20) : String(x));
+export const valeur = (x, tex = nb(x)) => expr(`(${num(x)})`, tex);
 export const fraction = (p, q) => expr(txtFrac(p, q), texFrac(p, q));
 // Valeur approchée acceptée à « tol » près (tolérance absolue).
-export const approx = (x, tol, tex) => ({ type: "expr", attendu: `(${x})`, tex, tol: tol / Math.max(1, Math.abs(x)) });
+export const approx = (x, tol, tex) => ({ type: "expr", attendu: `(${num(x)})`, tex, tol: tol / Math.max(1, Math.abs(x)) });
 export const qcm = (options, bonne) => ({ type: "choix", options, bonne });
 export const vraiFaux = (vrai) => qcm(["Vrai", "Faux"], vrai ? 0 : 1);
 export const PLUS_INF = expr("+oo", "+\\infty");
@@ -94,3 +96,17 @@ export const par = (x, tex = nb(x)) => (x < 0 ? `(${tex})` : tex);
 export const signe = (x, tex = nb(Math.abs(x))) => (x < 0 ? `- ${tex}` : `+ ${tex}`);
 // Primitive : juste à une constante près.
 export const primitive = (attendu, tex, lettres = ["x"]) => ({ type: "expr", attendu, tex, lettres, constante: true });
+
+// ---------- Probabilités ----------
+export function binomial(n, k) {
+  if (k < 0 || k > n) return 0;
+  let r = 1;
+  for (let i = 1; i <= k; i++) r = (r * (n - k + i)) / i;
+  return Math.round(r);
+}
+export const probaBinom = (n, p, k) => binomial(n, k) * p ** k * (1 - p) ** (n - k);
+export const cumulBinom = (n, p, k) => { let s = 0; for (let i = 0; i <= k; i++) s += probaBinom(n, p, i); return s; };
+// Arrondi à 10^-d, avec la virgule : 0{,}123
+export const arrondi = (x, d = 3) => nb(Math.round(x * 10 ** d) / 10 ** d);
+// Réponse « arrondie à 10^-d » : on accepte toute valeur à moins d'une demi-unité près (plus une marge).
+export const arrondie = (x, d = 3) => ({ type: "expr", attendu: `(${num(x)})`, tex: arrondi(x, d), tol: (0.5 * 10 ** -d + 1e-9) / Math.max(1, Math.abs(x)) });
