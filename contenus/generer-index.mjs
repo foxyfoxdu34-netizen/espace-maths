@@ -21,6 +21,11 @@ const LISTE = [
   ["Tle", "Probabilités", "Concentration, loi des grands nombres", "Tle/loi-grands-nombres.md"],
   ["Tle", "Algorithmique et programmation", "Notion de liste", "Tle/listes.md"],
   ["Tle", "Vocabulaire ensembliste et logique", "Vocabulaire ensembliste et logique", "Tle/logique.md"],
+  ["Tle", "Maths expertes : nombres complexes", "Nombres complexes : point de vue algébrique", "Tle/complexes-algebrique.md"],
+  ["Tle", "Maths expertes : nombres complexes", "Nombres complexes : point de vue géométrique", "Tle/complexes-geometrique.md"],
+  ["Tle", "Maths expertes : nombres complexes", "Nombres complexes et trigonométrie", "Tle/complexes-trigonometrie.md"],
+  ["Tle", "Maths expertes : nombres complexes", "Équations polynomiales", "Tle/equations-polynomiales.md"],
+  ["Tle", "Maths expertes : nombres complexes", "Nombres complexes en géométrie", "Tle/complexes-geometrie.md"],
 ];
 
 const dossier = new URL(".", import.meta.url).pathname;

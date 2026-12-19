@@ -18,4 +18,9 @@ export const CONTENUS = {
   "tle|probabilites|concentration-loi-des-grands-nombres": "contenus/Tle/loi-grands-nombres.md",
   "tle|algorithmique-et-programmation|notion-de-liste": "contenus/Tle/listes.md",
   "tle|vocabulaire-ensembliste-et-logique|vocabulaire-ensembliste-et-logique": "contenus/Tle/logique.md",
+  "tle|maths-expertes-nombres-complexes|nombres-complexes-point-de-vue-algebrique": "contenus/Tle/complexes-algebrique.md",
+  "tle|maths-expertes-nombres-complexes|nombres-complexes-point-de-vue-geometrique": "contenus/Tle/complexes-geometrique.md",
+  "tle|maths-expertes-nombres-complexes|nombres-complexes-et-trigonometrie": "contenus/Tle/complexes-trigonometrie.md",
+  "tle|maths-expertes-nombres-complexes|equations-polynomiales": "contenus/Tle/equations-polynomiales.md",
+  "tle|maths-expertes-nombres-complexes|nombres-complexes-en-geometrie": "contenus/Tle/complexes-geometrie.md",
 };
