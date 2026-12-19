@@ -1,5 +1,12 @@
-// Contenus disponibles, par notion (identifiant calculé par idNotion dans notions.js).
+// Fichier généré par contenus/generer-index.mjs : ne pas modifier à la main.
 // Chaque fichier Markdown a quatre parties : # Cours, # Exercices, # Automatismes, # Fiches méthodes.
 export const CONTENUS = {
   "tle|analyse|suites": "contenus/Tle/suites.md",
+  "tle|analyse|limites-des-fonctions": "contenus/Tle/limites-fonctions.md",
+  "tle|analyse|complements-sur-la-derivation": "contenus/Tle/derivation.md",
+  "tle|analyse|continuite-des-fonctions": "contenus/Tle/continuite.md",
+  "tle|analyse|fonction-logarithme": "contenus/Tle/logarithme.md",
+  "tle|analyse|fonctions-sinus-et-cosinus": "contenus/Tle/sinus-cosinus.md",
+  "tle|analyse|primitives-equations-differentielles": "contenus/Tle/primitives-equations-differentielles.md",
+  "tle|analyse|calcul-integral": "contenus/Tle/calcul-integral.md",
 };
