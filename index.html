@@ -87,6 +87,7 @@
 </head>
 <body>
 <main>
+  <div id="bandeau-erreur" class="bandeau" style="background:#fdecea;border-color:#f3b4ad" hidden></div>
   <div id="bandeau-essai" class="bandeau" hidden>
     Mode essai : les données restent dans ce navigateur, rien n'est envoyé en ligne.
   </div>
@@ -234,6 +235,16 @@
   </section>
 </main>
 
+<script>
+// Affiche en haut de page toute erreur inattendue, pour pouvoir la diagnostiquer.
+function montrerErreur(msg) {
+  const d = document.getElementById("bandeau-erreur");
+  d.textContent = "Erreur : " + msg;
+  d.hidden = false;
+}
+window.addEventListener("error", (e) => montrerErreur(e.message));
+window.addEventListener("unhandledrejection", (e) => montrerErreur(e.reason?.message ?? String(e.reason)));
+</script>
 <script type="module">
 // Valeurs publiques du projet Supabase (Project Settings > API). Les données sont protégées par les règles RLS.
 const SUPABASE_URL = "https://yjfhbdssgavxxlmznsoz.supabase.co";
@@ -423,10 +434,11 @@ async function afficherEspaceEleve() {
 
 async function afficherFiche(id) {
   let e;
-  try { e = await donnees.eleve(id); } catch (err) { e = null; }
+  let raison = "fiche introuvable";
+  try { e = await donnees.eleve(id); } catch (err) { e = null; raison = err.message; }
   if (!e) {
     location.hash = "";
-    $("erreur-eleve").textContent = "Impossible d'ouvrir cette fiche. Rechargez la page, et vérifiez que vous êtes bien connectée avec votre compte prof.";
+    $("erreur-eleve").textContent = `Impossible d'ouvrir cette fiche (${raison}). Rechargez la page, et vérifiez que vous êtes bien connectée avec votre compte prof.`;
     return;
   }
   eleveCourant = e;
