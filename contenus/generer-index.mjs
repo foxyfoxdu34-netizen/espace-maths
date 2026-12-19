@@ -26,6 +26,9 @@ const LISTE = [
   ["Tle", "Maths expertes : nombres complexes", "Nombres complexes et trigonométrie", "Tle/complexes-trigonometrie.md"],
   ["Tle", "Maths expertes : nombres complexes", "Équations polynomiales", "Tle/equations-polynomiales.md"],
   ["Tle", "Maths expertes : nombres complexes", "Nombres complexes en géométrie", "Tle/complexes-geometrie.md"],
+  ["Tle", "Maths expertes : arithmétique", "Divisibilité et congruences", "Tle/divisibilite-congruences.md"],
+  ["Tle", "Maths expertes : arithmétique", "PGCD, théorèmes de Bézout et de Gauss", "Tle/pgcd-bezout-gauss.md"],
+  ["Tle", "Maths expertes : arithmétique", "Nombres premiers", "Tle/nombres-premiers.md"],
 ];
 
 const dossier = new URL(".", import.meta.url).pathname;

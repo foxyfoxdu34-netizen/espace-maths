@@ -23,4 +23,7 @@ export const CONTENUS = {
   "tle|maths-expertes-nombres-complexes|nombres-complexes-et-trigonometrie": "contenus/Tle/complexes-trigonometrie.md",
   "tle|maths-expertes-nombres-complexes|equations-polynomiales": "contenus/Tle/equations-polynomiales.md",
   "tle|maths-expertes-nombres-complexes|nombres-complexes-en-geometrie": "contenus/Tle/complexes-geometrie.md",
+  "tle|maths-expertes-arithmetique|divisibilite-et-congruences": "contenus/Tle/divisibilite-congruences.md",
+  "tle|maths-expertes-arithmetique|pgcd-theoremes-de-bezout-et-de-gauss": "contenus/Tle/pgcd-bezout-gauss.md",
+  "tle|maths-expertes-arithmetique|nombres-premiers": "contenus/Tle/nombres-premiers.md",
 };
