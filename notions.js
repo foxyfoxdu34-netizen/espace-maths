@@ -98,6 +98,28 @@ export const NOTIONS = {
   ],
 };
 
+// Notions de physique-chimie, par classe (programme de spécialité, voie générale).
+// Clé de classe dans les listes de contenus et d'exercices : "PC-" + classe (ex. "PC-Tle"),
+// dossiers contenus/PC-Tle/ et exercices/PC-Tle/. Mêmes règles : ne pas renommer une notion.
+export const NOTIONS_PC = {
+  Tle: [
+    ["Constitution et transformations de la matière", ["Transformations acide-base", "Analyse d’un système par des méthodes physiques", "Titrages", "Cinétique chimique", "Décroissance radioactive", "Sens d’évolution spontanée et piles", "Force des acides et des bases", "Électrolyse", "Synthèse organique"]],
+    ["Mouvement et interactions", ["Décrire un mouvement", "Deuxième loi de Newton", "Mouvement dans un champ uniforme", "Mouvement dans un champ de gravitation", "Écoulement d’un fluide"]],
+    ["L’énergie : conversions et transferts", ["Modèle du gaz parfait", "Premier principe de la thermodynamique", "Transferts thermiques"]],
+    ["Ondes et signaux", ["Intensité sonore", "Diffraction", "Interférences", "Effet Doppler", "Lunette astronomique", "Effet photoélectrique et photons", "Circuit RC"]],
+  ],
+};
+
+// Matières suivies. cle(classe) = clé de programme utilisée par idNotion et les listes.
+export const MATIERES = {
+  maths: { libelle: "Maths", notions: NOTIONS, cle: (classe) => classe },
+  pc: { libelle: "Physique-chimie", notions: NOTIONS_PC, cle: (classe) => "PC-" + classe },
+};
+
+// Tous les programmes par clé : "CP" … "Tle" (maths), "PC-Tle" (physique-chimie).
+export const PROGRAMMES = { ...NOTIONS };
+for (const [classe, domaines] of Object.entries(NOTIONS_PC)) PROGRAMMES["PC-" + classe] = domaines;
+
 // Identifiant stable d'une notion : classe + domaine + intitulé, simplifiés.
 export function idNotion(classe, domaine, notion) {
   return [classe, domaine, notion].join("|").normalize("NFD")
