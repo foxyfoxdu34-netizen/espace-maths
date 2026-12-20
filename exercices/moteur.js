@@ -6,7 +6,7 @@ const MATHLIVE = "https://cdn.jsdelivr.net/npm/mathlive@0.111.4/mathlive.min.mjs
 // ---------- Lecture et calcul d'une expression ----------
 // La saisie arrive au format « ascii-math » de MathLive : (3)/(4), 3 * 2^n, sqrt(x), e^(2x), ln (x), +oo…
 
-const FONCTIONS = { sqrt: Math.sqrt, ln: Math.log, exp: Math.exp, cos: Math.cos, sin: Math.sin, tan: Math.tan, abs: Math.abs };
+const FONCTIONS = { sqrt: Math.sqrt, ln: Math.log, log: Math.log10, exp: Math.exp, cos: Math.cos, sin: Math.sin, tan: Math.tan, abs: Math.abs };
 const CONSTANTES = { pi: Math.PI, e: Math.E, oo: Infinity };
 const NOMS = [...Object.keys(FONCTIONS), "pi", "oo"].sort((a, b) => b.length - a.length);
 
@@ -155,9 +155,20 @@ const VALEURS = { n: [1, 2, 3, 4, 7, 12], k: [1, 2, 3, 5, 8, 11], x: [0.37, 1.21
 
 // Compare la saisie à la réponse attendue en les calculant pour plusieurs valeurs des lettres.
 // aConstantePres : une primitive est juste si elle ne diffère de l'attendue que d'une constante.
-export function comparer(saisie, attendu, lettres = [], tol = 1e-9, aConstantePres = false, complexe = false) {
-  const texte = saisie.split("=").pop().trim();
+// phys (physique-chimie) : { unite } → l'unité éventuellement tapée après le nombre est ignorée ;
+// { cs } → le nombre doit être écrit avec exactement cs chiffres significatifs.
+export function comparer(saisie, attendu, lettres = [], tol = 1e-9, aConstantePres = false, complexe = false, phys = {}) {
+  let texte = saisie.split("=").pop().trim();
+  if (phys.unite && !lettres.length) texte = sansUnite(texte);
   if (!texte) return { ok: false, vide: true };
+  if (phys.cs) {
+    const r = comparer(texte, attendu, lettres, tol);
+    if (!r.ok) return r;
+    const n = chiffresSignificatifs(texte);
+    if (n === null) return { ok: false, erreur: "écris le résultat sous forme d'un nombre décimal, éventuellement × 10^n" };
+    if (n !== phys.cs) return { ok: false, cs: phys.cs, csLu: n };
+    return r;
+  }
   if (complexe) return comparerComplexe(texte, attendu, tol);
   let u;
   try { u = compiler(texte); } catch (err) { return { ok: false, erreur: err.message }; }
@@ -178,6 +189,20 @@ export function comparer(saisie, attendu, lettres = [], tol = 1e-9, aConstantePr
     if (!Number.isFinite(vu) || Math.abs(vu - va) > tol * Math.max(1, Math.abs(va))) return { ok: false };
   }
   return { ok: true };
+}
+
+// Enlève l'unité tapée après un nombre : « 3,2 * 10^(-5) m o l » → « 3,2 * 10^(-5) ».
+function sansUnite(texte) {
+  const t = texte.replace(/"/g, " ");
+  const m = /^[\s\d.,+\-*/^()]*(?:(?:log|ln|sqrt|pi)[\s\d.,+\-*/^()]*)*/.exec(t);
+  return m[0].replace(/[\s*·/^(+\-]+$/, "").trim() || t.trim();
+}
+// Nombre de chiffres significatifs d'une écriture « a » ou « a * 10^(b) » ; null si ce n'est pas un nombre.
+export function chiffresSignificatifs(texte) {
+  const m = /^[-+]?\s*(\d+(?:[.,]\d+)?|[.,]\d+)\s*(?:\*\s*10\s*\^\s*(?:\(\s*[-+]?\s*\d+\s*\)|[-+]?\d+))?$/.exec(texte.replace(/\s+/g, " ").trim());
+  if (!m) return null;
+  const chiffres = m[1].replace(/[.,]/g, "").replace(/^0+/, "");
+  return chiffres.length || 1;
 }
 
 // ---------- Clavier mathématique ----------
@@ -339,6 +364,7 @@ export async function monterEntrainement(boite, options) {
       } else {
         const mf = creerChamp();
         ligne.append(mf);
+        if (q.reponse.unite) { ligne.style.cssText = "display:flex;align-items:center;gap:10px"; const u = el("span", "ent-unite"); u.style.fontSize = "1.15rem"; u.innerHTML = rendre(`$${q.reponse.unite}$`).replace(/^<p>|<\/p>\s*$/g, ""); ligne.append(u); }
         lire = () => ({ texte: mf.getValue("ascii-math"), champ: mf });
       }
       const verdict = el("div", "ent-verdict");
@@ -366,7 +392,7 @@ export async function monterEntrainement(boite, options) {
           res = { ok: lu.choisi === r.bonne, vide: lu.choisi < 0 };
           for (const b of lu.boutons.children) b.disabled = true;
         } else {
-          res = comparer(lu.texte, r.attendu, r.lettres || [], r.tol ?? 1e-9, !!r.constante, !!r.complexe);
+          res = comparer(lu.texte, r.attendu, r.lettres || [], r.tol ?? 1e-9, !!r.constante, !!r.complexe, { unite: r.unite, cs: r.cs });
           lu.champ.readOnly = true;
         }
         if (res.ok) bonnes++;
@@ -375,9 +401,10 @@ export async function monterEntrainement(boite, options) {
         parCompetence[c].total++;
         if (res.ok) parCompetence[c].ok++;
         s.li.classList.add(res.ok ? "juste" : "faux");
-        const attendu = r.type === "choix" ? r.options[r.bonne] : `$${r.tex}$`;
+        const attendu = r.type === "choix" ? r.options[r.bonne] : `$${r.tex}${r.unite ? "\\ " + r.unite : ""}$`;
         let message = res.ok ? "✓ Juste." : res.vide ? "✗ Pas de réponse." : "✗ Ce n'est pas la bonne réponse.";
         if (res.erreur) message = `✗ Réponse illisible : ${res.erreur}.`;
+        if (res.cs) message = `✗ La valeur est bonne, mais il faut l'écrire avec ${res.cs} chiffre${res.cs > 1 ? "s" : ""} significatif${res.cs > 1 ? "s" : ""} (tu en as écrit ${res.csLu}).`;
         if (!res.ok) message += ` Réponse attendue : ${attendu}`;
         s.verdict.innerHTML = rendre(message);
         if (s.q.correction) {
