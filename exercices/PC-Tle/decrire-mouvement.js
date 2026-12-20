@@ -3,11 +3,11 @@ import { entier, entierNonNul, choix, qcmMelange, vraiFaux, expr, texSomme, txtS
 import { res, resEntier, sci, U, touchesPhysique } from "../physique.js";
 
 const competences = {
-  vitesse: { libelle: "Vecteur vitesse, dérivée du vecteur position", partie: "Cours", titre: "Vecteur vitesse" },
-  acceleration: { libelle: "Vecteur accélération, dérivée du vecteur vitesse", partie: "Cours", titre: "Vecteur accélération" },
-  coordonnees: { libelle: "Coordonnées des vecteurs vitesse et accélération", partie: "Fiches méthodes", titre: "Établir les coordonnées" },
-  rectiligne: { libelle: "Mouvements rectilignes (uniforme, uniformément accéléré)", partie: "Cours", titre: "Mouvements rectilignes" },
-  circulaire: { libelle: "Mouvement circulaire, repère de Frenet", partie: "Cours", titre: "Mouvement circulaire" },
+  vitesse: { libelle: "Vecteur vitesse, dérivée du vecteur position", partie: "Cours", titre: "1. Vecteur position, vitesse, accélération" },
+  acceleration: { libelle: "Vecteur accélération, dérivée du vecteur vitesse", partie: "Cours", titre: "1. Vecteur position, vitesse, accélération" },
+  coordonnees: { libelle: "Coordonnées des vecteurs vitesse et accélération", partie: "Fiches méthodes", titre: "Passer de la position à l'accélération" },
+  rectiligne: { libelle: "Mouvements rectilignes (uniforme, uniformément accéléré)", partie: "Cours", titre: "3. Mouvements rectilignes" },
+  circulaire: { libelle: "Mouvement circulaire, repère de Frenet", partie: "Cours", titre: "4. Mouvement circulaire et repère de Frenet" },
   chrono: { libelle: "Exploiter une chronophotographie", partie: "Fiches méthodes", titre: "Exploiter une chronophotographie" },
 };
 

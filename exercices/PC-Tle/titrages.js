@@ -3,11 +3,11 @@ import { entier, choix, qcmMelange, vraiFaux } from "../outils.js";
 import { res, sci, U, touchesPhysique } from "../physique.js";
 
 const competences = {
-  titre: { libelle: "Titre massique et densité d'une solution", partie: "Cours", titre: "Titre massique et densité" },
-  equivalence: { libelle: "Relation à l'équivalence", partie: "Cours", titre: "Équivalence" },
-  composition: { libelle: "Composition du système avant et après l'équivalence", partie: "Fiches méthodes", titre: "Établir la composition du système" },
-  ph: { libelle: "Titrage suivi par pH-métrie", partie: "Cours", titre: "Titrage avec suivi pH-métrique" },
-  conducti: { libelle: "Titrage suivi par conductimétrie", partie: "Cours", titre: "Titrage avec suivi conductimétrique" },
+  titre: { libelle: "Titre massique et densité d'une solution", partie: "Cours", titre: "1. Titre massique et densité" },
+  equivalence: { libelle: "Relation à l'équivalence", partie: "Cours", titre: "2. Principe d'un titrage" },
+  composition: { libelle: "Composition du système avant et après l'équivalence", partie: "Cours", titre: "3. Composition du système au cours du titrage" },
+  ph: { libelle: "Titrage suivi par pH-métrie", partie: "Cours", titre: "4. Suivi pH-métrique" },
+  conducti: { libelle: "Titrage suivi par conductimétrie", partie: "Cours", titre: "5. Suivi conductimétrique" },
   exploiter: { libelle: "Exploiter un titrage (concentration, masse, pourcentage)", partie: "Fiches méthodes", titre: "Exploiter un titrage" },
 };
 

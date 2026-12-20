@@ -3,11 +3,11 @@ import { entier, choix, qcmMelange, vraiFaux } from "../outils.js";
 import { res, sci, U, G_TERRE, touchesPhysique } from "../physique.js";
 
 const competences = {
-  archimede: { libelle: "Poussée d'Archimède", partie: "Cours", titre: "Poussée d'Archimède" },
-  debit: { libelle: "Débit volumique, conservation du débit", partie: "Cours", titre: "Débit volumique" },
-  bernoulli: { libelle: "Relation de Bernoulli", partie: "Cours", titre: "Relation de Bernoulli" },
-  venturi: { libelle: "Effet Venturi", partie: "Cours", titre: "Effet Venturi" },
-  methode: { libelle: "Exploiter Bernoulli (vidange, conduite)", partie: "Fiches méthodes", titre: "Exploiter la relation de Bernoulli" },
+  archimede: { libelle: "Poussée d'Archimède", partie: "Cours", titre: "1. Poussée d'Archimède" },
+  debit: { libelle: "Débit volumique, conservation du débit", partie: "Cours", titre: "2. Écoulement en régime permanent, débit" },
+  bernoulli: { libelle: "Relation de Bernoulli", partie: "Cours", titre: "3. Relation de Bernoulli" },
+  venturi: { libelle: "Effet Venturi", partie: "Cours", titre: "4. Effet Venturi" },
+  methode: { libelle: "Exploiter Bernoulli (vidange, conduite)", partie: "Fiches méthodes", titre: "Utiliser la relation de Bernoulli" },
 };
 
 const g = G_TERRE, RHO = 1000;

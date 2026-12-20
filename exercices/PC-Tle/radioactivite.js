@@ -3,12 +3,12 @@ import { entier, choix, qcmMelange, vraiFaux, expr } from "../outils.js";
 import { res, resEntier, sci, U, touchesPhysique } from "../physique.js";
 
 const competences = {
-  noyau: { libelle: "Composition d'un noyau, isotopes, diagramme (N,Z)", partie: "Cours", titre: "Stabilité et instabilité des noyaux" },
+  noyau: { libelle: "Composition d'un noyau, isotopes, diagramme (N,Z)", partie: "Cours", titre: "1. Stabilité des noyaux et diagramme" },
   equation: { libelle: "Équation d'une réaction nucléaire, lois de conservation", partie: "Fiches méthodes", titre: "Écrire l'équation d'une désintégration" },
-  loi: { libelle: "Loi de décroissance radioactive", partie: "Cours", titre: "Loi de décroissance radioactive" },
-  demivie: { libelle: "Constante radioactive et temps de demi-vie", partie: "Cours", titre: "Temps de demi-vie" },
-  activite: { libelle: "Activité d'un échantillon", partie: "Cours", titre: "Activité" },
-  datation: { libelle: "Datation par radioactivité", partie: "Fiches méthodes", titre: "Dater un événement" },
+  loi: { libelle: "Loi de décroissance radioactive", partie: "Cours", titre: "3. Loi de décroissance radioactive" },
+  demivie: { libelle: "Constante radioactive et temps de demi-vie", partie: "Cours", titre: "3. Loi de décroissance radioactive" },
+  activite: { libelle: "Activité d'un échantillon", partie: "Cours", titre: "4. Activité" },
+  datation: { libelle: "Datation par radioactivité", partie: "Fiches méthodes", titre: "Calculer une durée avec la loi de décroissance" },
 };
 
 // [symbole, Z, A, type, symbole fils, demi-vie (texte), demi-vie en années ou null]

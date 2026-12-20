@@ -3,12 +3,12 @@ import { entier, choix, qcmMelange, vraiFaux } from "../outils.js";
 import { res, resAbs, sci, U, R_GAZ, touchesPhysique } from "../physique.js";
 
 const competences = {
-  ph: { libelle: "pH et concentration en ion oxonium", partie: "Cours", titre: "Le pH" },
-  beer: { libelle: "Loi de Beer-Lambert", partie: "Cours", titre: "Absorbance et loi de Beer-Lambert" },
-  kohlrausch: { libelle: "Conductivité, loi de Kohlrausch", partie: "Cours", titre: "Conductivité et loi de Kohlrausch" },
-  gaz: { libelle: "Quantité de matière d'un gaz (gaz parfait)", partie: "Cours", titre: "Équation d'état du gaz parfait" },
-  etalonnage: { libelle: "Exploiter une courbe d'étalonnage", partie: "Fiches méthodes", titre: "Exploiter une courbe d'étalonnage" },
-  spectre: { libelle: "Exploiter un spectre IR ou UV-visible", partie: "Fiches méthodes", titre: "Exploiter un spectre" },
+  ph: { libelle: "pH et concentration en ion oxonium", partie: "Cours", titre: "1. Principe : relier une grandeur mesurée à une concentration" },
+  beer: { libelle: "Loi de Beer-Lambert", partie: "Cours", titre: "2. Absorbance et loi de Beer-Lambert" },
+  kohlrausch: { libelle: "Conductivité, loi de Kohlrausch", partie: "Cours", titre: "3. Conductance, conductivité et loi de Kohlrausch" },
+  gaz: { libelle: "Quantité de matière d'un gaz (gaz parfait)", partie: "Cours", titre: "4. Équation d'état du gaz parfait" },
+  etalonnage: { libelle: "Exploiter une courbe d'étalonnage", partie: "Fiches méthodes", titre: "Exploiter une droite d'étalonnage" },
+  spectre: { libelle: "Exploiter un spectre IR ou UV-visible", partie: "Cours", titre: "5. Spectroscopies infrarouge et UV-visible" },
 };
 
 const IR = [

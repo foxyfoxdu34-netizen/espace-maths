@@ -3,12 +3,12 @@ import { entier, choix, melanger, qcm, qcmMelange, vraiFaux } from "../outils.js
 import { res, resEntier, sci, U, touchesPhysique } from "../physique.js";
 
 const competences = {
-  definition: { libelle: "Acide et base au sens de Brönsted", partie: "Cours", titre: "Acides et bases" },
-  couple: { libelle: "Couple acide-base, espèces conjuguées", partie: "Cours", titre: "Couple acide-base" },
+  definition: { libelle: "Acide et base au sens de Brönsted", partie: "Cours", titre: "1. Acides et bases de Brönsted" },
+  couple: { libelle: "Couple acide-base, espèces conjuguées", partie: "Cours", titre: "3. Couples à connaître" },
   equation: { libelle: "Écrire l'équation d'une réaction acide-base", partie: "Fiches méthodes", titre: "Écrire l'équation d'une réaction acide-base" },
-  amphotere: { libelle: "Espèce amphotère, couples de l'eau", partie: "Cours", titre: "Espèce amphotère" },
-  lewis: { libelle: "Schémas de Lewis, familles (carboxylique, amine…)", partie: "Cours", titre: "Acides carboxyliques et amines" },
-  bilan: { libelle: "Bilan de matière d'une réaction acide-base", partie: "Fiches méthodes", titre: "Faire un bilan de matière" },
+  amphotere: { libelle: "Espèce amphotère, couples de l'eau", partie: "Cours", titre: "3. Couples à connaître" },
+  lewis: { libelle: "Schémas de Lewis, familles (carboxylique, amine…)", partie: "Cours", titre: "4. Schémas de Lewis" },
+  bilan: { libelle: "Bilan de matière d'une réaction acide-base", partie: "Cours", titre: "2. Réaction acide-base" },
 };
 
 const m = (f) => `\\mathrm{${f}}`;

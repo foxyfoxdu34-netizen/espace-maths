@@ -3,12 +3,12 @@ import { entier, choix, qcmMelange, vraiFaux } from "../outils.js";
 import { res, resEntier, sci, U, touchesPhysique } from "../physique.js";
 
 const competences = {
-  familles: { libelle: "Familles fonctionnelles (esters, amines, amides, halogénoalcanes)", partie: "Cours", titre: "Familles fonctionnelles" },
-  nomenclature: { libelle: "Nommer une espèce, formule topologique", partie: "Fiches méthodes", titre: "Nommer une espèce chimique" },
-  isomerie: { libelle: "Isomérie de constitution", partie: "Cours", titre: "Isomérie de constitution" },
-  polymeres: { libelle: "Polymères", partie: "Cours", titre: "Polymères" },
-  optimisation: { libelle: "Optimiser vitesse et rendement", partie: "Cours", titre: "Optimisation d'une étape de synthèse" },
-  reactions: { libelle: "Catégories de réactions, protection / déprotection", partie: "Cours", titre: "Stratégie de synthèse multi-étapes" },
+  familles: { libelle: "Familles fonctionnelles (esters, amines, amides, halogénoalcanes)", partie: "Cours", titre: "2. Nouvelles familles fonctionnelles" },
+  nomenclature: { libelle: "Nommer une espèce, formule topologique", partie: "Cours", titre: "1. Formule topologique, squelettes et isomérie" },
+  isomerie: { libelle: "Isomérie de constitution", partie: "Cours", titre: "1. Formule topologique, squelettes et isomérie" },
+  polymeres: { libelle: "Polymères", partie: "Cours", titre: "3. Polymères" },
+  optimisation: { libelle: "Optimiser vitesse et rendement", partie: "Cours", titre: "4. Optimiser une étape de synthèse" },
+  reactions: { libelle: "Catégories de réactions, protection / déprotection", partie: "Fiches méthodes", titre: "Analyser une séquence de synthèse" },
   rendement: { libelle: "Calculer un rendement", partie: "Fiches méthodes", titre: "Calculer un rendement" },
 };
 

@@ -3,11 +3,11 @@ import { entier, choix, qcmMelange, vraiFaux } from "../outils.js";
 import { res, sci, U, G_GRAV, touchesPhysique } from "../physique.js";
 
 const competences = {
-  force: { libelle: "Force et champ de gravitation", partie: "Cours", titre: "Champ de gravitation" },
+  force: { libelle: "Force et champ de gravitation", partie: "Cours", titre: "1. Force et champ de gravitation" },
   circulaire: { libelle: "Vitesse et accélération d'un satellite en orbite circulaire", partie: "Fiches méthodes", titre: "Étudier un satellite en orbite circulaire" },
-  periode: { libelle: "Période de révolution", partie: "Cours", titre: "Période de révolution" },
-  kepler: { libelle: "Lois de Kepler", partie: "Cours", titre: "Lois de Kepler" },
-  geostationnaire: { libelle: "Satellite géostationnaire", partie: "Cours", titre: "Satellite géostationnaire" },
+  periode: { libelle: "Période de révolution", partie: "Cours", titre: "2. Mouvement circulaire d'un satellite" },
+  kepler: { libelle: "Lois de Kepler", partie: "Fiches méthodes", titre: "Utiliser la troisième loi de Kepler" },
+  geostationnaire: { libelle: "Satellite géostationnaire", partie: "Cours", titre: "4. Satellite géostationnaire" },
 };
 
 const MT = 5.97e24, RT = 6.37e6, MS = 1.99e30, UA = 1.50e11;

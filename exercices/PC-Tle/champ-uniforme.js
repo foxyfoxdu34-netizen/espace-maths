@@ -3,12 +3,12 @@ import { entier, choix, qcmMelange, vraiFaux, expr } from "../outils.js";
 import { res, sci, U, G_TERRE, E_CHARGE, touchesPhysique } from "../physique.js";
 
 const competences = {
-  pesanteur: { libelle: "Mouvement dans le champ de pesanteur", partie: "Cours", titre: "Mouvement dans un champ de pesanteur uniforme" },
-  horaires: { libelle: "Équations horaires du mouvement", partie: "Fiches méthodes", titre: "Établir les équations horaires" },
-  trajectoire: { libelle: "Équation de la trajectoire, portée, flèche", partie: "Fiches méthodes", titre: "Établir l'équation de la trajectoire" },
-  condensateur: { libelle: "Champ électrique d'un condensateur plan", partie: "Cours", titre: "Champ électrique créé par un condensateur plan" },
-  particule: { libelle: "Particule chargée dans un champ électrique, accélérateur", partie: "Cours", titre: "Mouvement d'une particule chargée" },
-  energie: { libelle: "Aspects énergétiques", partie: "Cours", titre: "Aspects énergétiques" },
+  pesanteur: { libelle: "Mouvement dans le champ de pesanteur", partie: "Cours", titre: "1. Mouvement dans le champ de pesanteur uniforme" },
+  horaires: { libelle: "Équations horaires du mouvement", partie: "Fiches méthodes", titre: "Établir les équations horaires dans un champ uniforme" },
+  trajectoire: { libelle: "Équation de la trajectoire, portée, flèche", partie: "Fiches méthodes", titre: "Calculer une flèche, une portée, une durée" },
+  condensateur: { libelle: "Champ électrique d'un condensateur plan", partie: "Cours", titre: "2. Champ électrique d'un condensateur plan" },
+  particule: { libelle: "Particule chargée dans un champ électrique, accélérateur", partie: "Cours", titre: "3. Particule chargée dans un champ électrique uniforme" },
+  energie: { libelle: "Aspects énergétiques", partie: "Cours", titre: "5. Aspects énergétiques" },
 };
 
 const g = G_TERRE, ME = 9.11e-31, MP = 1.67e-27;

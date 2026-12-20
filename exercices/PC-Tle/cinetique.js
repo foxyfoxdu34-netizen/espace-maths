@@ -3,12 +3,12 @@ import { entier, choix, qcmMelange, vraiFaux } from "../outils.js";
 import { res, resEntier, sci, U, touchesPhysique } from "../physique.js";
 
 const competences = {
-  facteurs: { libelle: "Facteurs cinétiques", partie: "Cours", titre: "Facteurs cinétiques" },
-  catalyse: { libelle: "Catalyse, catalyseur", partie: "Cours", titre: "Catalyse" },
-  vitesse: { libelle: "Vitesse volumique d'apparition ou de disparition", partie: "Cours", titre: "Vitesse volumique" },
-  demi: { libelle: "Temps de demi-réaction", partie: "Fiches méthodes", titre: "Déterminer un temps de demi-réaction" },
-  ordre1: { libelle: "Loi de vitesse d'ordre 1", partie: "Cours", titre: "Loi de vitesse d'ordre 1" },
-  mecanisme: { libelle: "Mécanisme réactionnel, actes élémentaires", partie: "Cours", titre: "Mécanisme réactionnel" },
+  facteurs: { libelle: "Facteurs cinétiques", partie: "Cours", titre: "2. Facteurs cinétiques et catalyse" },
+  catalyse: { libelle: "Catalyse, catalyseur", partie: "Cours", titre: "2. Facteurs cinétiques et catalyse" },
+  vitesse: { libelle: "Vitesse volumique d'apparition ou de disparition", partie: "Cours", titre: "3. Vitesses volumiques et temps de demi-réaction" },
+  demi: { libelle: "Temps de demi-réaction", partie: "Fiches méthodes", titre: "Déterminer une vitesse volumique ou un temps de demi-réaction" },
+  ordre1: { libelle: "Loi de vitesse d'ordre 1", partie: "Cours", titre: "4. Loi de vitesse d'ordre 1" },
+  mecanisme: { libelle: "Mécanisme réactionnel, actes élémentaires", partie: "Cours", titre: "5. Mécanisme réactionnel" },
 };
 
 const automatismes = [

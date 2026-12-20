@@ -3,10 +3,10 @@ import { entier, choix, qcmMelange, vraiFaux } from "../outils.js";
 import { res, sci, U, FARADAY, touchesPhysique } from "../physique.js";
 
 const competences = {
-  principe: { libelle: "Passage forcé du courant, électrolyseur", partie: "Cours", titre: "Constitution et fonctionnement d'un électrolyseur" },
-  electrodes: { libelle: "Réactions aux électrodes (anode, cathode)", partie: "Cours", titre: "Réactions aux électrodes" },
-  quantite: { libelle: "Relier durée, intensité et quantité de matière", partie: "Fiches méthodes", titre: "Quantité de matière formée par électrolyse" },
-  stockage: { libelle: "Stockage et conversion d'énergie chimique", partie: "Cours", titre: "Stockage et conversion" },
+  principe: { libelle: "Passage forcé du courant, électrolyseur", partie: "Cours", titre: "2. Constitution et fonctionnement d'un électrolyseur" },
+  electrodes: { libelle: "Réactions aux électrodes (anode, cathode)", partie: "Fiches méthodes", titre: "Identifier les réactions aux électrodes" },
+  quantite: { libelle: "Relier durée, intensité et quantité de matière", partie: "Fiches méthodes", titre: "Relier durée, intensité et quantités de matière" },
+  stockage: { libelle: "Stockage et conversion d'énergie chimique", partie: "Cours", titre: "5. Stockage et conversion d'énergie chimique" },
 };
 
 // [métal, ion, nombre d'électrons, masse molaire]

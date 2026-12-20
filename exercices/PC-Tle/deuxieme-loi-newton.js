@@ -3,12 +3,12 @@ import { entier, choix, qcmMelange, vraiFaux } from "../outils.js";
 import { res, sci, U, G_TERRE, touchesPhysique } from "../physique.js";
 
 const competences = {
-  centre: { libelle: "Centre de masse d'un système", partie: "Cours", titre: "Centre de masse" },
-  referentiel: { libelle: "Référentiel galiléen", partie: "Cours", titre: "Référentiel galiléen" },
-  loi: { libelle: "Deuxième loi de Newton", partie: "Cours", titre: "Deuxième loi de Newton" },
+  centre: { libelle: "Centre de masse d'un système", partie: "Cours", titre: "1. Système et centre de masse" },
+  referentiel: { libelle: "Référentiel galiléen", partie: "Cours", titre: "2. Référentiel galiléen" },
+  loi: { libelle: "Deuxième loi de Newton", partie: "Cours", titre: "3. Deuxième loi de Newton" },
   acceleration: { libelle: "Déduire l'accélération des forces", partie: "Fiches méthodes", titre: "Appliquer la deuxième loi de Newton" },
-  forces: { libelle: "Déduire la somme des forces du mouvement", partie: "Fiches méthodes", titre: "Déterminer une force" },
-  equilibre: { libelle: "Équilibre d'un système", partie: "Cours", titre: "Équilibre d'un système" },
+  forces: { libelle: "Déduire la somme des forces du mouvement", partie: "Cours", titre: "4. Forces usuelles" },
+  equilibre: { libelle: "Équilibre d'un système", partie: "Cours", titre: "3. Deuxième loi de Newton" },
 };
 
 const automatismes = [

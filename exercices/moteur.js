@@ -195,7 +195,7 @@ export function comparer(saisie, attendu, lettres = [], tol = 1e-9, aConstantePr
 function sansUnite(texte) {
   const t = texte.replace(/"/g, " ");
   const m = /^[\s\d.,+\-*/^()]*(?:(?:log|ln|sqrt|pi)[\s\d.,+\-*/^()]*)*/.exec(t);
-  return m[0].replace(/[\s*·/]+$/, "").trim() || t.trim();
+  return m[0].replace(/[\s*·/^(+\-]+$/, "").trim() || t.trim();
 }
 // Nombre de chiffres significatifs d'une écriture « a » ou « a * 10^(b) » ; null si ce n'est pas un nombre.
 export function chiffresSignificatifs(texte) {

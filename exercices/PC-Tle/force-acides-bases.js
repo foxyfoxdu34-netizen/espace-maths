@@ -3,12 +3,12 @@ import { entier, choix, qcmMelange, vraiFaux } from "../outils.js";
 import { res, resAbs, sci, U, touchesPhysique } from "../physique.js";
 
 const competences = {
-  ka: { libelle: "Constante d'acidité KA et pKA", partie: "Cours", titre: "Constante d'acidité" },
-  ke: { libelle: "Produit ionique de l'eau", partie: "Cours", titre: "Produit ionique de l'eau" },
-  fort: { libelle: "Acides et bases forts, pH d'une solution", partie: "Cours", titre: "Acides forts et bases fortes" },
-  faible: { libelle: "Acide faible : composition finale, taux d'avancement", partie: "Fiches méthodes", titre: "Composition d'une solution d'acide faible" },
-  predominance: { libelle: "Diagramme de prédominance, indicateurs colorés", partie: "Cours", titre: "Diagramme de prédominance" },
-  tampon: { libelle: "Solution tampon", partie: "Cours", titre: "Solution tampon" },
+  ka: { libelle: "Constante d'acidité KA et pKA", partie: "Cours", titre: "2. Constante d'acidité" },
+  ke: { libelle: "Produit ionique de l'eau", partie: "Cours", titre: "1. Produit ionique de l'eau" },
+  fort: { libelle: "Acides et bases forts, pH d'une solution", partie: "Cours", titre: "3. Acides et bases forts ou faibles" },
+  faible: { libelle: "Acide faible : composition finale, taux d'avancement", partie: "Cours", titre: "4. Composition d'une solution d'acide faible" },
+  predominance: { libelle: "Diagramme de prédominance, indicateurs colorés", partie: "Fiches méthodes", titre: "Exploiter un diagramme de prédominance" },
+  tampon: { libelle: "Solution tampon", partie: "Cours", titre: "6. Solution tampon" },
 };
 
 const PKA = [["CH_3COOH/CH_3COO^-", 4.8, "acide éthanoïque"], ["HCOOH/HCOO^-", 3.8, "acide méthanoïque"], ["NH_4^+/NH_3", 9.2, "ion ammonium"], ["C_6H_5COOH/C_6H_5COO^-", 4.2, "acide benzoïque"], ["HClO/ClO^-", 7.5, "acide hypochloreux"], ["HF/F^-", 3.2, "acide fluorhydrique"]];

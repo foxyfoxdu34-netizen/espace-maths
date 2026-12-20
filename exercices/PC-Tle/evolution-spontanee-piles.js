@@ -3,12 +3,12 @@ import { entier, choix, qcmMelange, vraiFaux } from "../outils.js";
 import { res, sci, U, FARADAY, touchesPhysique } from "../physique.js";
 
 const competences = {
-  equilibre: { libelle: "État d'équilibre, taux d'avancement final", partie: "Cours", titre: "État d'équilibre" },
-  quotient: { libelle: "Quotient de réaction Qr", partie: "Cours", titre: "Quotient de réaction" },
-  sens: { libelle: "Critère d'évolution spontanée (Qr et K)", partie: "Fiches méthodes", titre: "Prévoir le sens d'évolution" },
-  pile: { libelle: "Fonctionnement d'une pile", partie: "Cours", titre: "Fonctionnement d'une pile" },
-  capacite: { libelle: "Capacité électrique d'une pile", partie: "Fiches méthodes", titre: "Capacité d'une pile" },
-  redox: { libelle: "Oxydants et réducteurs usuels", partie: "Cours", titre: "Oxydants et réducteurs usuels" },
+  equilibre: { libelle: "État d'équilibre, taux d'avancement final", partie: "Cours", titre: "1. Transformations non totales et équilibre dynamique" },
+  quotient: { libelle: "Quotient de réaction Qr", partie: "Cours", titre: "2. Quotient de réaction et constante d'équilibre" },
+  sens: { libelle: "Critère d'évolution spontanée (Qr et K)", partie: "Fiches méthodes", titre: "Prévoir le sens d'évolution spontanée" },
+  pile: { libelle: "Fonctionnement d'une pile", partie: "Cours", titre: "4. Les piles" },
+  capacite: { libelle: "Capacité électrique d'une pile", partie: "Cours", titre: "5. Capacité électrique d'une pile" },
+  redox: { libelle: "Oxydants et réducteurs usuels", partie: "Cours", titre: "6. Oxydants et réducteurs usuels" },
 };
 
 const PILES = [
