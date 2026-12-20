@@ -7,8 +7,8 @@ const competences = {
   travail: { libelle: "Travail d'une force constante", partie: "Cours", titre: "2. Travail d'une force constante" },
   tec: { libelle: "Théorème de l'énergie cinétique", partie: "Cours", titre: "3. Théorème de l'énergie cinétique" },
   epp: { libelle: "Forces conservatives, énergie potentielle de pesanteur", partie: "Cours", titre: "4. Forces conservatives et énergie potentielle" },
-  em: { libelle: "Énergie mécanique, conservation", partie: "Cours", titre: "5. Énergie mécanique" },
-  frottements: { libelle: "Frottements et non-conservation de l'énergie mécanique", partie: "Fiches méthodes", titre: "Exploiter la variation de l'énergie mécanique" },
+  em: { libelle: "Énergie mécanique, conservation", partie: "Cours", titre: "6. Énergie mécanique" },
+  frottements: { libelle: "Frottements et non-conservation de l'énergie mécanique", partie: "Fiches méthodes", titre: "Déterminer le travail des forces non conservatives" },
 };
 
 const g = G_TERRE;

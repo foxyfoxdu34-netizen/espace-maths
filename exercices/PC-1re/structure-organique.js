@@ -5,10 +5,10 @@ const de = (x) => (/^le /.test(x) ? x.replace(/^le /, "du ") : /^les /.test(x) ?
 const du = (x) => (/^(le |la |les |l')/.test(x) ? de(x) : /^[aeiouyéèêh]/i.test(x) ? "de l'" + x : "du " + x);
 
 const competences = {
-  formules: { libelle: "Formules brutes, développées, semi-développées et squelettes", partie: "Cours", titre: "1. Formules et squelettes carbonés" },
-  familles: { libelle: "Groupes caractéristiques et familles fonctionnelles", partie: "Cours", titre: "2. Groupes caractéristiques et familles fonctionnelles" },
-  nomenclature: { libelle: "Lien entre nom et formule semi-développée", partie: "Cours", titre: "3. Nomenclature" },
-  ir: { libelle: "Spectroscopie infrarouge", partie: "Cours", titre: "4. Spectroscopie infrarouge" },
+  formules: { libelle: "Formules brutes, développées, semi-développées et squelettes", partie: "Cours", titre: "1. Formules des molécules organiques" },
+  familles: { libelle: "Groupes caractéristiques et familles fonctionnelles", partie: "Cours", titre: "3. Groupes caractéristiques et familles" },
+  nomenclature: { libelle: "Lien entre nom et formule semi-développée", partie: "Cours", titre: "4. Nomenclature" },
+  ir: { libelle: "Spectroscopie infrarouge", partie: "Cours", titre: "5. Spectroscopie infrarouge" },
   nommer: { libelle: "Nommer une molécule à un groupe caractéristique", partie: "Fiches méthodes", titre: "Nommer une molécule" },
   spectre: { libelle: "Exploiter un spectre infrarouge", partie: "Fiches méthodes", titre: "Exploiter un spectre infrarouge" },
 };

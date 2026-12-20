@@ -5,10 +5,10 @@ import { res, sci, U, touchesPhysique } from "../physique.js";
 const competences = {
   progressive: { libelle: "Onde mécanique progressive", partie: "Cours", titre: "1. Onde mécanique progressive" },
   celerite: { libelle: "Célérité d'une onde et retard", partie: "Cours", titre: "2. Célérité et retard" },
-  periodique: { libelle: "Ondes périodiques : période et fréquence", partie: "Cours", titre: "3. Ondes mécaniques périodiques" },
+  periodique: { libelle: "Ondes périodiques : période et fréquence", partie: "Cours", titre: "3. Ondes périodiques" },
   lambda: { libelle: "Longueur d'onde et double périodicité", partie: "Cours", titre: "4. Longueur d'onde et double périodicité" },
-  localiser: { libelle: "Exploiter un retard pour mesurer une distance", partie: "Fiches méthodes", titre: "Exploiter un retard" },
-  representations: { libelle: "Exploiter une représentation spatiale ou temporelle", partie: "Fiches méthodes", titre: "Exploiter une représentation spatiale ou temporelle" },
+  localiser: { libelle: "Exploiter un retard pour mesurer une distance", partie: "Fiches méthodes", titre: "Exploiter un retard pour mesurer une distance" },
+  representations: { libelle: "Exploiter une représentation spatiale ou temporelle", partie: "Fiches méthodes", titre: "Lire une représentation temporelle ou spatiale" },
 };
 
 const V_SON = 340; // m·s⁻¹ dans l'air

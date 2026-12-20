@@ -4,12 +4,12 @@ import { res, sci, U, N_A, touchesPhysique } from "../physique.js";
 const de = (x) => (/^le /.test(x) ? x.replace(/^le /, "du ") : /^les /.test(x) ? x.replace(/^les /, "des ") : /^(la |l')/.test(x) ? "de " + x : /^[aeiouyéèêh]/i.test(x) ? "d'" + x : "de " + x);
 
 const competences = {
-  masseMolaire: { libelle: "Masse molaire et quantité de matière", partie: "Cours", titre: "1. Masse molaire et quantité de matière" },
-  volumeMolaire: { libelle: "Volume molaire d'un gaz", partie: "Cours", titre: "2. Volume molaire d'un gaz" },
-  concentration: { libelle: "Concentration en quantité de matière", partie: "Cours", titre: "3. Concentration en quantité de matière" },
-  absorbance: { libelle: "Absorbance, couleur et loi de Beer-Lambert", partie: "Cours", titre: "4. Absorbance et loi de Beer-Lambert" },
-  quantite: { libelle: "Déterminer une quantité de matière", partie: "Fiches méthodes", titre: "Déterminer une quantité de matière" },
-  etalonnage: { libelle: "Doser une espèce par étalonnage", partie: "Fiches méthodes", titre: "Doser une espèce par étalonnage" },
+  masseMolaire: { libelle: "Masse molaire et quantité de matière", partie: "Cours", titre: "1. Masse molaire" },
+  volumeMolaire: { libelle: "Volume molaire d'un gaz", partie: "Cours", titre: "2. Quantité de matière d'un échantillon" },
+  concentration: { libelle: "Concentration en quantité de matière", partie: "Cours", titre: "3. Concentrations d'une solution" },
+  absorbance: { libelle: "Absorbance, couleur et loi de Beer-Lambert", partie: "Cours", titre: "5. Loi de Beer-Lambert" },
+  quantite: { libelle: "Déterminer une quantité de matière", partie: "Fiches méthodes", titre: "Calculer une quantité de matière" },
+  etalonnage: { libelle: "Doser une espèce par étalonnage", partie: "Fiches méthodes", titre: "Réaliser un dosage par étalonnage" },
 };
 
 const VM = 24.0; // L·mol⁻¹ à 20 °C sous 1 bar

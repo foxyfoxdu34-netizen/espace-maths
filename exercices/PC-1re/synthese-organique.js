@@ -4,11 +4,11 @@ import { res, sci, U, touchesPhysique } from "../physique.js";
 const de = (x) => (/^le /.test(x) ? x.replace(/^le /, "du ") : /^les /.test(x) ? x.replace(/^les /, "des ") : /^(la |l')/.test(x) ? "de " + x : /^[aeiouyéèêh]/i.test(x) ? "d'" + x : "de " + x);
 
 const competences = {
-  etapes: { libelle: "Étapes d'un protocole de synthèse", partie: "Cours", titre: "1. Étapes d'un protocole de synthèse" },
-  techniques: { libelle: "Choisir une technique d'isolement, de purification ou d'analyse", partie: "Cours", titre: "2. Isoler, purifier et analyser le produit" },
-  rendementCours: { libelle: "Réactif limitant et rendement", partie: "Cours", titre: "3. Rendement d'une synthèse" },
-  quantites: { libelle: "Calculer les quantités de matière des réactifs", partie: "Fiches méthodes", titre: "Calculer une quantité de matière" },
-  rendement: { libelle: "Déterminer le rendement d'une synthèse", partie: "Fiches méthodes", titre: "Déterminer un rendement" },
+  etapes: { libelle: "Étapes d'un protocole de synthèse", partie: "Cours", titre: "1. Les étapes d'un protocole de synthèse" },
+  techniques: { libelle: "Choisir une technique d'isolement, de purification ou d'analyse", partie: "Cours", titre: "3. Isolement et purification" },
+  rendementCours: { libelle: "Réactif limitant et rendement", partie: "Cours", titre: "5. Rendement d'une synthèse" },
+  quantites: { libelle: "Calculer les quantités de matière des réactifs", partie: "Cours", titre: "5. Rendement d'une synthèse" },
+  rendement: { libelle: "Déterminer le rendement d'une synthèse", partie: "Fiches méthodes", titre: "Calculer le rendement d'une synthèse" },
 };
 
 const pct = (r) => `${sci(r * 100, 3)}\\ \\%`;

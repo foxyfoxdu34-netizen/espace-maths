@@ -6,9 +6,9 @@ const competences = {
   evolution: { libelle: "Évolution des quantités de matière", partie: "Cours", titre: "1. Évolution des quantités de matière" },
   tableau: { libelle: "Avancement et tableau d'avancement", partie: "Cours", titre: "2. Avancement et tableau d'avancement" },
   limitant: { libelle: "Avancement maximal et réactif limitant", partie: "Cours", titre: "3. Avancement maximal et réactif limitant" },
-  stoechio: { libelle: "Mélange stœchiométrique", partie: "Cours", titre: "3. Avancement maximal et réactif limitant" },
-  final: { libelle: "Avancement final, transformation totale ou non totale", partie: "Cours", titre: "4. Avancement final" },
-  etatFinal: { libelle: "Déterminer la composition de l'état final", partie: "Fiches méthodes", titre: "Déterminer la composition de l'état final" },
+  stoechio: { libelle: "Mélange stœchiométrique", partie: "Cours", titre: "5. Mélange stœchiométrique" },
+  final: { libelle: "Avancement final, transformation totale ou non totale", partie: "Cours", titre: "4. Transformations totales et non totales" },
+  etatFinal: { libelle: "Déterminer la composition de l'état final", partie: "Fiches méthodes", titre: "Déterminer le réactif limitant et l'état final" },
 };
 
 const VM = 24.0;

@@ -4,10 +4,10 @@ import { res, sci, U, H_PLANCK, C_LUMIERE, E_CHARGE, touchesPhysique } from "../
 
 const competences = {
   domaines: { libelle: "Domaines des ondes électromagnétiques", partie: "Cours", titre: "1. Les ondes électromagnétiques" },
-  relation: { libelle: "Relation λ = c/ν", partie: "Cours", titre: "1. Les ondes électromagnétiques" },
-  photon: { libelle: "Énergie d'un photon, conversion eV/J", partie: "Cours", titre: "2. Le photon" },
+  relation: { libelle: "Relation λ = c/ν", partie: "Fiches méthodes", titre: "Identifier un domaine et convertir" },
+  photon: { libelle: "Énergie d'un photon, conversion eV/J", partie: "Cours", titre: "2. Le photon et son énergie" },
   niveaux: { libelle: "Quantification des niveaux d'énergie de l'atome", partie: "Cours", titre: "3. Quantification des niveaux d'énergie" },
-  spectres: { libelle: "Émission, absorption et spectres de raies", partie: "Cours", titre: "4. Émission, absorption et spectres de raies" },
+  spectres: { libelle: "Émission, absorption et spectres de raies", partie: "Cours", titre: "5. Spectres de raies" },
   diagramme: { libelle: "Exploiter un diagramme de niveaux d'énergie", partie: "Fiches méthodes", titre: "Exploiter un diagramme de niveaux d'énergie" },
 };
 

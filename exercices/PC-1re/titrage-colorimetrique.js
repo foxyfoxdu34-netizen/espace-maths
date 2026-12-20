@@ -3,11 +3,11 @@ import { entier, choix, qcmMelange, vraiFaux } from "../outils.js";
 import { res, sci, U, touchesPhysique } from "../physique.js";
 
 const competences = {
-  reaction: { libelle: "Réaction support d'un titrage", partie: "Cours", titre: "1. Principe d'un titrage" },
-  equivalence: { libelle: "Équivalence et changement de réactif limitant", partie: "Cours", titre: "2. Équivalence" },
-  reperage: { libelle: "Repérer l'équivalence par un changement de couleur", partie: "Cours", titre: "3. Repérage colorimétrique de l'équivalence" },
+  reaction: { libelle: "Réaction support d'un titrage", partie: "Cours", titre: "1. Principe d'un titrage direct" },
+  equivalence: { libelle: "Équivalence et changement de réactif limitant", partie: "Cours", titre: "2. Équivalence et changement de réactif limitant" },
+  reperage: { libelle: "Repérer l'équivalence par un changement de couleur", partie: "Cours", titre: "4. Repérage colorimétrique de l'équivalence" },
   relation: { libelle: "Établir la relation à l'équivalence", partie: "Fiches méthodes", titre: "Établir la relation à l'équivalence" },
-  exploiter: { libelle: "Déterminer une concentration ou une masse par titrage", partie: "Fiches méthodes", titre: "Exploiter un titrage" },
+  exploiter: { libelle: "Déterminer une concentration ou une masse par titrage", partie: "Fiches méthodes", titre: "Exploiter un titrage avec dilution" },
 };
 
 const MN = "\\mathrm{MnO_4^-}", FE2 = "\\mathrm{Fe^{2+}}", I2 = "\\mathrm{I_2}", THIO = "\\mathrm{S_2O_3^{2-}}", H2O2 = "\\mathrm{H_2O_2}";

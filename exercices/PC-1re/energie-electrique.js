@@ -3,11 +3,11 @@ import { entier, choix, qcmMelange, vraiFaux } from "../outils.js";
 import { res, sci, U, E_CHARGE, touchesPhysique } from "../physique.js";
 
 const competences = {
-  charges: { libelle: "Porteurs de charge, intensité et débit de charges", partie: "Cours", titre: "1. Porteurs de charge et intensité du courant" },
-  source: { libelle: "Modèle d'une source réelle de tension", partie: "Cours", titre: "2. Source réelle de tension continue" },
-  puissance: { libelle: "Puissance et énergie électriques", partie: "Cours", titre: "3. Puissance et énergie électriques" },
+  charges: { libelle: "Porteurs de charge, intensité et débit de charges", partie: "Cours", titre: "1. Porteurs de charge et intensité" },
+  source: { libelle: "Modèle d'une source réelle de tension", partie: "Cours", titre: "2. Source réelle de tension" },
+  puissance: { libelle: "Puissance et énergie électriques", partie: "Cours", titre: "3. Puissance et énergie" },
   joule: { libelle: "Effet Joule dans un dipôle ohmique", partie: "Cours", titre: "4. Effet Joule" },
-  rendement: { libelle: "Rendement d'un convertisseur", partie: "Cours", titre: "5. Rendement d'un convertisseur" },
+  rendement: { libelle: "Rendement d'un convertisseur", partie: "Cours", titre: "6. Rendement d'un convertisseur" },
   bilan: { libelle: "Faire un bilan de puissance", partie: "Fiches méthodes", titre: "Faire un bilan de puissance" },
 };
 

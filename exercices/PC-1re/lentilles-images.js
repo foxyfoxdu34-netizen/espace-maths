@@ -3,12 +3,12 @@ import { entier, choix, qcmMelange, vraiFaux } from "../outils.js";
 import { res, sci, U, touchesPhysique } from "../physique.js";
 
 const competences = {
-  lentille: { libelle: "Lentille mince convergente, distance focale et vergence", partie: "Cours", titre: "1. Lentille mince convergente" },
-  conjugaison: { libelle: "Relation de conjugaison", partie: "Cours", titre: "2. Relation de conjugaison" },
-  grandissement: { libelle: "Grandissement et taille de l'image", partie: "Cours", titre: "3. Grandissement" },
-  nature: { libelle: "Caractéristiques de l'image (réelle/virtuelle, droite/renversée)", partie: "Cours", titre: "4. Caractéristiques de l'image" },
-  oeil: { libelle: "Modèle de l'œil et accommodation", partie: "Cours", titre: "5. Modèle de l'œil" },
-  methode: { libelle: "Déterminer la position et la taille d'une image", partie: "Fiches méthodes", titre: "Déterminer la position et la taille d'une image" },
+  lentille: { libelle: "Lentille mince convergente, distance focale et vergence", partie: "Cours", titre: "1. La lentille mince convergente" },
+  conjugaison: { libelle: "Relation de conjugaison", partie: "Cours", titre: "3. Relation de conjugaison" },
+  grandissement: { libelle: "Grandissement et taille de l'image", partie: "Cours", titre: "4. Grandissement et caractéristiques de l'image" },
+  nature: { libelle: "Caractéristiques de l'image (réelle/virtuelle, droite/renversée)", partie: "Fiches méthodes", titre: "Caractériser une image" },
+  oeil: { libelle: "Modèle de l'œil et accommodation", partie: "Cours", titre: "5. L'œil et l'appareil photographique" },
+  methode: { libelle: "Déterminer la position et la taille d'une image", partie: "Fiches méthodes", titre: "Appliquer la relation de conjugaison" },
 };
 
 // Position de l'image (relation de conjugaison), toutes longueurs dans la même unité.

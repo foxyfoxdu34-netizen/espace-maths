@@ -3,12 +3,12 @@ import { entier, choix, qcmMelange, vraiFaux } from "../outils.js";
 import { res, sci, U, G_TERRE, touchesPhysique } from "../physique.js";
 
 const competences = {
-  micro: { libelle: "Lien entre grandeurs macroscopiques et comportement microscopique", partie: "Cours", titre: "1. Échelles de description d'un fluide" },
-  rho: { libelle: "Masse volumique", partie: "Cours", titre: "2. Grandeurs de description d'un fluide au repos" },
-  pression: { libelle: "Pression et force pressante", partie: "Cours", titre: "3. Forces pressantes" },
-  statique: { libelle: "Loi fondamentale de la statique des fluides", partie: "Cours", titre: "4. Loi fondamentale de la statique des fluides" },
+  micro: { libelle: "Lien entre grandeurs macroscopiques et comportement microscopique", partie: "Cours", titre: "1. Échelles de description" },
+  rho: { libelle: "Masse volumique", partie: "Cours", titre: "2. Masse volumique" },
+  pression: { libelle: "Pression et force pressante", partie: "Cours", titre: "5. Force pressante" },
+  statique: { libelle: "Loi fondamentale de la statique des fluides", partie: "Cours", titre: "6. Loi fondamentale de la statique des fluides" },
   appliquer: { libelle: "Exploiter la loi de la statique des fluides", partie: "Fiches méthodes", titre: "Utiliser la loi fondamentale de la statique des fluides" },
-  mariotte: { libelle: "Loi de Mariotte", partie: "Cours", titre: "5. Loi de Mariotte" },
+  mariotte: { libelle: "Loi de Mariotte", partie: "Cours", titre: "4. Loi de Mariotte" },
 };
 
 const g = G_TERRE;

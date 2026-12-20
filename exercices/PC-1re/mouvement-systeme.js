@@ -3,12 +3,12 @@ import { entier, choix, qcmMelange, vraiFaux } from "../outils.js";
 import { res, sci, U, G_TERRE, touchesPhysique } from "../physique.js";
 
 const competences = {
-  vitesse: { libelle: "Vecteur vitesse", partie: "Cours", titre: "1. Vecteur vitesse" },
+  vitesse: { libelle: "Vecteur vitesse", partie: "Cours", titre: "1. Position et vitesse" },
   variation: { libelle: "Vecteur variation de vitesse", partie: "Cours", titre: "2. Vecteur variation de vitesse" },
-  forces: { libelle: "Lien entre forces et variation de vitesse", partie: "Cours", titre: "3. Lien entre forces et variation de vitesse" },
-  masse: { libelle: "Rôle de la masse", partie: "Cours", titre: "3. Lien entre forces et variation de vitesse" },
-  inertie: { libelle: "Principe d'inertie", partie: "Cours", titre: "4. Principe d'inertie" },
-  chrono: { libelle: "Exploiter une chronophotographie", partie: "Fiches méthodes", titre: "Exploiter une chronophotographie" },
+  forces: { libelle: "Lien entre forces et variation de vitesse", partie: "Cours", titre: "3. Relation approchée entre forces et variation de vitesse" },
+  masse: { libelle: "Rôle de la masse", partie: "Cours", titre: "4. Rôle de la masse" },
+  inertie: { libelle: "Principe d'inertie", partie: "Cours", titre: "3. Relation approchée entre forces et variation de vitesse" },
+  chrono: { libelle: "Exploiter une chronophotographie", partie: "Cours", titre: "5. Exploiter une chronophotographie" },
 };
 
 const g = G_TERRE;

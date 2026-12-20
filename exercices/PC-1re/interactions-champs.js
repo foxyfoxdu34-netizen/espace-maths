@@ -3,12 +3,12 @@ import { entier, choix, qcmMelange, vraiFaux } from "../outils.js";
 import { res, sci, U, G_GRAV, E_CHARGE, touchesPhysique } from "../physique.js";
 
 const competences = {
-  coulomb: { libelle: "Interaction électrostatique, loi de Coulomb", partie: "Cours", titre: "1. Interaction électrostatique" },
-  gravitation: { libelle: "Loi de la gravitation universelle", partie: "Cours", titre: "2. Interaction gravitationnelle" },
-  comparaison: { libelle: "Comparer les deux interactions", partie: "Fiches méthodes", titre: "Calculer et comparer des forces d'interaction" },
-  champE: { libelle: "Champ électrostatique", partie: "Cours", titre: "3. Champ électrostatique" },
+  coulomb: { libelle: "Interaction électrostatique, loi de Coulomb", partie: "Cours", titre: "2. Loi de Coulomb" },
+  gravitation: { libelle: "Loi de la gravitation universelle", partie: "Cours", titre: "3. Force de gravitation" },
+  comparaison: { libelle: "Comparer les deux interactions", partie: "Fiches méthodes", titre: "Calculer une force d'interaction" },
+  champE: { libelle: "Champ électrostatique", partie: "Cours", titre: "5. Champ électrostatique" },
   champG: { libelle: "Champ de gravitation et champ de pesanteur", partie: "Cours", titre: "4. Champ de gravitation" },
-  lignes: { libelle: "Lignes de champ", partie: "Cours", titre: "5. Lignes de champ" },
+  lignes: { libelle: "Lignes de champ", partie: "Fiches méthodes", titre: "Lire une carte de lignes de champ" },
 };
 
 // Constantes locales (valeurs usuelles en Première)

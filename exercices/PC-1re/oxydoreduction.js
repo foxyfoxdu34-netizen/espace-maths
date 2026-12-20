@@ -5,11 +5,11 @@ const de = (x) => (/^le /.test(x) ? x.replace(/^le /, "du ") : /^les /.test(x) ?
 const du = (x) => (/^(le |la |les |l')/.test(x) ? de(x) : /^[aeiouyéèêh]/i.test(x) ? "de l'" + x : "du " + x);
 
 const competences = {
-  definitions: { libelle: "Oxydant, réducteur, oxydation, réduction", partie: "Cours", titre: "1. Oxydants et réducteurs" },
-  couples: { libelle: "Couples oxydant/réducteur et demi-équations électroniques", partie: "Cours", titre: "2. Couples oxydant/réducteur et demi-équations" },
-  equation: { libelle: "Équation d'une réaction d'oxydo-réduction", partie: "Cours", titre: "3. Réaction d'oxydo-réduction" },
-  usuels: { libelle: "Oxydants et réducteurs usuels", partie: "Cours", titre: "4. Oxydants et réducteurs usuels" },
-  ajuster: { libelle: "Écrire une demi-équation électronique", partie: "Fiches méthodes", titre: "Écrire une demi-équation électronique" },
+  definitions: { libelle: "Oxydant, réducteur, oxydation, réduction", partie: "Cours", titre: "1. Oxydant, réducteur et couple" },
+  couples: { libelle: "Couples oxydant/réducteur et demi-équations électroniques", partie: "Cours", titre: "2. Demi-équation électronique" },
+  equation: { libelle: "Équation d'une réaction d'oxydo-réduction", partie: "Cours", titre: "4. Équation d'une réaction d'oxydo-réduction" },
+  usuels: { libelle: "Oxydants et réducteurs usuels", partie: "Cours", titre: "5. Mettre en évidence un transfert d'électrons" },
+  ajuster: { libelle: "Écrire une demi-équation électronique", partie: "Fiches méthodes", titre: "Ajuster une demi-équation électronique" },
   combiner: { libelle: "Établir l'équation d'une réaction d'oxydo-réduction", partie: "Fiches méthodes", titre: "Établir l'équation d'une réaction d'oxydo-réduction" },
 };
 

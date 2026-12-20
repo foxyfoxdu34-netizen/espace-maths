@@ -5,12 +5,12 @@ const de = (x) => (/^le /.test(x) ? x.replace(/^le /, "du ") : /^les /.test(x) ?
 const du = (x) => (/^(le |la |les |l')/.test(x) ? de(x) : /^[aeiouyéèêh]/i.test(x) ? "de l'" + x : "du " + x);
 
 const competences = {
-  equation: { libelle: "Équation de combustion complète d'un alcane ou d'un alcool", partie: "Cours", titre: "1. Combustion complète d'un alcane ou d'un alcool" },
-  energie: { libelle: "Énergie molaire de combustion et pouvoir calorifique", partie: "Cours", titre: "2. Énergie libérée par une combustion" },
-  liaisons: { libelle: "Interprétation microscopique : énergies de liaison", partie: "Cours", titre: "3. Énergies de liaison" },
-  enjeux: { libelle: "Combustibles usuels et enjeux de société", partie: "Cours", titre: "4. Combustions et enjeux de société" },
-  ajuster: { libelle: "Ajuster une équation de combustion", partie: "Fiches méthodes", titre: "Ajuster une équation de combustion" },
-  estimer: { libelle: "Estimer une énergie de réaction avec les énergies de liaison", partie: "Fiches méthodes", titre: "Estimer une énergie molaire de réaction" },
+  equation: { libelle: "Équation de combustion complète d'un alcane ou d'un alcool", partie: "Cours", titre: "2. Équation d'une combustion complète" },
+  energie: { libelle: "Énergie molaire de combustion et pouvoir calorifique", partie: "Cours", titre: "4. Pouvoir calorifique" },
+  liaisons: { libelle: "Interprétation microscopique : énergies de liaison", partie: "Cours", titre: "3. Énergie molaire de réaction et énergies de liaison" },
+  enjeux: { libelle: "Combustibles usuels et enjeux de société", partie: "Cours", titre: "5. Combustions et enjeux de société" },
+  ajuster: { libelle: "Ajuster une équation de combustion", partie: "Fiches méthodes", titre: "Ajuster l'équation d'une combustion complète" },
+  estimer: { libelle: "Estimer une énergie de réaction avec les énergies de liaison", partie: "Fiches méthodes", titre: "Estimer une énergie de réaction" },
 };
 
 const m = (f) => `\\mathrm{${f}}`;

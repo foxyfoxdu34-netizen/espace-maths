@@ -6,8 +6,8 @@ const de = (x) => (/^le /.test(x) ? x.replace(/^le /, "du ") : /^les /.test(x) ?
 
 const competences = {
   cohesion: { libelle: "Cohésion des solides : interactions entre entités", partie: "Cours", titre: "1. Cohésion des solides" },
-  dissolution: { libelle: "Dissolution d'un solide ionique dans l'eau", partie: "Cours", titre: "2. Dissolution d'un solide ionique" },
-  concentrations: { libelle: "Concentrations des ions en solution", partie: "Fiches méthodes", titre: "Calculer la concentration des ions" },
+  dissolution: { libelle: "Dissolution d'un solide ionique dans l'eau", partie: "Cours", titre: "2. Dissolution d'un solide ionique dans l'eau" },
+  concentrations: { libelle: "Concentrations des ions en solution", partie: "Fiches méthodes", titre: "Calculer les concentrations des ions" },
   solubilite: { libelle: "Solubilité et miscibilité", partie: "Cours", titre: "3. Solubilité et miscibilité" },
   extraction: { libelle: "Extraction liquide-liquide", partie: "Cours", titre: "4. Extraction liquide-liquide" },
 };

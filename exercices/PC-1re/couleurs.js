@@ -3,11 +3,11 @@ import { entier, choix, melanger, qcmMelange, vraiFaux } from "../outils.js";
 import { touchesPhysique } from "../physique.js";
 
 const competences = {
-  vision: { libelle: "Vision des couleurs et trichromie", partie: "Cours", titre: "1. Vision des couleurs et trichromie" },
+  vision: { libelle: "Vision des couleurs et trichromie", partie: "Cours", titre: "5. Vision des couleurs et trichromie" },
   additive: { libelle: "Synthèse additive, couleurs complémentaires", partie: "Cours", titre: "2. Synthèse additive" },
   soustractive: { libelle: "Synthèse soustractive, filtres", partie: "Cours", titre: "3. Synthèse soustractive" },
   objets: { libelle: "Couleur des objets : absorption, diffusion, transmission", partie: "Cours", titre: "4. Couleur des objets" },
-  percue: { libelle: "Prévoir la couleur perçue d'un objet", partie: "Fiches méthodes", titre: "Prévoir la couleur perçue d'un objet" },
+  percue: { libelle: "Prévoir la couleur perçue d'un objet", partie: "Fiches méthodes", titre: "Prévoir la couleur apparente d'un objet" },
   filtres: { libelle: "Prévoir l'effet d'un ou plusieurs filtres", partie: "Fiches méthodes", titre: "Prévoir l'effet de filtres colorés" },
 };
 

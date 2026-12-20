@@ -3,10 +3,10 @@ import { entier, choix, qcmMelange, vraiFaux } from "../outils.js";
 import { resAbs, resEntier, touchesPhysique } from "../physique.js";
 
 const competences = {
-  lewis: { libelle: "Établir le schéma de Lewis d'une molécule ou d'un ion", partie: "Cours", titre: "1. Schéma de Lewis" },
-  geometrie: { libelle: "Prévoir la géométrie d'une entité", partie: "Cours", titre: "2. Géométrie des entités" },
-  electroneg: { libelle: "Électronégativité et polarisation d'une liaison", partie: "Cours", titre: "3. Électronégativité et liaison polarisée" },
-  polarite: { libelle: "Polarité d'une entité moléculaire", partie: "Cours", titre: "4. Polarité d'une entité" },
+  lewis: { libelle: "Établir le schéma de Lewis d'une molécule ou d'un ion", partie: "Cours", titre: "2. Schéma de Lewis d'une molécule ou d'un ion" },
+  geometrie: { libelle: "Prévoir la géométrie d'une entité", partie: "Cours", titre: "3. Géométrie des entités" },
+  electroneg: { libelle: "Électronégativité et polarisation d'une liaison", partie: "Cours", titre: "4. Électronégativité et polarisation d'une liaison" },
+  polarite: { libelle: "Polarité d'une entité moléculaire", partie: "Cours", titre: "5. Polarité d'une molécule" },
   methode: { libelle: "Établir un schéma de Lewis pas à pas", partie: "Fiches méthodes", titre: "Établir un schéma de Lewis" },
 };
 
