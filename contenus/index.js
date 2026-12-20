@@ -1,6 +1,18 @@
 // Fichier généré par contenus/generer-index.mjs : ne pas modifier à la main.
 // Chaque fichier Markdown a quatre parties : # Cours, # Exercices, # Automatismes, # Fiches méthodes.
 export const CONTENUS = {
+  "1re|algebre|suites-numeriques-modeles-discrets": "contenus/1re/suites.md",
+  "1re|algebre|equations-fonctions-polynomes-du-second-degre": "contenus/1re/second-degre.md",
+  "1re|analyse|derivation": "contenus/1re/derivation.md",
+  "1re|analyse|variations-et-courbes-representatives-des-fonctions": "contenus/1re/variations-courbes.md",
+  "1re|analyse|fonction-exponentielle": "contenus/1re/exponentielle.md",
+  "1re|analyse|fonctions-trigonometriques": "contenus/1re/trigonometrie.md",
+  "1re|geometrie|calcul-vectoriel-et-produit-scalaire": "contenus/1re/produit-scalaire.md",
+  "1re|geometrie|geometrie-reperee": "contenus/1re/geometrie-reperee.md",
+  "1re|probabilites-et-statistiques|probabilites-conditionnelles-et-independance": "contenus/1re/probabilites-conditionnelles.md",
+  "1re|probabilites-et-statistiques|variables-aleatoires-reelles": "contenus/1re/variables-aleatoires.md",
+  "1re|algorithmique-et-programmation|notion-de-liste": "contenus/1re/listes.md",
+  "1re|vocabulaire-ensembliste-et-logique|vocabulaire-ensembliste-et-logique": "contenus/1re/logique.md",
   "tle|algebre-et-geometrie|combinatoire-et-denombrement": "contenus/Tle/denombrement.md",
   "tle|algebre-et-geometrie|vecteurs-droites-et-plans-de-l-espace": "contenus/Tle/vecteurs-espace.md",
   "tle|algebre-et-geometrie|orthogonalite-et-distances-dans-l-espace": "contenus/Tle/orthogonalite-distances.md",
