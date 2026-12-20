@@ -356,9 +356,12 @@ const SUPABASE_ANON_KEY = "sb_publishable_FrRlgpeemlxOpSJof9pg3A_uQFPq0Rk";
 // Ajouter ?essai à l'adresse pour essayer le site sans toucher aux vraies données.
 const ESSAI = new URLSearchParams(location.search).has("essai") || !SUPABASE_URL;
 
-import { MATIERES, PROGRAMMES, idNotion, STATUTS } from "./notions.js";
-import { CONTENUS } from "./contenus/index.js";
-import { BANQUES } from "./exercices/index.js";
+// Version des listes : à changer à chaque modification de notions.js, contenus/index.js
+// ou exercices/index.js, pour que les navigateurs ne gardent pas une ancienne copie en cache.
+const V = "2026-12-20b";
+const { MATIERES, PROGRAMMES, idNotion, STATUTS } = await import(`./notions.js?v=${V}`);
+const { CONTENUS } = await import(`./contenus/index.js?v=${V}`);
+const { BANQUES } = await import(`./exercices/index.js?v=${V}`);
 
 const CLASSES = ["CP","CE1","CE2","CM1","CM2","6e","5e","4e","3e","2nde","1re","Tle"];
 const $ = (id) => document.getElementById(id);
