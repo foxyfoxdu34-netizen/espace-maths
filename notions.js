@@ -6,6 +6,19 @@
 
 const CYCLE2_NOMBRES = ["Les nombres entiers", "Les quatre opérations", "Le calcul mental", "La résolution de problèmes"];
 
+// Fichiers des notions de 1re (maths) : contenus/1re/<slug>.md et exercices/1re/<slug>.js
+//   Suites numériques, modèles discrets → suites
+//   Équations, fonctions polynômes du second degré → second-degre
+//   Dérivation → derivation
+//   Variations et courbes représentatives des fonctions → variations-courbes
+//   Fonction exponentielle → exponentielle
+//   Fonctions trigonométriques → trigonometrie
+//   Calcul vectoriel et produit scalaire → produit-scalaire
+//   Géométrie repérée → geometrie-reperee
+//   Probabilités conditionnelles et indépendance → probabilites-conditionnelles
+//   Variables aléatoires réelles → variables-aleatoires
+//   Notion de liste → listes
+//   Vocabulaire ensembliste et logique → logique
 export const NOTIONS = {
   CP: [
     ["Nombres, calcul et résolution de problèmes", CYCLE2_NOMBRES],
@@ -99,9 +112,34 @@ export const NOTIONS = {
 };
 
 // Notions de physique-chimie, par classe (programme de spécialité, voie générale).
-// Clé de classe dans les listes de contenus et d'exercices : "PC-" + classe (ex. "PC-Tle"),
-// dossiers contenus/PC-Tle/ et exercices/PC-Tle/. Mêmes règles : ne pas renommer une notion.
+// Clé de classe dans les listes de contenus et d'exercices : "PC-" + classe (ex. "PC-Tle", "PC-1re"),
+// dossiers contenus/PC-Tle/, exercices/PC-Tle/, contenus/PC-1re/, exercices/PC-1re/. Mêmes règles : ne pas renommer une notion.
 export const NOTIONS_PC = {
+  // Fichiers des notions de 1re : contenus/PC-1re/<slug>.md et exercices/PC-1re/<slug>.js
+  //   Composition d’un système chimique → composition-systeme
+  //   Oxydo-réduction → oxydoreduction
+  //   Avancement d’une réaction → avancement
+  //   Titrage colorimétrique → titrage-colorimetrique
+  //   Schéma de Lewis, géométrie et polarité → lewis-polarite
+  //   Cohésion, dissolution et solubilité → cohesion-solubilite
+  //   Structure des entités organiques → structure-organique
+  //   Synthèse d’espèces organiques → synthese-organique
+  //   Combustions → combustions
+  //   Interactions et champs → interactions-champs
+  //   Fluide au repos → fluide-repos
+  //   Mouvement d’un système → mouvement-systeme
+  //   Énergie électrique → energie-electrique
+  //   Énergie mécanique → energie-mecanique
+  //   Ondes mécaniques → ondes-mecaniques
+  //   Lentilles et images → lentilles-images
+  //   Couleurs → couleurs
+  //   Ondes électromagnétiques et photons → photons
+  "1re": [
+    ["Constitution et transformations de la matière", ["Composition d’un système chimique", "Oxydo-réduction", "Avancement d’une réaction", "Titrage colorimétrique", "Schéma de Lewis, géométrie et polarité", "Cohésion, dissolution et solubilité", "Structure des entités organiques", "Synthèse d’espèces organiques", "Combustions"]],
+    ["Mouvement et interactions", ["Interactions et champs", "Fluide au repos", "Mouvement d’un système"]],
+    ["L’énergie : conversions et transferts", ["Énergie électrique", "Énergie mécanique"]],
+    ["Ondes et signaux", ["Ondes mécaniques", "Lentilles et images", "Couleurs", "Ondes électromagnétiques et photons"]],
+  ],
   Tle: [
     ["Constitution et transformations de la matière", ["Transformations acide-base", "Analyse d’un système par des méthodes physiques", "Titrages", "Cinétique chimique", "Décroissance radioactive", "Sens d’évolution spontanée et piles", "Force des acides et des bases", "Électrolyse", "Synthèse organique"]],
     ["Mouvement et interactions", ["Décrire un mouvement", "Deuxième loi de Newton", "Mouvement dans un champ uniforme", "Mouvement dans un champ de gravitation", "Écoulement d’un fluide"]],
@@ -116,7 +154,7 @@ export const MATIERES = {
   pc: { libelle: "Physique-chimie", notions: NOTIONS_PC, cle: (classe) => "PC-" + classe },
 };
 
-// Tous les programmes par clé : "CP" … "Tle" (maths), "PC-Tle" (physique-chimie).
+// Tous les programmes par clé : "CP" … "Tle" (maths), "PC-1re", "PC-Tle" (physique-chimie).
 export const PROGRAMMES = { ...NOTIONS };
 for (const [classe, domaines] of Object.entries(NOTIONS_PC)) PROGRAMMES["PC-" + classe] = domaines;
 
