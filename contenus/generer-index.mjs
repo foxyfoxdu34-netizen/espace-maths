@@ -1,7 +1,7 @@
 // Régénère contenus/index.js à partir de la liste ci-dessous.
 // Utilisation : node contenus/generer-index.mjs
 import { writeFileSync, existsSync } from "node:fs";
-import { idNotion, NOTIONS } from "../notions.js";
+import { idNotion, PROGRAMMES } from "../notions.js";
 
 const LISTE = [
   ["Tle", "Algèbre et géométrie", "Combinatoire et dénombrement", "Tle/denombrement.md"],
@@ -38,7 +38,7 @@ const LISTE = [
 const dossier = new URL(".", import.meta.url).pathname;
 const lignes = LISTE.map(([c, d, n, f]) => {
   if (!existsSync(dossier + f)) throw new Error("fichier manquant : " + f);
-  const domaine = (NOTIONS[c] || []).find(([nom]) => nom === d);
+  const domaine = (PROGRAMMES[c] || []).find(([nom]) => nom === d);
   if (!domaine || !domaine[1].includes(n)) throw new Error("notion inconnue dans notions.js : " + [c, d, n].join(" | "));
   return `  ${JSON.stringify(idNotion(c, d, n))}: ${JSON.stringify("contenus/" + f)},`;
 });
