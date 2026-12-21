@@ -4,6 +4,18 @@ import { writeFileSync, existsSync } from "node:fs";
 import { idNotion, PROGRAMMES } from "../notions.js";
 
 const LISTE = [
+  ["1re", "Algèbre", "Suites numériques, modèles discrets", "1re/suites.md"],
+  ["1re", "Algèbre", "Équations, fonctions polynômes du second degré", "1re/second-degre.md"],
+  ["1re", "Analyse", "Dérivation", "1re/derivation.md"],
+  ["1re", "Analyse", "Variations et courbes représentatives des fonctions", "1re/variations-courbes.md"],
+  ["1re", "Analyse", "Fonction exponentielle", "1re/exponentielle.md"],
+  ["1re", "Analyse", "Fonctions trigonométriques", "1re/trigonometrie.md"],
+  ["1re", "Géométrie", "Calcul vectoriel et produit scalaire", "1re/produit-scalaire.md"],
+  ["1re", "Géométrie", "Géométrie repérée", "1re/geometrie-reperee.md"],
+  ["1re", "Probabilités et statistiques", "Probabilités conditionnelles et indépendance", "1re/probabilites-conditionnelles.md"],
+  ["1re", "Probabilités et statistiques", "Variables aléatoires réelles", "1re/variables-aleatoires.md"],
+  ["1re", "Algorithmique et programmation", "Notion de liste", "1re/listes.md"],
+  ["1re", "Vocabulaire ensembliste et logique", "Vocabulaire ensembliste et logique", "1re/logique.md"],
   ["Tle", "Algèbre et géométrie", "Combinatoire et dénombrement", "Tle/denombrement.md"],
   ["Tle", "Algèbre et géométrie", "Vecteurs, droites et plans de l’espace", "Tle/vecteurs-espace.md"],
   ["Tle", "Algèbre et géométrie", "Orthogonalité et distances dans l’espace", "Tle/orthogonalite-distances.md"],
