@@ -1,6 +1,21 @@
 // Fichier généré par contenus/generer-index.mjs : ne pas modifier à la main.
 // Chaque fichier Markdown a quatre parties : # Cours, # Exercices, # Automatismes, # Fiches méthodes.
 export const CONTENUS = {
+  "2nde|nombres-et-calculs|manipuler-les-nombres-reels": "contenus/2nde/nombres-reels.md",
+  "2nde|nombres-et-calculs|multiples-diviseurs-et-nombres-premiers": "contenus/2nde/multiples-diviseurs.md",
+  "2nde|nombres-et-calculs|calcul-litteral": "contenus/2nde/calcul-litteral.md",
+  "2nde|geometrie|vecteurs-du-plan": "contenus/2nde/vecteurs.md",
+  "2nde|geometrie|problemes-de-geometrie": "contenus/2nde/problemes-geometrie.md",
+  "2nde|geometrie|droites-du-plan": "contenus/2nde/droites.md",
+  "2nde|fonctions|fonctions-de-reference": "contenus/2nde/fonctions-reference.md",
+  "2nde|fonctions|representer-algebriquement-et-graphiquement-les-fonctions": "contenus/2nde/representer-fonctions.md",
+  "2nde|fonctions|variations-et-extremums": "contenus/2nde/variations-extremums.md",
+  "2nde|statistiques-et-probabilites|information-chiffree-et-statistique-descriptive": "contenus/2nde/statistiques.md",
+  "2nde|statistiques-et-probabilites|modeliser-le-hasard-calculer-des-probabilites": "contenus/2nde/probabilites.md",
+  "2nde|statistiques-et-probabilites|echantillonnage": "contenus/2nde/echantillonnage.md",
+  "2nde|algorithmique-et-programmation|variables-et-instructions-elementaires": "contenus/2nde/variables-instructions.md",
+  "2nde|algorithmique-et-programmation|notion-de-fonction-programmation-": "contenus/2nde/fonctions-python.md",
+  "2nde|vocabulaire-ensembliste-et-logique|vocabulaire-ensembliste-et-logique": "contenus/2nde/logique.md",
   "1re|algebre|suites-numeriques-modeles-discrets": "contenus/1re/suites.md",
   "1re|algebre|equations-fonctions-polynomes-du-second-degre": "contenus/1re/second-degre.md",
   "1re|analyse|derivation": "contenus/1re/derivation.md",
