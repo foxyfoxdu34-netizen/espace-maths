@@ -3,13 +3,13 @@ import { entier, choix, qcmMelange, vraiFaux } from "../outils.js";
 import { res, sci, U, touchesPhysique } from "../physique.js";
 
 const competences = {
-  solution: { libelle: "Soluté, solvant, solution aqueuse", partie: "Cours", titre: "Solution, soluté, solvant" },
-  cm: { libelle: "Concentration en masse", partie: "Cours", titre: "Concentration en masse" },
-  rhocm: { libelle: "Masse volumique et concentration en masse", partie: "Cours", titre: "Masse volumique et concentration" },
-  saturation: { libelle: "Concentration maximale (solubilité)", partie: "Cours", titre: "Concentration maximale" },
-  dissolution: { libelle: "Préparer une solution par dissolution", partie: "Cours", titre: "Dissolution" },
-  dilution: { libelle: "Préparer une solution par dilution", partie: "Cours", titre: "Dilution" },
-  etalonnage: { libelle: "Dosage par étalonnage", partie: "Cours", titre: "Dosage par étalonnage" },
+  solution: { libelle: "Soluté, solvant, solution aqueuse", partie: "Cours", titre: "1. Soluté, solvant, solution" },
+  cm: { libelle: "Concentration en masse", partie: "Cours", titre: "2. Concentration en masse" },
+  rhocm: { libelle: "Masse volumique et concentration en masse", partie: "Cours", titre: "2. Concentration en masse" },
+  saturation: { libelle: "Concentration maximale (solubilité)", partie: "Cours", titre: "3. Concentration maximale" },
+  dissolution: { libelle: "Préparer une solution par dissolution", partie: "Fiches méthodes", titre: "Préparer une solution par dissolution" },
+  dilution: { libelle: "Préparer une solution par dilution", partie: "Fiches méthodes", titre: "Préparer une solution par dilution" },
+  etalonnage: { libelle: "Dosage par étalonnage", partie: "Fiches méthodes", titre: "Exploiter une gamme d'étalonnage" },
 };
 
 const gL = U.gL;

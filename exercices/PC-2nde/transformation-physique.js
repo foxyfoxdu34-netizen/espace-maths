@@ -3,12 +3,12 @@ import { entier, choix, qcmMelange, vraiFaux } from "../outils.js";
 import { res, sci, U, touchesPhysique } from "../physique.js";
 
 const competences = {
-  etats: { libelle: "Noms des changements d'état", partie: "Cours", titre: "Changements d'état" },
-  equation: { libelle: "Équation d'un changement d'état", partie: "Cours", titre: "Écriture symbolique" },
-  micro: { libelle: "Modèle microscopique d'un changement d'état", partie: "Cours", titre: "Modélisation microscopique" },
-  thermique: { libelle: "Transformation endothermique ou exothermique", partie: "Cours", titre: "Endothermique" },
-  energie: { libelle: "Énergie de changement d'état Q = m L", partie: "Cours", titre: "Énergie de changement d'état" },
-  dissolution: { libelle: "Distinguer fusion et dissolution", partie: "Cours", titre: "Fusion et dissolution" },
+  etats: { libelle: "Noms des changements d'état", partie: "Cours", titre: "1. Les changements d'état" },
+  equation: { libelle: "Équation d'un changement d'état", partie: "Fiches méthodes", titre: "Écrire l'équation d'un changement d'état" },
+  micro: { libelle: "Modèle microscopique d'un changement d'état", partie: "Cours", titre: "3. Modèle microscopique" },
+  thermique: { libelle: "Transformation endothermique ou exothermique", partie: "Fiches méthodes", titre: "Déterminer le sens du transfert thermique" },
+  energie: { libelle: "Énergie de changement d'état Q = m L", partie: "Fiches méthodes", titre: "Calculer une énergie de changement d'état" },
+  dissolution: { libelle: "Distinguer fusion et dissolution", partie: "Cours", titre: "4. Fusion ou dissolution ?" },
 };
 
 // [nom, départ, arrivée, endo ?]

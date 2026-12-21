@@ -3,12 +3,12 @@ import { entier, choix, qcmMelange, vraiFaux } from "../outils.js";
 import { res, resEntier, sci, U, E_CHARGE, touchesPhysique } from "../physique.js";
 
 const competences = {
-  constituants: { libelle: "Constituants de l'atome", partie: "Cours", titre: "Constituants de l'atome" },
-  ecriture: { libelle: "Écriture conventionnelle d'un noyau", partie: "Cours", titre: "Écriture conventionnelle" },
-  element: { libelle: "Élément chimique", partie: "Cours", titre: "Élément chimique" },
-  tailles: { libelle: "Tailles de l'atome et du noyau", partie: "Cours", titre: "Taille" },
-  masse: { libelle: "Masse de l'atome", partie: "Cours", titre: "Masse" },
-  charge: { libelle: "Charges électriques, neutralité de l'atome", partie: "Cours", titre: "Charge" },
+  constituants: { libelle: "Constituants de l'atome", partie: "Cours", titre: "1. Les constituants de l'atome" },
+  ecriture: { libelle: "Écriture conventionnelle d'un noyau", partie: "Fiches méthodes", titre: "Passer de la composition d'un noyau à son écriture" },
+  element: { libelle: "Élément chimique", partie: "Cours", titre: "4. Élément chimique" },
+  tailles: { libelle: "Tailles de l'atome et du noyau", partie: "Cours", titre: "2. Taille de l'atome et du noyau" },
+  masse: { libelle: "Masse de l'atome", partie: "Cours", titre: "6. La masse de l'atome est concentrée dans son noyau" },
+  charge: { libelle: "Charges électriques, neutralité de l'atome", partie: "Cours", titre: "5. Neutralité de l'atome" },
 };
 
 const MN = 1.67e-27, ME = 9.11e-31, e = E_CHARGE;

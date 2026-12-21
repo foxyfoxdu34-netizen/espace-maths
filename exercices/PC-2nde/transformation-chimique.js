@@ -3,11 +3,11 @@ import { entier, choix, qcmMelange, vraiFaux } from "../outils.js";
 import { res, resEntier, sci, U, touchesPhysique } from "../physique.js";
 
 const competences = {
-  modeliser: { libelle: "Réactifs, produits, espèce spectatrice", partie: "Cours", titre: "Modéliser une transformation" },
-  ajuster: { libelle: "Ajuster une équation de réaction", partie: "Cours", titre: "Ajuster une équation" },
-  limitant: { libelle: "Stœchiométrie et réactif limitant", partie: "Cours", titre: "Réactif limitant" },
-  exemples: { libelle: "Combustions, corrosion, action d'un acide", partie: "Cours", titre: "Réactions à connaître" },
-  thermique: { libelle: "Transformation endothermique ou exothermique", partie: "Cours", titre: "Endothermique" },
+  modeliser: { libelle: "Réactifs, produits, espèce spectatrice", partie: "Cours", titre: "1. Système chimique et transformation" },
+  ajuster: { libelle: "Ajuster une équation de réaction", partie: "Fiches méthodes", titre: "Ajuster une équation de réaction" },
+  limitant: { libelle: "Stœchiométrie et réactif limitant", partie: "Fiches méthodes", titre: "Identifier le réactif limitant" },
+  exemples: { libelle: "Combustions, corrosion, action d'un acide", partie: "Cours", titre: "3. Les réactions à connaître" },
+  thermique: { libelle: "Transformation endothermique ou exothermique", partie: "Fiches méthodes", titre: "Exploiter le caractère exo- ou endothermique" },
 };
 
 // Équations : réactifs et produits [coefficient, formule]

@@ -3,13 +3,13 @@ import { entier, choix, qcmMelange, vraiFaux } from "../outils.js";
 import { res, sci, U, touchesPhysique } from "../physique.js";
 
 const competences = {
-  melanges: { libelle: "Corps pur, mélange homogène ou hétérogène", partie: "Cours", titre: "Corps pur et mélange" },
-  identifier: { libelle: "Identifier une espèce par ses propriétés physiques", partie: "Cours", titre: "Identifier une espèce chimique" },
-  tests: { libelle: "Tests chimiques courants", partie: "Cours", titre: "Tests chimiques" },
-  rho: { libelle: "Masse volumique", partie: "Cours", titre: "Masse volumique" },
-  air: { libelle: "Composition de l'air", partie: "Cours", titre: "Composition de l'air" },
-  composition: { libelle: "Composition massique d'un mélange", partie: "Cours", titre: "Composition massique" },
-  ccm: { libelle: "Chromatographie sur couche mince", partie: "Cours", titre: "Chromatographie" },
+  melanges: { libelle: "Corps pur, mélange homogène ou hétérogène", partie: "Cours", titre: "1. Espèce chimique, corps pur et mélange" },
+  identifier: { libelle: "Identifier une espèce par ses propriétés physiques", partie: "Cours", titre: "2. Températures de changement d'état" },
+  tests: { libelle: "Tests chimiques courants", partie: "Cours", titre: "5. Tests chimiques courants" },
+  rho: { libelle: "Masse volumique", partie: "Fiches méthodes", titre: "Identifier une espèce par sa masse volumique" },
+  air: { libelle: "Composition de l'air", partie: "Cours", titre: "6. Composition d'un mélange et composition de l'air" },
+  composition: { libelle: "Composition massique d'un mélange", partie: "Fiches méthodes", titre: "Déterminer la composition d'un mélange" },
+  ccm: { libelle: "Chromatographie sur couche mince", partie: "Cours", titre: "4. Chromatographie sur couche mince" },
 };
 
 const pct = "\\%";

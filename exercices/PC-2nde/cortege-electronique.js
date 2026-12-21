@@ -3,11 +3,11 @@ import { entier, choix, qcmMelange, vraiFaux } from "../outils.js";
 import { resEntier, touchesPhysique } from "../physique.js";
 
 const competences = {
-  configuration: { libelle: "Configuration électronique (Z ≤ 18)", partie: "Cours", titre: "Configuration électronique" },
-  valence: { libelle: "Électrons de valence", partie: "Cours", titre: "Électrons de valence" },
-  position: { libelle: "Position dans le tableau périodique", partie: "Cours", titre: "Tableau périodique" },
-  familles: { libelle: "Familles chimiques", partie: "Cours", titre: "Familles chimiques" },
-  blocs: { libelle: "Blocs s et p", partie: "Cours", titre: "Blocs" },
+  configuration: { libelle: "Configuration électronique (Z ≤ 18)", partie: "Fiches méthodes", titre: "Écrire la configuration électronique d'un atome" },
+  valence: { libelle: "Électrons de valence", partie: "Cours", titre: "4. Électrons de valence" },
+  position: { libelle: "Position dans le tableau périodique", partie: "Fiches méthodes", titre: "Situer un élément dans le tableau à partir de sa configuration" },
+  familles: { libelle: "Familles chimiques", partie: "Cours", titre: "5. Familles chimiques" },
+  blocs: { libelle: "Blocs s et p", partie: "Cours", titre: "3. Position dans le tableau périodique" },
 };
 
 const SYM = ["", "H", "He", "Li", "Be", "B", "C", "N", "O", "F", "Ne", "Na", "Mg", "Al", "Si", "P", "S", "Cl", "Ar"];

@@ -3,12 +3,12 @@ import { entier, choix, qcmMelange, vraiFaux } from "../outils.js";
 import { resEntier, res, sci, U, touchesPhysique } from "../physique.js";
 
 const competences = {
-  stabilite: { libelle: "Stabilité des gaz nobles (duet, octet)", partie: "Cours", titre: "Stabilité des gaz nobles" },
-  ions: { libelle: "Ions monoatomiques", partie: "Cours", titre: "Ions monoatomiques" },
-  entites: { libelle: "Molécule, atome, anion ou cation", partie: "Cours", titre: "Entités chimiques" },
-  neutralite: { libelle: "Électroneutralité des composés ioniques", partie: "Cours", titre: "Électroneutralité" },
-  lewis: { libelle: "Schéma de Lewis d'une molécule", partie: "Cours", titre: "Schéma de Lewis" },
-  liaison: { libelle: "Énergie de liaison", partie: "Cours", titre: "Énergie de liaison" },
+  stabilite: { libelle: "Stabilité des gaz nobles (duet, octet)", partie: "Cours", titre: "1. La stabilité des gaz nobles" },
+  ions: { libelle: "Ions monoatomiques", partie: "Fiches méthodes", titre: "Prévoir la formule d'un ion monoatomique" },
+  entites: { libelle: "Molécule, atome, anion ou cation", partie: "Cours", titre: "7. Le bon vocabulaire : atome, molécule, ion" },
+  neutralite: { libelle: "Électroneutralité des composés ioniques", partie: "Fiches méthodes", titre: "Écrire la formule d'un composé ionique" },
+  lewis: { libelle: "Schéma de Lewis d'une molécule", partie: "Fiches méthodes", titre: "Exploiter un schéma de Lewis" },
+  liaison: { libelle: "Énergie de liaison", partie: "Cours", titre: "6. Approche de l'énergie de liaison" },
 };
 
 // [Z, symbole, nom de l'ion, formule LaTeX, charge]

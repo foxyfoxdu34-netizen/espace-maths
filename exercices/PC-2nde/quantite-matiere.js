@@ -3,10 +3,10 @@ import { entier, choix, qcmMelange, vraiFaux } from "../outils.js";
 import { res, sci, U, N_A, touchesPhysique } from "../physique.js";
 
 const competences = {
-  entite: { libelle: "Masse d'une entité à partir de sa formule", partie: "Cours", titre: "Masse d'une entité" },
-  nombre: { libelle: "Nombre d'entités dans un échantillon", partie: "Cours", titre: "Nombre d'entités" },
-  mole: { libelle: "La mole, constante d'Avogadro", partie: "Cours", titre: "La mole" },
-  quantite: { libelle: "Quantité de matière d'un échantillon", partie: "Cours", titre: "Quantité de matière" },
+  entite: { libelle: "Masse d'une entité à partir de sa formule", partie: "Fiches méthodes", titre: "Calculer la masse d'une entité" },
+  nombre: { libelle: "Nombre d'entités dans un échantillon", partie: "Fiches méthodes", titre: "Calculer le nombre d'entités dans un échantillon" },
+  mole: { libelle: "La mole, constante d'Avogadro", partie: "Cours", titre: "4. La mole et la constante d'Avogadro" },
+  quantite: { libelle: "Quantité de matière d'un échantillon", partie: "Fiches méthodes", titre: "Calculer une quantité de matière" },
 };
 
 // Masses des atomes (kg)
