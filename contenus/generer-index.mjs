@@ -4,6 +4,21 @@ import { writeFileSync, existsSync } from "node:fs";
 import { idNotion, PROGRAMMES } from "../notions.js";
 
 const LISTE = [
+  ["2nde", "Nombres et calculs", "Manipuler les nombres réels", "2nde/nombres-reels.md"],
+  ["2nde", "Nombres et calculs", "Multiples, diviseurs et nombres premiers", "2nde/multiples-diviseurs.md"],
+  ["2nde", "Nombres et calculs", "Calcul littéral", "2nde/calcul-litteral.md"],
+  ["2nde", "Géométrie", "Vecteurs du plan", "2nde/vecteurs.md"],
+  ["2nde", "Géométrie", "Problèmes de géométrie", "2nde/problemes-geometrie.md"],
+  ["2nde", "Géométrie", "Droites du plan", "2nde/droites.md"],
+  ["2nde", "Fonctions", "Fonctions de référence", "2nde/fonctions-reference.md"],
+  ["2nde", "Fonctions", "Représenter algébriquement et graphiquement les fonctions", "2nde/representer-fonctions.md"],
+  ["2nde", "Fonctions", "Variations et extremums", "2nde/variations-extremums.md"],
+  ["2nde", "Statistiques et probabilités", "Information chiffrée et statistique descriptive", "2nde/statistiques.md"],
+  ["2nde", "Statistiques et probabilités", "Modéliser le hasard, calculer des probabilités", "2nde/probabilites.md"],
+  ["2nde", "Statistiques et probabilités", "Échantillonnage", "2nde/echantillonnage.md"],
+  ["2nde", "Algorithmique et programmation", "Variables et instructions élémentaires", "2nde/variables-instructions.md"],
+  ["2nde", "Algorithmique et programmation", "Notion de fonction (programmation)", "2nde/fonctions-python.md"],
+  ["2nde", "Vocabulaire ensembliste et logique", "Vocabulaire ensembliste et logique", "2nde/logique.md"],
   ["1re", "Algèbre", "Suites numériques, modèles discrets", "1re/suites.md"],
   ["1re", "Algèbre", "Équations, fonctions polynômes du second degré", "1re/second-degre.md"],
   ["1re", "Analyse", "Dérivation", "1re/derivation.md"],
