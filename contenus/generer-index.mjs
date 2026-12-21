@@ -4,6 +4,18 @@ import { writeFileSync, existsSync } from "node:fs";
 import { idNotion, PROGRAMMES } from "../notions.js";
 
 const LISTE = [
+  ["1re", "Algèbre", "Suites numériques, modèles discrets", "1re/suites.md"],
+  ["1re", "Algèbre", "Équations, fonctions polynômes du second degré", "1re/second-degre.md"],
+  ["1re", "Analyse", "Dérivation", "1re/derivation.md"],
+  ["1re", "Analyse", "Variations et courbes représentatives des fonctions", "1re/variations-courbes.md"],
+  ["1re", "Analyse", "Fonction exponentielle", "1re/exponentielle.md"],
+  ["1re", "Analyse", "Fonctions trigonométriques", "1re/trigonometrie.md"],
+  ["1re", "Géométrie", "Calcul vectoriel et produit scalaire", "1re/produit-scalaire.md"],
+  ["1re", "Géométrie", "Géométrie repérée", "1re/geometrie-reperee.md"],
+  ["1re", "Probabilités et statistiques", "Probabilités conditionnelles et indépendance", "1re/probabilites-conditionnelles.md"],
+  ["1re", "Probabilités et statistiques", "Variables aléatoires réelles", "1re/variables-aleatoires.md"],
+  ["1re", "Algorithmique et programmation", "Notion de liste", "1re/listes.md"],
+  ["1re", "Vocabulaire ensembliste et logique", "Vocabulaire ensembliste et logique", "1re/logique.md"],
   ["Tle", "Algèbre et géométrie", "Combinatoire et dénombrement", "Tle/denombrement.md"],
   ["Tle", "Algèbre et géométrie", "Vecteurs, droites et plans de l’espace", "Tle/vecteurs-espace.md"],
   ["Tle", "Algèbre et géométrie", "Orthogonalité et distances dans l’espace", "Tle/orthogonalite-distances.md"],
@@ -57,6 +69,24 @@ const LISTE = [
   ["PC-Tle", "Ondes et signaux", "Lunette astronomique", "PC-Tle/lunette-astronomique.md"],
   ["PC-Tle", "Ondes et signaux", "Effet photoélectrique et photons", "PC-Tle/photons.md"],
   ["PC-Tle", "Ondes et signaux", "Circuit RC", "PC-Tle/circuit-rc.md"],
+  ["PC-1re", "Constitution et transformations de la matière", "Composition d’un système chimique", "PC-1re/composition-systeme.md"],
+  ["PC-1re", "Constitution et transformations de la matière", "Oxydo-réduction", "PC-1re/oxydoreduction.md"],
+  ["PC-1re", "Constitution et transformations de la matière", "Avancement d’une réaction", "PC-1re/avancement.md"],
+  ["PC-1re", "Constitution et transformations de la matière", "Titrage colorimétrique", "PC-1re/titrage-colorimetrique.md"],
+  ["PC-1re", "Constitution et transformations de la matière", "Schéma de Lewis, géométrie et polarité", "PC-1re/lewis-polarite.md"],
+  ["PC-1re", "Constitution et transformations de la matière", "Cohésion, dissolution et solubilité", "PC-1re/cohesion-solubilite.md"],
+  ["PC-1re", "Constitution et transformations de la matière", "Structure des entités organiques", "PC-1re/structure-organique.md"],
+  ["PC-1re", "Constitution et transformations de la matière", "Synthèse d’espèces organiques", "PC-1re/synthese-organique.md"],
+  ["PC-1re", "Constitution et transformations de la matière", "Combustions", "PC-1re/combustions.md"],
+  ["PC-1re", "Mouvement et interactions", "Interactions et champs", "PC-1re/interactions-champs.md"],
+  ["PC-1re", "Mouvement et interactions", "Fluide au repos", "PC-1re/fluide-repos.md"],
+  ["PC-1re", "Mouvement et interactions", "Mouvement d’un système", "PC-1re/mouvement-systeme.md"],
+  ["PC-1re", "L’énergie : conversions et transferts", "Énergie électrique", "PC-1re/energie-electrique.md"],
+  ["PC-1re", "L’énergie : conversions et transferts", "Énergie mécanique", "PC-1re/energie-mecanique.md"],
+  ["PC-1re", "Ondes et signaux", "Ondes mécaniques", "PC-1re/ondes-mecaniques.md"],
+  ["PC-1re", "Ondes et signaux", "Lentilles et images", "PC-1re/lentilles-images.md"],
+  ["PC-1re", "Ondes et signaux", "Couleurs", "PC-1re/couleurs.md"],
+  ["PC-1re", "Ondes et signaux", "Ondes électromagnétiques et photons", "PC-1re/photons.md"],
 ];
 
 const dossier = new URL(".", import.meta.url).pathname;
