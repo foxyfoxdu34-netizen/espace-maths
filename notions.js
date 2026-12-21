@@ -112,9 +112,33 @@ export const NOTIONS = {
 };
 
 // Notions de physique-chimie, par classe (programme de spécialité, voie générale).
-// Clé de classe dans les listes de contenus et d'exercices : "PC-" + classe (ex. "PC-Tle", "PC-1re"),
+// Clé de classe dans les listes de contenus et d'exercices : "PC-" + classe (ex. "PC-Tle", "PC-1re", "PC-2nde"),
 // dossiers contenus/PC-Tle/, exercices/PC-Tle/, contenus/PC-1re/, exercices/PC-1re/. Mêmes règles : ne pas renommer une notion.
 export const NOTIONS_PC = {
+  // Fichiers des notions de 2nde : contenus/PC-2nde/<slug>.md et exercices/PC-2nde/<slug>.js
+  //   Corps purs et mélanges → corps-purs-melanges
+  //   Solutions aqueuses et concentration en masse → solutions-aqueuses
+  //   Le noyau de l’atome → noyau-atome
+  //   Cortège électronique et tableau périodique → cortege-electronique
+  //   Ions, molécules et schéma de Lewis → ions-molecules
+  //   Quantité de matière et mole → quantite-matiere
+  //   Transformation physique → transformation-physique
+  //   Transformation chimique → transformation-chimique
+  //   Synthèse d’une espèce chimique → synthese-espece
+  //   Transformation nucléaire → transformation-nucleaire
+  //   Décrire un mouvement → decrire-mouvement
+  //   Modéliser une action par une force → forces
+  //   Principe d’inertie → principe-inertie
+  //   Émission et perception d’un son → son
+  //   Lumière et spectres → lumiere-spectres
+  //   Réflexion et réfraction → reflexion-refraction
+  //   Lentilles et vision → lentilles-vision
+  //   Circuits électriques et capteurs → circuits-capteurs
+  "2nde": [
+    ["Constitution et transformations de la matière", ["Corps purs et mélanges", "Solutions aqueuses et concentration en masse", "Le noyau de l’atome", "Cortège électronique et tableau périodique", "Ions, molécules et schéma de Lewis", "Quantité de matière et mole", "Transformation physique", "Transformation chimique", "Synthèse d’une espèce chimique", "Transformation nucléaire"]],
+    ["Mouvement et interactions", ["Décrire un mouvement", "Modéliser une action par une force", "Principe d’inertie"]],
+    ["Ondes et signaux", ["Émission et perception d’un son", "Lumière et spectres", "Réflexion et réfraction", "Lentilles et vision", "Circuits électriques et capteurs"]],
+  ],
   // Fichiers des notions de 1re : contenus/PC-1re/<slug>.md et exercices/PC-1re/<slug>.js
   //   Composition d’un système chimique → composition-systeme
   //   Oxydo-réduction → oxydoreduction
