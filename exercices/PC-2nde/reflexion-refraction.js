@@ -15,6 +15,7 @@ const asinD = (x) => Math.asin(x) / rad;
 const sinD = (a) => Math.sin(a * rad);
 const MILIEUX = [["l'eau", 1.33], ["le verre", 1.50], ["le plexiglas", 1.49], ["le diamant", 2.42], ["l'huile", 1.47]];
 const DEG = U.deg;
+const de = (n) => (n.startsWith("le ") ? "du " + n.slice(3) : "de " + n);
 const ang = (x) => res(x, DEG, { abs: 0.6 });
 
 const automatismes = [
@@ -38,7 +39,7 @@ const automatismes = [
   () => {
     const [nom, n] = choix(MILIEUX), i = entier(5, Math.floor(asinD(1 / n)) - 2);
     const r = asinD(n * sinD(i));
-    return { texte: `Un rayon passe de ${nom} ($n_1 = ${sci(n, 3)}$) dans l'air ($n_2 = 1{,}00$) avec un angle d'incidence de $${i}^{\\circ}$. Angle de réfraction ?`, reponse: ang(r), competence: "refraction", correction: `$\\sin i_2 = ${sci(n, 3)} \\times \\sin ${i}^{\\circ} = ${sci(n * sinD(i), 3)}$ donc $i_2 = ${sci(r, 3)}^{\\circ}$ (le rayon s'écarte de la normale).` };
+    return { texte: `Un rayon passe ${de(nom)} ($n_1 = ${sci(n, 3)}$) dans l'air ($n_2 = 1{,}00$) avec un angle d'incidence de $${i}^{\\circ}$. Angle de réfraction ?`, reponse: ang(r), competence: "refraction", correction: `$\\sin i_2 = ${sci(n, 3)} \\times \\sin ${i}^{\\circ} = ${sci(n * sinD(i), 3)}$ donc $i_2 = ${sci(r, 3)}^{\\circ}$ (le rayon s'écarte de la normale).` };
   },
   () => {
     const i = entier(20, 70), n = choix([1.33, 1.41, 1.47, 1.5, 1.6]), r = asinD(sinD(i) / n), rr = Math.round(r);

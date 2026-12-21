@@ -19,8 +19,8 @@ const couleur = (l) => (l < 450 ? "violet" : l < 500 ? "bleu" : l < 570 ? "vert"
 
 const automatismes = [
   () => {
-    const [nom, d] = choix([["la Lune", 3.84e8], ["le Soleil", 1.50e11], ["Mars (au plus près)", 5.6e10], ["un satellite géostationnaire", 3.6e7]]);
-    return { texte: `Durée mise par la lumière pour venir de ${nom} à la Terre ($d = ${sci(d, 3, true)}\\ \\mathrm{m}$, $${DC}$) ?`, reponse: res(d / c, U.s), competence: "vitesse", correction: `$\\Delta t = \\dfrac{d}{c} = \\dfrac{${sci(d, 3, true)}}{3{,}00 \\times 10^8} = ${sci(d / c, 3)}\\ \\mathrm{s}$.` };
+    const [nom, d] = choix([["la Lune", 3.84e8], ["le Soleil", 1.50e11], ["Mars (au plus près)", 5.6e10], ["l'orbite géostationnaire", 3.6e7]]);
+    return { texte: `Durée mise par la lumière pour venir ${nom.startsWith("le ") ? "du " + nom.slice(3) : "de " + nom} jusqu'à la Terre ($d = ${sci(d, 3, true)}\\ \\mathrm{m}$, $${DC}$) ?`, reponse: res(d / c, U.s), competence: "vitesse", correction: `$\\Delta t = \\dfrac{d}{c} = \\dfrac{${sci(d, 3, true)}}{3{,}00 \\times 10^8} = ${sci(d / c, 3)}\\ \\mathrm{s}$.` };
   },
   () => {
     const t = entier(1, 60) / 10 * 10 ** entier(-6, -3);
