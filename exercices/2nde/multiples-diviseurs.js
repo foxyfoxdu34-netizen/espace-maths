@@ -2,12 +2,12 @@
 import { entier, choix, pgcd, frac, texFrac, valeur, fraction, qcm, qcmMelange, vraiFaux } from "../outils.js";
 
 const competences = {
-  multiples: { libelle: "Multiples et diviseurs d'un entier", partie: "Cours", titre: "T-multiples" },
-  criteres: { libelle: "Critères de divisibilité", partie: "Fiches méthodes", titre: "T-criteres" },
-  pairImpair: { libelle: "Nombres pairs et impairs, démonstrations", partie: "Cours", titre: "T-pair" },
-  premiers: { libelle: "Nombres premiers", partie: "Cours", titre: "T-premiers" },
-  decomposer: { libelle: "Décomposer en produit de facteurs premiers", partie: "Fiches méthodes", titre: "T-decomposer" },
-  irreductible: { libelle: "Rendre une fraction irréductible", partie: "Fiches méthodes", titre: "T-irreductible" },
+  multiples: { libelle: "Multiples et diviseurs d'un entier", partie: "Cours", titre: "2. Multiples et diviseurs" },
+  criteres: { libelle: "Critères de divisibilité", partie: "Cours", titre: "2. Multiples et diviseurs" },
+  pairImpair: { libelle: "Nombres pairs et impairs, démonstrations", partie: "Cours", titre: "3. Nombres pairs et impairs" },
+  premiers: { libelle: "Nombres premiers", partie: "Cours", titre: "4. Nombres premiers" },
+  decomposer: { libelle: "Décomposer en produit de facteurs premiers", partie: "Cours", titre: "4. Nombres premiers" },
+  irreductible: { libelle: "Rendre une fraction irréductible", partie: "Cours", titre: "5. Fractions irréductibles" },
 };
 
 const PREMIERS = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97];

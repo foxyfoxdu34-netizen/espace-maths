@@ -2,13 +2,13 @@
 import { entier, entierNonNul, choix, nb, texFrac, valeur, fraction, expr, approx, arrondie, arrondi, qcm, qcmMelange, vraiFaux, par } from "../outils.js";
 
 const competences = {
-  milieu: { libelle: "Coordonnées du milieu d'un segment", partie: "Cours", titre: "T-milieu" },
-  distance: { libelle: "Distance entre deux points", partie: "Cours", titre: "T-distance" },
-  pythagore: { libelle: "Théorème de Pythagore et sa réciproque", partie: "Cours", titre: "T-pythagore" },
-  trigo: { libelle: "Trigonométrie dans le triangle rectangle", partie: "Cours", titre: "T-trigo" },
-  projete: { libelle: "Projeté orthogonal, distance à une droite", partie: "Cours", titre: "T-projete" },
-  nature: { libelle: "Nature d'un triangle ou d'un quadrilatère", partie: "Fiches méthodes", titre: "T-nature" },
-  aires: { libelle: "Aires, périmètres, Thalès", partie: "Fiches méthodes", titre: "T-aires" },
+  milieu: { libelle: "Coordonnées du milieu d'un segment", partie: "Cours", titre: "5. Résoudre un problème avec ou sans repère" },
+  distance: { libelle: "Distance entre deux points", partie: "Cours", titre: "5. Résoudre un problème avec ou sans repère" },
+  pythagore: { libelle: "Théorème de Pythagore et sa réciproque", partie: "Fiches méthodes", titre: "Démontrer qu'un triangle est rectangle" },
+  trigo: { libelle: "Trigonométrie dans le triangle rectangle", partie: "Cours", titre: "2. Trigonométrie dans le triangle rectangle" },
+  projete: { libelle: "Projeté orthogonal, distance à une droite", partie: "Cours", titre: "1. Projeté orthogonal d'un point sur une droite" },
+  nature: { libelle: "Nature d'un triangle ou d'un quadrilatère", partie: "Cours", titre: "4. Configurations du triangle et du cercle" },
+  aires: { libelle: "Aires, périmètres, Thalès", partie: "Cours", titre: "3. Longueurs, aires et volumes" },
 };
 
 const pt = () => [entier(-8, 8), entier(-8, 8)];

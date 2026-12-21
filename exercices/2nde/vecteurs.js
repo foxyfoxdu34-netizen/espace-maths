@@ -2,13 +2,14 @@
 import { entier, entierNonNul, choix, nb, texFrac, valeur, fraction, expr, qcm, qcmMelange, vraiFaux, par } from "../outils.js";
 
 const competences = {
-  translation: { libelle: "Translation et égalité de vecteurs", partie: "Cours", titre: "T-translation" },
-  chasles: { libelle: "Somme de vecteurs, relation de Chasles", partie: "Cours", titre: "T-chasles" },
-  coordonnees: { libelle: "Coordonnées d'un vecteur", partie: "Cours", titre: "T-coordonnees" },
-  produitReel: { libelle: "Produit d'un vecteur par un réel", partie: "Cours", titre: "T-produit" },
-  colinearite: { libelle: "Colinéarité, déterminant", partie: "Cours", titre: "T-colinearite" },
-  parallelogramme: { libelle: "Parallélogramme, milieu, quatrième point", partie: "Fiches méthodes", titre: "T-parallelogramme" },
-  alignement: { libelle: "Démontrer un alignement ou un parallélisme", partie: "Fiches méthodes", titre: "T-alignement" },
+  translation: { libelle: "Translation et égalité de vecteurs", partie: "Cours", titre: "1. Translation et vecteur" },
+  chasles: { libelle: "Somme de vecteurs, relation de Chasles", partie: "Cours", titre: "3. Somme de vecteurs et relation de Chasles" },
+  coordonnees: { libelle: "Coordonnées d'un vecteur", partie: "Cours", titre: "5. Coordonnées d'un vecteur" },
+  produitReel: { libelle: "Produit d'un vecteur par un réel", partie: "Cours", titre: "4. Produit d'un vecteur par un réel" },
+  norme: { libelle: "Norme d'un vecteur et distance", partie: "Cours", titre: "6. Norme d'un vecteur et distance" },
+  colinearite: { libelle: "Colinéarité, déterminant", partie: "Cours", titre: "7. Déterminant et colinéarité" },
+  parallelogramme: { libelle: "Parallélogramme, milieu, quatrième point", partie: "Fiches méthodes", titre: "Démontrer qu'un quadrilatère est un parallélogramme" },
+  alignement: { libelle: "Démontrer un alignement ou un parallélisme", partie: "Cours", titre: "8. Alignement et parallélisme" },
 };
 
 const pt = () => [entier(-8, 8), entier(-8, 8)];
@@ -32,7 +33,7 @@ const automatismes = [
   },
   () => {
     const [x, y] = [entier(-6, 6), entier(-6, 6)];
-    return { texte: `$\\vec{u}${co([x, y])}$. Calculer la norme $\\|\\vec{u}\\|$${x * x + y * y === 0 ? "" : ""}.`, reponse: expr(`sqrt(${x * x + y * y})`, Number.isInteger(Math.sqrt(x * x + y * y)) ? String(Math.sqrt(x * x + y * y)) : `\\sqrt{${x * x + y * y}}`), competence: "coordonnees", correction: `$\\|\\vec{u}\\| = \\sqrt{${par(x)}^2 + ${par(y)}^2} = \\sqrt{${x * x + y * y}}$${Number.isInteger(Math.sqrt(x * x + y * y)) ? ` $= ${Math.sqrt(x * x + y * y)}$` : ""}.` };
+    return { texte: `$\\vec{u}${co([x, y])}$. Calculer la norme $\\|\\vec{u}\\|$${x * x + y * y === 0 ? "" : ""}.`, reponse: expr(`sqrt(${x * x + y * y})`, Number.isInteger(Math.sqrt(x * x + y * y)) ? String(Math.sqrt(x * x + y * y)) : `\\sqrt{${x * x + y * y}}`), competence: "norme", correction: `$\\|\\vec{u}\\| = \\sqrt{${par(x)}^2 + ${par(y)}^2} = \\sqrt{${x * x + y * y}}$${Number.isInteger(Math.sqrt(x * x + y * y)) ? ` $= ${Math.sqrt(x * x + y * y)}$` : ""}.` };
   },
   () => {
     const u = pt(), k = choix([-3, -2, 2, 3, 4]), estCol = choix([true, false]);
@@ -113,7 +114,7 @@ const exercices = [
       questions: [
         { texte: "Abscisse de $\\vec{w}$ :", reponse: valeur(w[0]), competence: "produitReel", correction: `$${a} \\times ${par(u[0])} + ${par(b)} \\times ${par(v[0])} = ${w[0]}$.` },
         { texte: "Ordonnée de $\\vec{w}$ :", reponse: valeur(w[1]), competence: "produitReel", correction: `$${a} \\times ${par(u[1])} + ${par(b)} \\times ${par(v[1])} = ${w[1]}$.` },
-        { texte: "$\\|\\vec{w}\\|^2 = \\dots$", reponse: valeur(w[0] ** 2 + w[1] ** 2), competence: "coordonnees", correction: `$${par(w[0])}^2 + ${par(w[1])}^2 = ${w[0] ** 2 + w[1] ** 2}$.` },
+        { texte: "$\\|\\vec{w}\\|^2 = \\dots$", reponse: valeur(w[0] ** 2 + w[1] ** 2), competence: "norme", correction: `$${par(w[0])}^2 + ${par(w[1])}^2 = ${w[0] ** 2 + w[1] ** 2}$.` },
       ],
     };
   } },

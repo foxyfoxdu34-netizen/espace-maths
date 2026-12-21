@@ -2,13 +2,15 @@
 import { entier, entierNonNul, choix, nb, texFrac, texSomme, txtSomme, expr, valeur, fraction, qcm, qcmMelange, vraiFaux, par } from "../outils.js";
 
 const competences = {
-  developper: { libelle: "Développer et réduire", partie: "Cours", titre: "T-developper" },
-  identites: { libelle: "Identités remarquables", partie: "Cours", titre: "T-identites" },
-  factoriser: { libelle: "Factoriser", partie: "Fiches méthodes", titre: "T-factoriser" },
-  equations: { libelle: "Résoudre une équation (premier degré, produit nul)", partie: "Cours", titre: "T-equations" },
-  inequations: { libelle: "Résoudre une inéquation du premier degré", partie: "Cours", titre: "T-inequations" },
-  formules: { libelle: "Transformer une formule, isoler une variable", partie: "Fiches méthodes", titre: "T-formules" },
-  quotients: { libelle: "Équations quotient et carré", partie: "Fiches méthodes", titre: "T-quotients" },
+  puissances: { libelle: "Puissances entières relatives, écriture scientifique", partie: "Cours", titre: "1. Puissances entières relatives" },
+  racines: { libelle: "Calculer avec des racines carrées", partie: "Cours", titre: "2. Racines carrées" },
+  developper: { libelle: "Développer et réduire", partie: "Fiches méthodes", titre: "Développer ou factoriser avec les identités" },
+  identites: { libelle: "Identités remarquables", partie: "Cours", titre: "3. Identités remarquables" },
+  factoriser: { libelle: "Factoriser", partie: "Fiches méthodes", titre: "Développer ou factoriser avec les identités" },
+  quotients: { libelle: "Expressions et équations quotient", partie: "Cours", titre: "4. Expressions fractionnaires" },
+  equations: { libelle: "Résoudre une équation (premier degré, produit nul)", partie: "Cours", titre: "6. Équations et inéquations" },
+  inequations: { libelle: "Résoudre une inéquation du premier degré", partie: "Fiches méthodes", titre: "Résoudre une inéquation du premier degré" },
+  formules: { libelle: "Transformer une formule, isoler une variable", partie: "Fiches méthodes", titre: "Isoler une variable dans une formule" },
 };
 
 const X = ["x"];
@@ -66,7 +68,7 @@ const automatismes = [
   },
   () => {
     const k = choix([4, 9, 16, 25, 36, 49, 64, 81, 100]);
-    return { texte: `Donner la solution positive de $x^2 = ${k}$.`, reponse: valeur(Math.sqrt(k)), competence: "quotients", correction: `$x^2 = ${k}$ a deux solutions : $-${Math.sqrt(k)}$ et $${Math.sqrt(k)}$.` };
+    return { texte: `Donner la solution positive de $x^2 = ${k}$.`, reponse: valeur(Math.sqrt(k)), competence: "equations", correction: `$x^2 = ${k}$ a deux solutions : $-${Math.sqrt(k)}$ et $${Math.sqrt(k)}$.` };
   },
   () => {
     const k = entierNonNul(-9, 9), a = entier(1, 5); let b; do b = entierNonNul(-9, 9); while (-b === a * k);
@@ -86,7 +88,41 @@ const automatismes = [
   () => {
     const a = entierNonNul(-5, 5), b = entier(-9, 9), x = entier(-5, 5);
     return { texte: `Calculer $${tri(a, b, 0)}$ pour $x = ${x}$.`, reponse: valeur(a * x * x + b * x), competence: "developper", correction: `$${par(a)} \\times ${par(x)}^2 + ${par(b)} \\times ${par(x)} = ${a * x * x + b * x}$.` };
+  },  () => {
+    const a = choix([2, 3, 5, 7]), m = entierNonNul(-6, 9), n = entierNonNul(-6, 9), p = entierNonNul(-5, 5);
+    return { texte: `Écrire $\\dfrac{${a}^{${m}} \\times ${a}^{${n}}}{${a}^{${p}}}$ sous la forme $${a}^k$. Que vaut $k$ ?`, reponse: valeur(m + n - p), competence: "puissances", correction: `$a^m \\times a^n = a^{m+n}$ et $\\dfrac{a^m}{a^p} = a^{m-p}$ : $k = ${m} + ${par(n)} - ${par(p)} = ${m + n - p}$.` };
   },
+  () => {
+    const a = choix([2, 3, 10]), m = choix([-4, -3, -2, 2, 3, 4, 5]), n = choix([-3, -2, 2, 3, 4]);
+    return { texte: `Écrire $\\left(${a}^{${m}}\\right)^{${n}}$ sous la forme $${a}^k$. Que vaut $k$ ?`, reponse: valeur(m * n), competence: "puissances", correction: `$(a^m)^n = a^{m \\times n}$ : $k = ${m} \\times ${par(n)} = ${m * n}$.` };
+  },
+  () => {
+    const a = entier(2, 5), b = entier(2, 5), n = entier(2, 4);
+    return { texte: `Calculer $${a}^{${n}} \\times ${b}^{${n}}$ sans calculatrice.`, reponse: valeur((a * b) ** n), competence: "puissances", correction: `$a^n \\times b^n = (ab)^n = ${a * b}^{${n}} = ${(a * b) ** n}$.` };
+  },
+  () => {
+    const m = entier(100, 999), e = entier(-7, 8);
+    const x = (m / 100) * 10 ** e;
+    const ecrit = e >= 0 ? nb(Math.round(x)) : nb(Number(x.toFixed(9 - e > 20 ? 20 : -e + 2)));
+    return { texte: `L'écriture scientifique de $${ecrit.replace(/(\d)(?=(\d{3})+(?!\d))/g, "$1\\,")}$ est $${nb(m / 100)} \\times 10^n$. Que vaut $n$ ?`, reponse: valeur(e), competence: "puissances", correction: `On décale la virgule pour avoir un seul chiffre non nul avant elle : $${nb(m / 100)} \\times 10^{${e}}$.` };
+  },
+  () => {
+    const a = choix([2, 3, 5, 6, 7]), k = entier(2, 6);
+    return { texte: `Écrire $\\sqrt{${k * k * a}}$ sous la forme $a\\sqrt{${a}}$. Que vaut $a$ ?`, reponse: valeur(k), competence: "racines", correction: `$\\sqrt{${k * k * a}} = \\sqrt{${k * k} \\times ${a}} = \\sqrt{${k * k}} \\times \\sqrt{${a}} = ${k}\\sqrt{${a}}$.` };
+  },
+  () => {
+    const a = choix([2, 3, 5, 6, 7]), k = entier(2, 5);
+    return { texte: `Calculer $\\sqrt{${a}} \\times \\sqrt{${a * k * k}}$.`, reponse: valeur(a * k), competence: "racines", correction: `$\\sqrt{${a}} \\times \\sqrt{${a * k * k}} = \\sqrt{${a * a * k * k}} = ${a * k}$.` };
+  },
+  () => {
+    const a = entier(1, 9), b = choix([2, 3, 5, 6, 7, 10, 11]);
+    return { texte: `Calculer $\\left(${a} + \\sqrt{${b}}\\right)\\left(${a} - \\sqrt{${b}}\\right)$.`, reponse: valeur(a * a - b), competence: "racines", correction: `$(a + b)(a - b) = a^2 - b^2$ : $${a}^2 - \\sqrt{${b}}^2 = ${a * a} - ${b} = ${a * a - b}$.` };
+  },
+  () => {
+    const a = choix([4, 9, 16, 25]), b = choix([9, 16, 36, 64].filter((v) => v !== a));
+    return { texte: `Vrai ou faux : $\\sqrt{${a} + ${b}} = \\sqrt{${a}} + \\sqrt{${b}}$.`, reponse: vraiFaux(false), competence: "racines", correction: `$\\sqrt{${a + b}} ${Number.isInteger(Math.sqrt(a + b)) ? `= ${Math.sqrt(a + b)}` : ""}$ alors que $\\sqrt{${a}} + \\sqrt{${b}} = ${Math.sqrt(a) + Math.sqrt(b)}$ : la racine d'une somme n'est pas la somme des racines.` };
+  },
+
 ];
 
 const exercices = [
@@ -198,7 +234,59 @@ const exercices = [
         { texte: `Avec $x = ${nb(n + 0.5)}$, que vaut $(x + ${n})^2 - x^2$ ?`, reponse: valeur(2 * n * (n + 0.5) + n * n), competence: "developper", correction: `$${2 * n}x + ${n * n} = ${2 * n} \\times ${nb(n + 0.5)} + ${n * n} = ${nb(2 * n * (n + 0.5) + n * n)}$.` },
       ],
     };
+  } },  { niveau: 1, creer() {
+    const a = choix([2, 3, 5]), m = entier(2, 6), n = entier(-4, 4), p = entier(1, 4);
+    return {
+      titre: "Puissances d'un même nombre",
+      enonce: `On écrit chaque nombre sous la forme $${a}^k$.`,
+      questions: [
+        { texte: `$${a}^{${m}} \\times ${a}^{${n}} = ${a}^k$ : $k = \\dots$`, reponse: valeur(m + n), competence: "puissances", correction: `$k = ${m} + ${par(n)} = ${m + n}$.` },
+        { texte: `$\\dfrac{${a}^{${m}}}{${a}^{${n}}} = ${a}^k$ : $k = \\dots$`, reponse: valeur(m - n), competence: "puissances", correction: `$k = ${m} - ${par(n)} = ${m - n}$.` },
+        { texte: `$\\left(${a}^{${m}}\\right)^{${p}} = ${a}^k$ : $k = \\dots$`, reponse: valeur(m * p), competence: "puissances", correction: `$k = ${m} \\times ${p} = ${m * p}$.` },
+        { texte: `$\\dfrac{1}{${a}^{${p}}} = ${a}^k$ : $k = \\dots$`, reponse: valeur(-p), competence: "puissances", correction: `$\\dfrac{1}{a^p} = a^{-p}$ : $k = ${-p}$.` },
+      ],
+    };
   } },
+  { niveau: 2, creer() {
+    const r = choix([2, 3, 5]), a = entier(2, 4), b = entier(2, 5), c = entier(2, 4);
+    const A = a * a * r, B = b * b * r, C = c * c * r;
+    return {
+      titre: "Simplifier des racines carrées",
+      enonce: `On pose $E = \\sqrt{${A}} + \\sqrt{${B}} - \\sqrt{${C}}$.`,
+      questions: [
+        { texte: `$\\sqrt{${A}} = a\\sqrt{${r}}$ avec $a = \\dots$`, reponse: valeur(a), competence: "racines", correction: `$\\sqrt{${A}} = \\sqrt{${a * a}}\\sqrt{${r}} = ${a}\\sqrt{${r}}$.` },
+        { texte: `$\\sqrt{${B}} = b\\sqrt{${r}}$ avec $b = \\dots$`, reponse: valeur(b), competence: "racines", correction: `$\\sqrt{${B}} = \\sqrt{${b * b}}\\sqrt{${r}} = ${b}\\sqrt{${r}}$.` },
+        { texte: `$E = k\\sqrt{${r}}$ avec $k = \\dots$`, reponse: valeur(a + b - c), competence: "racines", correction: `$\\sqrt{${C}} = ${c}\\sqrt{${r}}$, donc $E = (${a} + ${b} - ${c})\\sqrt{${r}} = ${a + b - c}\\sqrt{${r}}$.` },
+        { texte: "$E^2 = \\dots$", reponse: valeur((a + b - c) ** 2 * r), competence: "racines", correction: `$E^2 = ${par(a + b - c)}^2 \\times ${r} = ${(a + b - c) ** 2 * r}$.` },
+      ],
+    };
+  } },
+  { niveau: 3, creer() {
+    const m1 = entier(11, 99) / 10, e1 = entier(3, 9), m2 = entier(11, 99) / 10, e2 = entier(-9, -2);
+    const p = m1 * m2, sh = p >= 10 ? 1 : 0;
+    return {
+      titre: "Écriture scientifique d'un produit",
+      enonce: `On pose $A = ${nb(m1)} \\times 10^{${e1}}$ et $B = ${nb(m2)} \\times 10^{${e2}}$.`,
+      questions: [
+        { texte: "$A \\times B = c \\times 10^n$ avec $1 \\leqslant c < 10$. Que vaut $c$ ?", reponse: valeur(Math.round(p / 10 ** sh * 1e6) / 1e6), competence: "puissances", correction: `$${nb(m1)} \\times ${nb(m2)} = ${nb(p)}$${sh ? ` $= ${nb(p / 10)} \\times 10$` : ""}.` },
+        { texte: "Que vaut $n$ ?", reponse: valeur(e1 + e2 + sh), competence: "puissances", correction: `$10^{${e1}} \\times 10^{${e2}}${sh ? " \\times 10" : ""} = 10^{${e1 + e2 + sh}}$.` },
+        { texte: "Ordre de grandeur de $A$ : $10^k$ avec $k = \\dots$", reponse: valeur(m1 >= 5 ? e1 + 1 : e1), competence: "puissances", correction: `$${nb(m1)}$ ${m1 >= 5 ? "est plus proche de $10$ que de $1$" : "est plus proche de $1$ que de $10$"} : $A \\approx 10^{${m1 >= 5 ? e1 + 1 : e1}}$.` },
+      ],
+    };
+  } },
+  { niveau: 4, creer() {
+    const a = choix([2, 3, 5]), b = entier(1, 5);
+    return {
+      titre: "Quotient avec une racine au dénominateur",
+      enonce: `On veut écrire $\\dfrac{${b}}{\\sqrt{${a}}}$ et $\\dfrac{1}{\\sqrt{${a}} + 1}$ sans racine au dénominateur.`,
+      questions: [
+        { texte: `$\\dfrac{${b}}{\\sqrt{${a}}} = \\dfrac{${b}\\sqrt{${a}}}{d}$ avec $d = \\dots$`, reponse: valeur(a), competence: "racines", correction: `On multiplie en haut et en bas par $\\sqrt{${a}}$ : $\\sqrt{${a}}^2 = ${a}$.` },
+        { texte: `$\\left(\\sqrt{${a}} + 1\\right)\\left(\\sqrt{${a}} - 1\\right) = \\dots$`, reponse: valeur(a - 1), competence: "racines", correction: `$\\sqrt{${a}}^2 - 1^2 = ${a - 1}$.` },
+        { texte: `$\\dfrac{1}{\\sqrt{${a}} + 1} = \\dots$`, reponse: expr(`(sqrt(${a})-1)/${a - 1}`, a - 1 === 1 ? `\\sqrt{${a}} - 1` : `\\dfrac{\\sqrt{${a}} - 1}{${a - 1}}`), competence: "racines", correction: `On multiplie par $\\sqrt{${a}} - 1$ : $\\dfrac{\\sqrt{${a}} - 1}{${a - 1}}$.` },
+      ],
+    };
+  } },
+
 ];
 
 export default { competences, automatismes, exercices };

@@ -2,12 +2,12 @@
 import { entier, entierNonNul, choix, nb, texFrac, texSomme, txtSomme, frac, valeur, fraction, expr, qcm, qcmMelange, vraiFaux, par } from "../outils.js";
 
 const competences = {
-  cartesienne: { libelle: "Équation cartésienne, vecteur directeur", partie: "Cours", titre: "T-cartesienne" },
-  reduite: { libelle: "Équation réduite, pente, ordonnée à l'origine", partie: "Cours", titre: "T-reduite" },
-  pente: { libelle: "Coefficient directeur à partir de deux points", partie: "Fiches méthodes", titre: "T-pente" },
-  appartenance: { libelle: "Point sur une droite, tracer une droite", partie: "Fiches méthodes", titre: "T-appartenance" },
-  parallelisme: { libelle: "Droites parallèles ou sécantes", partie: "Cours", titre: "T-parallelisme" },
-  systemes: { libelle: "Systèmes de deux équations à deux inconnues", partie: "Cours", titre: "T-systemes" },
+  cartesienne: { libelle: "Équation cartésienne, vecteur directeur", partie: "Cours", titre: "2. Équation cartésienne" },
+  reduite: { libelle: "Équation réduite, pente, ordonnée à l'origine", partie: "Cours", titre: "3. Équation réduite et pente" },
+  pente: { libelle: "Coefficient directeur à partir de deux points", partie: "Fiches méthodes", titre: "Déterminer une équation de droite" },
+  appartenance: { libelle: "Point sur une droite, tracer une droite", partie: "Cours", titre: "4. Tracer une droite" },
+  parallelisme: { libelle: "Droites parallèles ou sécantes", partie: "Cours", titre: "5. Parallélisme et alignement" },
+  systemes: { libelle: "Systèmes de deux équations à deux inconnues", partie: "Cours", titre: "6. Systèmes de deux équations à deux inconnues" },
 };
 
 const X = ["x"];

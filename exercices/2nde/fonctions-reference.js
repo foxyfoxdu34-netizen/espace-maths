@@ -2,13 +2,13 @@
 import { entier, entierNonNul, choix, nb, texFrac, valeur, fraction, expr, qcm, qcmMelange, vraiFaux, par } from "../outils.js";
 
 const competences = {
-  affines: { libelle: "Fonctions affines : variations, signe", partie: "Cours", titre: "T-affines" },
-  carre: { libelle: "Fonction carré", partie: "Cours", titre: "T-carre" },
-  inverse: { libelle: "Fonction inverse", partie: "Cours", titre: "T-inverse" },
-  racine: { libelle: "Fonction racine carrée", partie: "Cours", titre: "T-racine" },
-  cube: { libelle: "Fonction cube", partie: "Cours", titre: "T-cube" },
-  comparer: { libelle: "Comparer des nombres avec une fonction de référence", partie: "Fiches méthodes", titre: "T-comparer" },
-  resoudre: { libelle: "Résoudre x² = k, x² < k, 1/x < k…", partie: "Fiches méthodes", titre: "T-resoudre" },
+  affines: { libelle: "Fonctions affines : variations, signe", partie: "Cours", titre: "1. Fonctions affines" },
+  carre: { libelle: "Fonction carré", partie: "Cours", titre: "2. Fonction carré" },
+  inverse: { libelle: "Fonction inverse", partie: "Cours", titre: "3. Fonction inverse" },
+  racine: { libelle: "Fonction racine carrée", partie: "Cours", titre: "4. Fonction racine carrée" },
+  cube: { libelle: "Fonction cube", partie: "Cours", titre: "5. Fonction cube" },
+  comparer: { libelle: "Comparer des nombres avec une fonction de référence", partie: "Cours", titre: "6. Comparer deux images" },
+  resoudre: { libelle: "Résoudre x² = k, x² < k, 1/x < k…", partie: "Cours", titre: "7. Résoudre f(x) = k et f(x) < k" },
 };
 
 const K = [4, 9, 16, 25, 36, 49, 64, 81, 100];
