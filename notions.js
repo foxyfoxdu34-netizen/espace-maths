@@ -6,6 +6,21 @@
 
 const CYCLE2_NOMBRES = ["Les nombres entiers", "Les quatre opérations", "Le calcul mental", "La résolution de problèmes"];
 
+// Fichiers des notions de 3e (maths) : contenus/3e/<slug>.md et exercices/3e/<slug>.js
+//   Nombres rationnels → nombres-rationnels
+//   Puissances → puissances
+//   Racine carrée → racine-carree
+//   Multiples et diviseurs → multiples-diviseurs
+//   Calcul littéral et algébrique → calcul-litteral
+//   Repérage sur une droite et dans le plan → reperage
+//   Représentation de l’espace → representation-espace
+//   Triangles → triangles
+//   Translations et vecteurs → translations-vecteurs
+//   Statistiques → statistiques
+//   Probabilités → probabilites
+//   Proportionnalité → proportionnalite
+//   Fonctions → fonctions
+//   La pensée informatique → pensee-informatique
 // Fichiers des notions de 1re (maths) : contenus/1re/<slug>.md et exercices/1re/<slug>.js
 //   Suites numériques, modèles discrets → suites
 //   Équations, fonctions polynômes du second degré → second-degre
@@ -115,6 +130,32 @@ export const NOTIONS = {
 // Clé de classe dans les listes de contenus et d'exercices : "PC-" + classe (ex. "PC-Tle", "PC-1re", "PC-2nde"),
 // dossiers contenus/PC-Tle/, exercices/PC-Tle/, contenus/PC-1re/, exercices/PC-1re/. Mêmes règles : ne pas renommer une notion.
 export const NOTIONS_PC = {
+  // Fichiers des notions de 3e : contenus/PC-3e/<slug>.md et exercices/PC-3e/<slug>.js
+  // Le programme est commun au cycle 4 (5e, 4e, 3e) : répartition pour la 3e d'après ses repères de progressivité.
+  //   Constitution de l’atome → atome
+  //   Ions, molécules et tableau périodique → ions-tableau-periodique
+  //   Masse volumique → masse-volumique
+  //   Transformations chimiques et conservation de la masse → transformations-chimiques
+  //   Acidité, basicité et pH → ph
+  //   Réactions entre acides et métaux → acides-metaux
+  //   L’Univers et l’origine de la matière → univers
+  //   Mouvement et vitesse → mouvement-vitesse
+  //   Modéliser une action par une force → forces
+  //   Gravitation universelle → gravitation
+  //   Poids et masse → poids-masse
+  //   Formes, transferts et conversions d’énergie → formes-energie
+  //   Énergie cinétique et énergie potentielle → energie-cinetique-potentielle
+  //   Lois de l’électricité → lois-electricite
+  //   Résistance et loi d’Ohm → loi-ohm
+  //   Puissance et énergie électriques → puissance-energie-electriques
+  //   Signaux sonores → signaux-sonores
+  //   Signaux lumineux et information → signaux-lumineux
+  "3e": [
+    ["Organisation et transformations de la matière", ["Constitution de l’atome", "Ions, molécules et tableau périodique", "Masse volumique", "Transformations chimiques et conservation de la masse", "Acidité, basicité et pH", "Réactions entre acides et métaux", "L’Univers et l’origine de la matière"]],
+    ["Mouvement et interactions", ["Mouvement et vitesse", "Modéliser une action par une force", "Gravitation universelle", "Poids et masse"]],
+    ["L’énergie, ses transferts et ses conversions", ["Formes, transferts et conversions d’énergie", "Énergie cinétique et énergie potentielle", "Lois de l’électricité", "Résistance et loi d’Ohm", "Puissance et énergie électriques"]],
+    ["Des signaux pour observer et communiquer", ["Signaux sonores", "Signaux lumineux et information"]],
+  ],
   // Fichiers des notions de 2nde : contenus/PC-2nde/<slug>.md et exercices/PC-2nde/<slug>.js
   //   Corps purs et mélanges → corps-purs-melanges
   //   Solutions aqueuses et concentration en masse → solutions-aqueuses
