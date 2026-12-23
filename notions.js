@@ -6,6 +6,21 @@
 
 const CYCLE2_NOMBRES = ["Les nombres entiers", "Les quatre opérations", "Le calcul mental", "La résolution de problèmes"];
 
+// Fichiers des notions de 3e (maths) : contenus/3e/<slug>.md et exercices/3e/<slug>.js
+//   Nombres rationnels → nombres-rationnels
+//   Puissances → puissances
+//   Racine carrée → racine-carree
+//   Multiples et diviseurs → multiples-diviseurs
+//   Calcul littéral et algébrique → calcul-litteral
+//   Repérage sur une droite et dans le plan → reperage
+//   Représentation de l’espace → representation-espace
+//   Triangles → triangles
+//   Translations et vecteurs → translations-vecteurs
+//   Statistiques → statistiques
+//   Probabilités → probabilites
+//   Proportionnalité → proportionnalite
+//   Fonctions → fonctions
+//   La pensée informatique → pensee-informatique
 // Fichiers des notions de 1re (maths) : contenus/1re/<slug>.md et exercices/1re/<slug>.js
 //   Suites numériques, modèles discrets → suites
 //   Équations, fonctions polynômes du second degré → second-degre
