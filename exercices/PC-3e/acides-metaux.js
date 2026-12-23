@@ -29,7 +29,7 @@ const automatismes = [
   () => { const [k, c] = choix([[2, "Fe^{2+}"], [3, "Fe^{3+}"], [2, "Zn^{2+}"], [3, "Al^{3+}"], [2, "Cu^{2+}"]]), n = entier(2, 9); return q(`Quelle est la charge totale portée par $${n}$ ions ${ch(c)} (en nombre de charges positives) ?`, ent(n * k), "equation", `$${n} \\times ${k} = ${n * k}$.`); },
   () => { const m = entier(2, 20), h = m / 28; return q(`${v(m, U.g)} de fer réagissent entièrement avec l'acide. Il se dégage $1\\ \\mathrm{g}$ de dihydrogène pour $28\\ \\mathrm{g}$ de fer consommé. Quelle masse de dihydrogène se dégage ?`, rep(h, U.g), "fer", R`Proportionnalité : $\dfrac{${m}}{28} ${eg(h)}\ \mathrm{g}$.`); },
   qcms("acide", [
-    ["L'acide chlorhydrique contient :", R`Sa formule s'écrit $\mathrm{(H^+ ; Cl^-)}$.`, `des ions ${ch("H^+")} et ${ch("Cl^-")}`, `des ions ${ch("Na^+")} et ${ch("HO^-")}`, "seulement des molécules"],
+    ["L'acide chlorhydrique contient :", R`Sa formule s'écrit $\mathrm{(H^+ ; Cl^-)}$.`, `des ions ${ch("H^+")} et ${ch("Cl^-")}`, `des ions ${ch("Na^+")} et ${ch("OH^-")}`, "seulement des molécules"],
     ["Le pH de l'acide chlorhydrique est :", "C'est une solution acide.", "inférieur à 7", "supérieur à 7", "égal à 7"],
     ["Quel réactif met en évidence les ions chlorure ?", "Il se forme un précipité blanc qui noircit à la lumière.", "le nitrate d'argent", "la soude", "l'eau de chaux"],
   ]),
@@ -98,7 +98,7 @@ const exercices = [
     enonce: `Dans une région industrielle, la pluie a un pH de $4$. Une gouttière en zinc y a été percée au bout de ${v(n * 5, U.ans)}, alors qu'une toiture voisine en cuivre est intacte. La gouttière a perdu ${v(n * 6, U.g)} de zinc par an.`,
     questions: [
       q("Cette pluie est :", qcmMelange("acide", "basique", "neutre"), "acide", "$4 < 7$."),
-      q("Ions de la pluie responsables de l'attaque du zinc :", qcmMelange(ch("H^+"), ch("HO^-"), ch("Zn^{2+}")), "prevoir", "Les ions hydrogène réagissent avec le zinc."),
+      q("Ions de la pluie responsables de l'attaque du zinc :", qcmMelange(ch("H^+"), ch("OH^-"), ch("Zn^{2+}")), "prevoir", "Les ions hydrogène réagissent avec le zinc."),
       q(`Dans l'équation $\\mathrm{Zn} + x\\,\\mathrm{H^+ \\rightarrow Zn^{2+} + H_2}$, $x$ vaut :`, ent(2), "equation", R`Il faut $2$ charges positives à gauche et $2$ atomes d'hydrogène : $x = 2$.`),
       q("Masse totale de zinc perdue, en g :", rep(n * 5 * n * 6, U.g), "corrosion", R`$${n * 5} \times ${n * 6} = ${f(n * 5 * n * 6)}\ \mathrm{g}$.`),
       q("La toiture en cuivre est intacte parce que :", qcmMelange(`le cuivre ne réagit pas avec les ions ${ch("H^+")}`, "le cuivre est plus lourd", "la pluie ne touche pas le cuivre"), "prevoir", "Le cuivre n'est pas attaqué par les solutions acides comme l'acide chlorhydrique."),

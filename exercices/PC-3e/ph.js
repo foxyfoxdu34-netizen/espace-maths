@@ -23,7 +23,7 @@ const automatismes = [
   () => { const p = choix([entier(5, 65) / 10, 7, entier(75, 135) / 10]); return q(`Une solution a un pH de $${f(p)}$. Elle est :`, qNature(p), "nature", `$${f(p)} ${signe(p)} 7$ : la solution est ${nature(p)}.`); },
   () => { const a = entier(10, 35) / 10, b = a + entier(5, 25) / 10; return q(`Laquelle de ces deux solutions est la plus acide : A ($\\mathrm{pH} = ${f(a)}$) ou B ($\\mathrm{pH} = ${f(b)}$) ?`, qcmMelange("la solution A", "la solution B"), "echelle", "Plus le pH est petit, plus la solution est acide."); },
   () => { const a = entier(8, 10), b = a + entier(1, 3); return q(`Laquelle est la plus basique : A ($\\mathrm{pH} = ${a}$) ou B ($\\mathrm{pH} = ${b}$) ?`, qcmMelange("la solution B", "la solution A"), "echelle", "Plus le pH est grand, plus la solution est basique."); },
-  () => { const p = choix([2, 3, 4, 5, 9, 10, 11, 12]); const h = p < 7; return q(`Dans une solution de $\\mathrm{pH} = ${p}$, il y a :`, qcmMelange(`plus d'ions ${ch(h ? "H^+" : "HO^-")} que d'ions ${ch(h ? "HO^-" : "H^+")}`, `plus d'ions ${ch(h ? "HO^-" : "H^+")} que d'ions ${ch(h ? "H^+" : "HO^-")}`, `autant d'ions ${ch("H^+")} que d'ions ${ch("HO^-")}`), "ions", `La solution est ${nature(p)} : les ions ${ch(h ? "H^+" : "HO^-")} sont les plus nombreux.`); },
+  () => { const p = choix([2, 3, 4, 5, 9, 10, 11, 12]); const h = p < 7; return q(`Dans une solution de $\\mathrm{pH} = ${p}$, il y a :`, qcmMelange(`plus d'ions ${ch(h ? "H^+" : "OH^-")} que d'ions ${ch(h ? "OH^-" : "H^+")}`, `plus d'ions ${ch(h ? "OH^-" : "H^+")} que d'ions ${ch(h ? "H^+" : "OH^-")}`, `autant d'ions ${ch("H^+")} que d'ions ${ch("OH^-")}`), "ions", `La solution est ${nature(p)} : les ions ${ch(h ? "H^+" : "OH^-")} sont les plus nombreux.`); },
   () => { const p = choix([1, 2, 3, 4, 10, 11, 12, 13]); return q(`On ajoute beaucoup d'eau pure à une solution de $\\mathrm{pH} = ${p}$. Son pH :`, qcmMelange(p < 7 ? "augmente et se rapproche de 7" : "diminue et se rapproche de 7", p < 7 ? "diminue" : "augmente", "ne change pas"), "diluer", `Diluer rend une solution moins ${nature(p)} : le pH se rapproche de $7$ sans le dépasser.`); },
   qcms("echelle", [
     ["Dans l'eau, l'échelle de pH va de :", "En solution aqueuse courante, le pH est compris entre 0 et 14.", "$0$ à $14$", "$1$ à $10$", "$0$ à $100$"],
@@ -36,14 +36,14 @@ const automatismes = [
     ["Après l'avoir plongée dans une solution, on rince la sonde du pH-mètre avec :", "L'eau distillée évite de fausser la mesure suivante.", "de l'eau distillée", "du vinaigre", "du savon"],
   ]),
   qcms("ions", [
-    ["La formule de l'ion hydrogène est :", "Il est responsable de l'acidité.", ch("H^+"), ch("HO^-"), ch("H_2")],
-    ["La formule de l'ion hydroxyde est :", "Il est responsable de la basicité.", ch("HO^-"), ch("H^+"), ch("H_2O")],
-    ["Dans une solution neutre, il y a :", "Les deux sortes d'ions sont présentes en quantités égales.", `autant d'ions ${ch("H^+")} que d'ions ${ch("HO^-")}`, "aucun ion hydrogène", `plus d'ions ${ch("H^+")}`],
+    ["La formule de l'ion hydrogène est :", "Il est responsable de l'acidité.", ch("H^+"), ch("OH^-"), ch("H_2")],
+    ["La formule de l'ion hydroxyde est :", "Il est responsable de la basicité.", ch("OH^-"), ch("H^+"), ch("H_2O")],
+    ["Dans une solution neutre, il y a :", "Les deux sortes d'ions sont présentes en quantités égales.", `autant d'ions ${ch("H^+")} que d'ions ${ch("OH^-")}`, "aucun ion hydrogène", `plus d'ions ${ch("H^+")}`],
   ]),
   qcms("reaction", [
-    ["L'équation de la réaction entre un acide et une base est :", "Les ions hydrogène et hydroxyde forment de l'eau.", R`$\mathrm{H^+ + HO^- \rightarrow H_2O}$`, R`$\mathrm{H_2O \rightarrow H_2 + O}$`, R`$\mathrm{H^+ + H_2O \rightarrow HO^-}$`],
+    ["L'équation de la réaction entre un acide et une base est :", "Les ions hydrogène et hydroxyde forment de l'eau.", R`$\mathrm{H^+ + OH^- \rightarrow H_2O}$`, R`$\mathrm{H_2O \rightarrow H_2 + O}$`, R`$\mathrm{H^+ + H_2O \rightarrow OH^-}$`],
     ["Quand on mélange un acide et une base, la température :", "La réaction libère de l'énergie thermique : elle peut être dangereuse avec des solutions concentrées.", "augmente", "diminue", "ne change jamais"],
-    ["On verse peu à peu de la soude (basique) dans une solution acide. Le pH :", R`Les ions $\mathrm{HO^-}$ consomment les ions $\mathrm{H^+}$ : la solution est de moins en moins acide.`, "augmente", "diminue", "reste constant"],
+    ["On verse peu à peu de la soude (basique) dans une solution acide. Le pH :", R`Les ions $\mathrm{OH^-}$ consomment les ions $\mathrm{H^+}$ : la solution est de moins en moins acide.`, "augmente", "diminue", "reste constant"],
   ]),
   qcms("securite", [
     ["Pour diluer un acide concentré, on verse :", "Verser l'eau dans l'acide peut provoquer des projections brûlantes.", "l'acide dans l'eau", "l'eau dans l'acide", "les deux en même temps"],
@@ -60,7 +60,7 @@ const exercices = [
       q("Le flacon A contient une solution :", qNature(a), "nature", `$${f(a)} < 7$.`),
       q("Le vinaigre dilué est dans le flacon :", qcmMelange("A", "B", "C"), "nature", "Le vinaigre est acide : son pH est inférieur à 7."),
       q("L'eau pure est dans le flacon :", qcmMelange("B", "A", "C"), "echelle", "L'eau pure est neutre, son pH vaut 7."),
-      q(`Le flacon qui contient le plus d'ions ${ch("HO^-")} (à volume égal) est :`, qcmMelange("C", "A", "B"), "ions", "C'est la solution basique."),
+      q(`Le flacon qui contient le plus d'ions ${ch("OH^-")} (à volume égal) est :`, qcmMelange("C", "A", "B"), "ions", "C'est la solution basique."),
     ] }; }),
   exo(2, () => { const p = choix([2, 3]); return {
     titre: "Diluer du jus de citron",
@@ -69,7 +69,7 @@ const exercices = [
       q("Le jus de citron est :", qNature(p), "nature", `$${p} < 7$.`),
       q("Quel pH Lucie peut-elle mesurer après dilution ?", qcmMelange(`$${p + 1}$`, `$${p - 1}$`, "$9$"), "diluer", "La solution devient moins acide : le pH augmente, mais reste inférieur à 7."),
       q("En ajoutant toujours plus d'eau, le pH se rapproche de :", rep(7), "diluer", "Le pH tend vers celui de l'eau pure : 7."),
-      q(`Dans la solution diluée, les ions les plus nombreux entre ${ch("H^+")} et ${ch("HO^-")} sont :`, qcmMelange(ch("H^+"), ch("HO^-")), "ions", "La solution est encore acide."),
+      q(`Dans la solution diluée, les ions les plus nombreux entre ${ch("H^+")} et ${ch("OH^-")} sont :`, qcmMelange(ch("H^+"), ch("OH^-")), "ions", "La solution est encore acide."),
     ] }; }),
   exo(3, () => { const n = choix([8, 10, 12]); return {
     titre: "Suivre le pH d'un mélange",
@@ -77,8 +77,8 @@ const exercices = [
     questions: [
       q("Au départ, la solution est :", qNature(1.5), "nature", "$1{,}5 < 7$."),
       q("Volume de soude versé quand la solution devient neutre :", rep(n, U.mL), "reaction", `Le pH vaut 7 pour ${v(n, U.mL)} de soude.`),
-      q("La réaction qui se produit forme :", qcmMelange("de l'eau", "du dihydrogène", "du dioxygène"), "reaction", R`$\mathrm{H^+ + HO^- \rightarrow H_2O}$.`),
-      q(`Après avoir versé ${v(2 * n, U.mL)}, les ions en excès sont :`, qcmMelange(`les ions hydroxyde ${ch("HO^-")}`, `les ions hydrogène ${ch("H^+")}`), "ions", "Le pH est supérieur à 7 : la solution est basique."),
+      q("La réaction qui se produit forme :", qcmMelange("de l'eau", "du dihydrogène", "du dioxygène"), "reaction", R`$\mathrm{H^+ + OH^- \rightarrow H_2O}$.`),
+      q(`Après avoir versé ${v(2 * n, U.mL)}, les ions en excès sont :`, qcmMelange(`les ions hydroxyde ${ch("OH^-")}`, `les ions hydrogène ${ch("H^+")}`), "ions", "Le pH est supérieur à 7 : la solution est basique."),
     ] }; }),
   exo(4, () => { const V = entier(30, 80), p = choix([7.8, 8, 8.2]), dose = choix([10, 15, 20]), k = Math.round((p - 7.2) * 10); return {
     titre: "L'eau de la piscine",
@@ -95,8 +95,8 @@ const exercices = [
     questions: [
       q("L'usine peut-elle rejeter cette eau directement ?", qcmMelange("non, elle est trop acide", "oui", "non, elle est trop basique"), "nature", "$2 < 5{,}5$ : l'eau est beaucoup trop acide."),
       q("Volume de soude nécessaire pour tout neutraliser, en L :", rep(5 * V / 1000, U.L), "reaction", R`$5 \times ${V} = ${f(5 * V)}\ \mathrm{mL} = ${f(5 * V / 1000)}\ \mathrm{L}$.`),
-      q("Pourquoi ne verse-t-on pas beaucoup plus de soude ?", qcmMelange("l'eau deviendrait trop basique", "l'eau redeviendrait acide", "la soude s'évaporerait"), "diluer", `Un excès d'ions ${ch("HO^-")} ferait dépasser $8{,}5$.`),
-      q("Ion qui réagit avec l'ion hydroxyde lors du traitement :", qcmMelange(ch("H^+"), ch("Cl^-"), ch("Na^+")), "ions", R`$\mathrm{H^+ + HO^- \rightarrow H_2O}$.`),
+      q("Pourquoi ne verse-t-on pas beaucoup plus de soude ?", qcmMelange("l'eau deviendrait trop basique", "l'eau redeviendrait acide", "la soude s'évaporerait"), "diluer", `Un excès d'ions ${ch("OH^-")} ferait dépasser $8{,}5$.`),
+      q("Ion qui réagit avec l'ion hydroxyde lors du traitement :", qcmMelange(ch("H^+"), ch("Cl^-"), ch("Na^+")), "ions", R`$\mathrm{H^+ + OH^- \rightarrow H_2O}$.`),
       q("L'ouvrier qui manipule la soude concentrée doit porter :", qcmMelange("des gants et des lunettes", "seulement une blouse", "aucune protection"), "securite", "La soude concentrée est corrosive."),
     ] }; }),
 ];

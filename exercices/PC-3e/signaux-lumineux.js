@@ -13,7 +13,7 @@ const competences = {
   chaine: fiche("Chaîne de transmission d'une information", "Identifier la chaîne de transmission d'une information"),
 };
 const C = 300000; // km/s
-const OBJETS = [["le Soleil", 1], ["une étoile", 1], ["la flamme d'une bougie", 1], ["une lampe allumée", 1], ["un écran de téléphone allumé", 1], ["la Lune", 0], ["une feuille blanche éclairée", 0], ["la planète Mars", 0], ["un mur éclairé", 0], ["un miroir éclairé par une lampe", 0]].slice(0, 9);
+const OBJETS = [["le Soleil", 1], ["une étoile", 1], ["la flamme d'une bougie", 1], ["une lampe allumée", 1], ["un écran de téléphone allumé", 1], ["la Lune", 0], ["une feuille blanche éclairée", 0], ["la planète Mars", 0], ["un mur éclairé", 0]];
 
 const automatismes = [
   () => { const [n, s] = choix(OBJETS); return q(`Quelle est la nature de cet objet : ${n} ?`, qcmMelange(s ? "une source primaire" : "un objet diffusant", s ? "un objet diffusant" : "une source primaire"), "sources", s ? "Il produit lui-même la lumière qu'il émet." : "Il renvoie la lumière qu'il reçoit dans toutes les directions."); },

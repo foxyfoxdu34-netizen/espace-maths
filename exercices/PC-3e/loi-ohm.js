@@ -79,7 +79,7 @@ const exercices = [
       q("Tension aux bornes de $R_1$ :", rep(a * I, U.V), "appliquer", R`$U_1 = ${a} \times ${f(I)} ${eg(a * I)}\ \mathrm{V}$.`),
       q("Tension aux bornes de $R_2$ :", rep(b * I, U.V), "appliquer", R`$U_2 = ${g} - U_1 ${eg(b * I)}\ \mathrm{V}$.`),
     ] }; }),
-  exo(5, () => { const s = choix([5000, 4000]), m = choix([1000, 800]), c = choix([24, 230]); return {
+  exo(5, () => { const s = choix([5000, 4000]), m = choix([1000, 800]); return {
     titre: "Le corps humain et le courant",
     enonce: R`La résistance du corps humain est d'environ ${v(s, U.ohm)} quand la peau est sèche et ${v(m, U.ohm)} quand elle est mouillée. Un courant est dangereux à partir de $10\ \mathrm{mA}$ environ et peut être mortel au-delà de $30\ \mathrm{mA}$.`,
     questions: [

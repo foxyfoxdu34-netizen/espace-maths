@@ -67,7 +67,7 @@ const exercices = [
       q("Énergie thermique perdue par la lampe halogène :", rep(9 * L, U.J), "bilan", R`$${f(10 * L)} - ${f(L)} = ${f(9 * L)}\ \mathrm{J}$.`),
       q("La plus économe est :", qcmMelange("la lampe à DEL", "la lampe halogène"), "rendement", "À éclairage égal, elle consomme moins d'énergie électrique."),
     ] }; }),
-  exo(3, () => { const E = entier(2, 9) * 1000, t = 90, g = choix([90, 95]); return {
+  exo(3, () => { const E = entier(2, 9) * 1000, g = choix([90, 95]); return {
     titre: "Un barrage hydroélectrique",
     enonce: `L'eau retenue par un barrage descend dans une conduite, fait tourner une turbine reliée à un alternateur. Pour chaque mètre cube d'eau, la turbine reçoit ${v(E, U.kJ)}. L'alternateur fournit ${v(E * g / 100 * 0.9, U.kJ)} d'énergie électrique.`,
     questions: [
@@ -77,7 +77,7 @@ const exercices = [
       q("Rendement global en pourcentage :", rep(g * 0.9, U.pc), "rendement", R`$\dfrac{${f(E * g * 0.009)}}{${f(E)}} = ${f(g * 0.009)}$, soit $${f(g * 0.9)}\ \%$.`),
       q("Cette source d'énergie est :", qcmMelange("renouvelable", "non renouvelable"), "sources", "Le cycle de l'eau remplit le barrage."),
     ] }; }),
-  exo(4, () => { const r = 340, c = choix([1, 2, 3]); return {
+  exo(4, () => { const c = choix([1, 2, 3]); return {
     titre: "Bilan d'énergie de la Terre",
     enonce: `En moyenne, chaque seconde et pour chaque mètre carré, la Terre et son atmosphère reçoivent du Soleil $340\\ \\mathrm{J}$. Elles en renvoient directement $100\\ \\mathrm{J}$ vers l'espace par réflexion et émettent ${v(240 - c, U.J)} sous forme de rayonnement infrarouge.`,
     questions: [

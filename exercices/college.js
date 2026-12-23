@@ -24,13 +24,14 @@ export function f(x, cs = 3) {
 // « = 12 » si le résultat est exact, « \approx 12{,}3 » s'il est arrondi.
 export const eg = (x, cs = 3) => (exact(x) ? "= " : "\\approx ") + f(x, cs);
 // Grandeur avec son unité, prête à placer dans un texte : $12\ \mathrm{kg}$
-export const v = (x, unite, cs = 3) => `$${f(x, cs)}\\ ${unite}$`;
+const prix = (x) => (Number.isInteger(x) ? f(x) : x.toFixed(2).replace(".", "{,}")); // 0{,}20 €
+export const v = (x, unite, cs = 3) => `$${unite === U.eur ? prix(x) : f(x, cs)}\\ ${unite}$`;
 // Formule chimique dans un texte : ch("H_2O")
 export const ch = (formule) => `$\\mathrm{${formule}}$`;
 
 // Réponse numérique : 2 % d'écart accepté par défaut ; abs : écart absolu.
 export const rep = (x, unite = "", { rel = 0.02, abs } = {}) => ({
-  type: "expr", attendu: numP(x), tex: f(x), unite, tol: ((abs ?? rel * Math.abs(x)) * 1.0001 + 1e-300) / Math.max(1, Math.abs(x)),
+  type: "expr", attendu: numP(x), tex: unite === U.eur ? prix(x) : f(x), unite, tol: ((abs ?? rel * Math.abs(x)) * 1.0001 + 1e-300) / Math.max(1, Math.abs(x)),
 });
 // Entier exact (nombre de protons, coefficient…).
 export const ent = (k, unite = "") => ({ type: "expr", attendu: `(${k})`, tex: String(k), unite });
