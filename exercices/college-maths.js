@@ -35,8 +35,8 @@ function fleche(x1, y1, x2, y2, c) {
 
 // Repère : x et y = [min, max] ; ux, uy = pixels par unité ; px, py = pas des graduations.
 // points [[nom, x, y]], courbes [{ f, couleur, nom, en }], vecteurs [{ de, vers, nom, couleur }], polygones [[[x, y], …]]
-// axes: false → quadrillage seul (pas de coordonnées).
-export function repere({ x, y, ux = 28, uy = 28, px = 1, py = 1, points = [], courbes = [], vecteurs = [], polygones = [], axes = true, noms = ["", ""], alt = "Graphique dans un repère" }) {
+// images = polygones en rouge ; segments [[x1, y1, x2, y2, couleur, pointillé]] ; axes: false → quadrillage seul (pas de coordonnées).
+export function repere({ x, y, ux = 28, uy = 28, px = 1, py = 1, points = [], courbes = [], vecteurs = [], polygones = [], images = [], segments = [], axes = true, noms = ["", ""], alt = "Graphique dans un repère" }) {
   const m = axes ? 30 : 14, L = (x[1] - x[0]) * ux, H = (y[1] - y[0]) * uy;
   const X = (v) => m + (v - x[0]) * ux, Y = (v) => 18 + (y[1] - v) * uy;
   let s = "";
@@ -51,7 +51,10 @@ export function repere({ x, y, ux = 28, uy = 28, px = 1, py = 1, points = [], co
     if (noms[0]) s += texte(X(x[1]) + 8, Y(0) - 8, noms[0], TRAIT, "end", petit);
     if (noms[1]) s += texte(X(0) + 12, Y(y[1]) - 4, noms[1], TRAIT, "start", petit);
   }
-  for (const p of polygones) s += `<polygon points="${p.map(([a, b]) => r1(X(a)) + "," + r1(Y(b))).join(" ")}" fill="rgba(39,72,155,.10)" stroke="${BLEU}" stroke-width="2"/>`;
+  const poly = (p, trait, fond) => `<polygon points="${p.map(([a, b]) => r1(X(a)) + "," + r1(Y(b))).join(" ")}" fill="${fond}" stroke="${trait}" stroke-width="2"/>`;
+  for (const p of polygones) s += poly(p, BLEU, "rgba(39,72,155,.10)");
+  for (const p of images) s += poly(p, ROUGE, "rgba(179,38,30,.10)");
+  for (const [a, b, d, e, col = TRAIT, tirets] of segments) s += ligne(X(a), Y(b), X(d), Y(e), col, 2, tirets ? 'stroke-dasharray="6 4"' : "");
   let c = "";
   for (const k of courbes) {
     const col = k.couleur || BLEU, n = 160, pts = [];
@@ -122,6 +125,66 @@ export function schema({ points, segments, droits = [], textes = [], noms = true
   return svg(Math.max(...xs) - Math.min(...xs) + 68, Math.max(...ys) - Math.min(...ys) + 56, `<g transform="translate(${r1(dx)} ${r1(dy)})">${s}</g>`, alt);
 }
 
+// Solides en perspective cavalière. genre : pave, prisme, cylindre, pyramide, cone.
+// t = textes à placer : { h: hauteur, a: côté avant de la base ou rayon, b: côté fuyant, g: génératrice }
+export function solide(genre, t = {}) {
+  const tiret = 'stroke-dasharray="5 4"', L = (p, q, cache) => ligne(...p, ...q, cache ? "#676b78" : TRAIT, cache ? 1.3 : 2, cache ? tiret : "");
+  const mot = (x, y, v, ancre) => (v ? texte(x, y, v, BLEU, ancre, 'stroke="#fff" stroke-width="4" paint-order="stroke"') : "");
+  const demi = (y, bas) => `<path d="M 30 ${y} A 75 20 0 0 ${bas ? 0 : 1} 180 ${y}" fill="none" stroke="${bas ? TRAIT : "#676b78"}" stroke-width="${bas ? 2 : 1.3}" ${bas ? "" : tiret}/>`;
+  const droit = (x, y) => `<polyline points="${x},${y - 10} ${x + 10},${y - 10} ${x + 10},${y}" fill="none" stroke="${ROUGE}" stroke-width="1.4"/>`;
+  let s = "";
+  if (genre === "pyramide") {
+    const [A, B, C, D, S, H] = [[25, 185], [145, 185], [195, 140], [75, 140], [110, 20], [110, 162]];
+    s = L(A, B) + L(B, C) + L(C, D, 1) + L(D, A, 1) + L(S, A) + L(S, B) + L(S, C) + L(S, D, 1) + L(S, H, 1) + droit(...H) + mot(104, 110, t.h, "end") + mot(85, 203, t.a) + mot(178, 172, t.b, "start") + texte(110, 14, "S", TRAIT, "middle", 'font-weight="bold"');
+  } else if (genre === "cone") {
+    const S = [105, 20], H = [105, 165];
+    s = demi(165, true) + demi(165, false) + L(S, [30, 165]) + L(S, [180, 165]) + L(S, H, 1) + L(H, [180, 165], 1) + droit(...H) + mot(99, 115, t.h, "end") + mot(142, 160, t.a) + mot(154, 90, t.g, "start") + texte(105, 14, "S", TRAIT, "middle", 'font-weight="bold"');
+  } else if (genre === "cylindre") {
+    s = `<ellipse cx="105" cy="40" rx="75" ry="20" fill="none" stroke="${TRAIT}" stroke-width="2"/>` + demi(165, true) + demi(165, false) + L([30, 40], [30, 165]) + L([180, 40], [180, 165]) + L([105, 40], [180, 40], 1) + mot(142, 35, t.a) + mot(188, 107, t.h, "start");
+  } else if (genre === "pave") {
+    const [A, B, C, D] = [[25, 185], [145, 185], [190, 145], [70, 145]], H = ([x, y]) => [x, y - 95];
+    s = L(A, B) + L(B, C) + L(C, D, 1) + L(D, A, 1) + L(H(A), H(B)) + L(H(B), H(C)) + L(H(C), H(D)) + L(H(D), H(A)) + L(A, H(A)) + L(B, H(B)) + L(C, H(C)) + L(D, H(D), 1) + mot(85, 203, t.a) + mot(174, 176, t.b, "start") + mot(196, 100, t.h, "start");
+  } else {
+    // prisme droit couché : base triangulaire rectangle à l'avant, hauteur du prisme vers la droite
+    const [A, B, C] = [[25, 175], [25, 85], [85, 175]], F = ([x, y]) => [x + 105, y - 45];
+    s = L(A, B) + L(B, C) + L(C, A) + L(F(B), F(C)) + L(F(A), F(B), 1) + L(F(A), F(C), 1) + L(A, F(A), 1) + L(B, F(B)) + L(C, F(C)) + droit(...A) + mot(20, 134, t.b, "end") + mot(55, 193, t.a) + mot(145, 166, t.h, "start");
+  }
+  const NOMS = { pyramide: "Pyramide de sommet S", cone: "Cône de révolution de sommet S", cylindre: "Cylindre de révolution", pave: "Pavé droit", prisme: "Prisme droit à base triangulaire" };
+  return svg(260, 212, `<g transform="translate(20 0)">${s}</g>`, NOMS[genre] + " en perspective cavalière");
+}
+
+// Diagramme circulaire : parts [[nom, effectif], …] ; les noms sont écrits dans la légende.
+export function camembert(parts, legende = (n) => n) {
+  const total = parts.reduce((s, [, e]) => s + e, 0), C = [BLEU, "#c98a1b", VERT, ROUGE, "#6b46a8", "#1d6a86"];
+  let a = -Math.PI / 2, s = "";
+  parts.forEach(([n, e], i) => {
+    const b = a + (2 * Math.PI * e) / total, P = (x) => `${r1(95 + 80 * Math.cos(x))} ${r1(95 + 80 * Math.sin(x))}`;
+    s += `<path d="M 95 95 L ${P(a)} A 80 80 0 ${b - a > Math.PI ? 1 : 0} 1 ${P(b)} Z" fill="${C[i]}" stroke="#fff" stroke-width="2"/><rect x="200" y="${24 + i * 26}" width="14" height="14" fill="${C[i]}"/>` + texte(222, 36 + i * 26, legende(n, e), TRAIT, "start");
+    a = b;
+  });
+  return svg(360, 190, s, "Diagramme circulaire");
+}
+
+// Fraction d'une fraction : rectangle partagé en b colonnes et d lignes, a colonnes et c lignes coloriées ;
+// la partie commune (la plus foncée) représente a/b × c/d.
+export function aireFraction(a, b, c, d) {
+  const l = 240 / b, h = 120 / d;
+  let s = `<rect x="15" y="15" width="${r1(a * l)}" height="120" fill="rgba(39,72,155,.15)"/><rect x="15" y="15" width="${r1(a * l)}" height="${r1(c * h)}" fill="rgba(39,72,155,.55)"/>`;
+  for (let i = 0; i <= b; i++) s += ligne(15 + i * l, 15, 15 + i * l, 135);
+  for (let j = 0; j <= d; j++) s += ligne(15, 15 + j * h, 255, 15 + j * h);
+  return svg(270, 150, s, `Rectangle partagé en ${b} colonnes et ${d} lignes`);
+}
+
+// Triangle rectangle en C inscrit dans le cercle de diamètre [AB], centre O ; angle = position de C (degrés).
+export function demiCercle(noms = ["A", "B", "C", "O"], angle = 60, textes = []) {
+  const t = (angle * Math.PI) / 180, C = [130 + 90 * Math.cos(t), 120 - 90 * Math.sin(t)], g = 'font-weight="bold"';
+  const u = (P) => { const n = Math.hypot(P[0] - C[0], P[1] - C[1]); return [((P[0] - C[0]) / n) * 11, ((P[1] - C[1]) / n) * 11]; }, v = u([40, 120]), w = u([220, 120]);
+  const s = `<circle cx="130" cy="120" r="90" fill="none" stroke="${BLEU}" stroke-width="1.6"/><circle cx="130" cy="120" r="3" fill="${TRAIT}"/>` + ligne(40, 120, 220, 120, TRAIT, 2) + ligne(40, 120, ...C, TRAIT, 2) + ligne(220, 120, ...C, TRAIT, 2)
+    + `<polyline points="${r1(C[0] + v[0])},${r1(C[1] + v[1])} ${r1(C[0] + v[0] + w[0])},${r1(C[1] + v[1] + w[1])} ${r1(C[0] + w[0])},${r1(C[1] + w[1])}" fill="none" stroke="${ROUGE}" stroke-width="1.6"/>`
+    + texte(28, 125, noms[0], TRAIT, "middle", g) + texte(232, 125, noms[1], TRAIT, "middle", g) + texte(130 + 105 * Math.cos(t), 125 - 105 * Math.sin(t), noms[2], TRAIT, "middle", g) + texte(130, 138, noms[3], TRAIT, "middle", g) + textes.map(([x, y, m]) => texte(x, y, m, BLEU)).join("");
+  return svg(260, 225, s, "Triangle inscrit dans un cercle dont un côté est un diamètre");
+}
+
 // Programme par blocs (style Scratch) : lignes [retrait, genre, texte] ; genres : debut, var, si, boucle, dire, stylo, mvt, moi
 const GENRES = { debut: "#8a6400", var: "#b4532a", si: "#8a5a00", boucle: "#8a5a00", dire: "#6b46a8", stylo: "#1f7350", mvt: "#27489b", moi: "#a3315c", capteur: "#1d6a86" };
-export const blocs = (...lignes) => bloc(`<div style="display:inline-block;max-width:100%;font-size:.95rem;line-height:1.35">${lignes.map(([n, g, t]) => `<div style="margin:2px 0 2px ${n * 26}px;padding:5px 12px;border-radius:7px;width:fit-content;color:#fff;background:${GENRES[g]}">${t.replace(/</g, "&lt;")}</div>`).join("")}</div>`);
+export const blocs = (...lignes) => bloc(`<div style="display:inline-block;max-width:100%;font-size:.95rem;line-height:1.35">${lignes.map(([n, g, t]) => `<div style="margin:2px 0 2px ${n * 26}px;padding:5px 12px;border-radius:7px;width:fit-content;color:#fff;background:${GENRES[g]}">${String(t).replace(/</g, "&lt;")}</div>`).join("")}</div>`);

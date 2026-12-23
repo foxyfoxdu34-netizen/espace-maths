@@ -1,6 +1,21 @@
 // Fichier généré par contenus/generer-index.mjs : ne pas modifier à la main.
 // Chaque fichier Markdown a quatre parties : # Cours, # Exercices, # Automatismes, # Fiches méthodes.
 export const CONTENUS = {
+  "4e|nombres-et-calculs|operations-sur-les-nombres-relatifs": "contenus/4e/operations-relatifs.md",
+  "4e|nombres-et-calculs|nombres-rationnels": "contenus/4e/nombres-rationnels.md",
+  "4e|nombres-et-calculs|puissances": "contenus/4e/puissances.md",
+  "4e|nombres-et-calculs|racine-carree": "contenus/4e/racine-carree.md",
+  "4e|nombres-et-calculs|calcul-litteral-et-algebrique": "contenus/4e/calcul-litteral.md",
+  "4e|espace-et-geometrie|transformations": "contenus/4e/transformations.md",
+  "4e|espace-et-geometrie|reperage-sur-une-droite-et-dans-le-plan": "contenus/4e/reperage.md",
+  "4e|espace-et-geometrie|representation-de-l-espace": "contenus/4e/representation-espace.md",
+  "4e|espace-et-geometrie|parallelogrammes-et-translations": "contenus/4e/parallelogrammes-translations.md",
+  "4e|espace-et-geometrie|triangles": "contenus/4e/triangles.md",
+  "4e|donnees-et-probabilites|statistiques": "contenus/4e/statistiques.md",
+  "4e|donnees-et-probabilites|probabilites": "contenus/4e/probabilites.md",
+  "4e|proportionnalite-fonctions|proportionnalite": "contenus/4e/proportionnalite.md",
+  "4e|proportionnalite-fonctions|fonctions": "contenus/4e/fonctions.md",
+  "4e|pensee-informatique|la-pensee-informatique": "contenus/4e/pensee-informatique.md",
   "3e|nombres-et-calculs|nombres-rationnels": "contenus/3e/nombres-rationnels.md",
   "3e|nombres-et-calculs|puissances": "contenus/3e/puissances.md",
   "3e|nombres-et-calculs|racine-carree": "contenus/3e/racine-carree.md",

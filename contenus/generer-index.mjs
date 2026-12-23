@@ -4,6 +4,22 @@ import { writeFileSync, existsSync } from "node:fs";
 import { idNotion, PROGRAMMES } from "../notions.js";
 
 const LISTE = [
+  // Quatrième
+  ["4e", "Nombres et calculs", "Opérations sur les nombres relatifs", "4e/operations-relatifs.md"],
+  ["4e", "Nombres et calculs", "Nombres rationnels", "4e/nombres-rationnels.md"],
+  ["4e", "Nombres et calculs", "Puissances", "4e/puissances.md"],
+  ["4e", "Nombres et calculs", "Racine carrée", "4e/racine-carree.md"],
+  ["4e", "Nombres et calculs", "Calcul littéral et algébrique", "4e/calcul-litteral.md"],
+  ["4e", "Espace et géométrie", "Transformations", "4e/transformations.md"],
+  ["4e", "Espace et géométrie", "Repérage sur une droite et dans le plan", "4e/reperage.md"],
+  ["4e", "Espace et géométrie", "Représentation de l’espace", "4e/representation-espace.md"],
+  ["4e", "Espace et géométrie", "Parallélogrammes et translations", "4e/parallelogrammes-translations.md"],
+  ["4e", "Espace et géométrie", "Triangles", "4e/triangles.md"],
+  ["4e", "Données et probabilités", "Statistiques", "4e/statistiques.md"],
+  ["4e", "Données et probabilités", "Probabilités", "4e/probabilites.md"],
+  ["4e", "Proportionnalité, fonctions", "Proportionnalité", "4e/proportionnalite.md"],
+  ["4e", "Proportionnalité, fonctions", "Fonctions", "4e/fonctions.md"],
+  ["4e", "Pensée informatique", "La pensée informatique", "4e/pensee-informatique.md"],
   ["3e", "Nombres et calculs", "Nombres rationnels", "3e/nombres-rationnels.md"],
   ["3e", "Nombres et calculs", "Puissances", "3e/puissances.md"],
   ["3e", "Nombres et calculs", "Racine carrée", "3e/racine-carree.md"],
