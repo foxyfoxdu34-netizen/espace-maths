@@ -1,6 +1,6 @@
 // Banque d'exercices interactifs : Troisième, Triangles (Thalès, trigonométrie).
 import { entier, choix, nb, valeur, fraction, texFrac, arrondie, arrondi, qcm, qcmMelange, vraiFaux } from "../outils.js";
-import { comp, fiche, q, exo, schema } from "../college.js";
+import { comp, fiche, q, exo, schema } from "../college-maths.js";
 
 const competences = {
   pythagore: comp("Pythagore et droite des milieux", "1. Rappels : Pythagore et droite des milieux"),

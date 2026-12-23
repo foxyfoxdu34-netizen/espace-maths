@@ -1,6 +1,6 @@
 // Banque d'exercices interactifs : Troisième, Racine carrée.
 import { entier, choix, nb, valeur, expr, arrondie, arrondi, qcm, qcmMelange, vraiFaux } from "../outils.js";
-import { comp, fiche, q, exo, repere, COULEURS } from "../college.js";
+import { comp, fiche, q, exo, repere, COULEURS } from "../college-maths.js";
 
 const competences = {
   definition: comp("Racine carrée d'un nombre positif", "1. Racine carrée d'un nombre positif"),

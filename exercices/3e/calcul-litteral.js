@@ -1,6 +1,6 @@
 // Banque d'exercices interactifs : Troisième, Calcul littéral et algébrique.
 import { entier, entierNonNul, choix, nb, par, valeur, fraction, texFrac, expr, qcm, qcmMelange, vraiFaux } from "../outils.js";
-import { comp, fiche, q, exo, lin, linT, tri, triT, X } from "../college.js";
+import { comp, fiche, q, exo, lin, linT, tri, triT, X } from "../college-maths.js";
 
 const competences = {
   reduire: comp("Réduire et simplifier une expression", "1. Réduire et simplifier une expression"),

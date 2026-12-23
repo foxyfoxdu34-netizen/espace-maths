@@ -1,6 +1,6 @@
 // Banque d'exercices interactifs : Troisième, Probabilités.
 import { entier, choix, melanger, nb, valeur, fraction, texFrac, arrondie, arrondi, qcm, qcmMelange, vraiFaux } from "../outils.js";
-import { comp, fiche, q, exo, tableau } from "../college.js";
+import { comp, fiche, q, exo, tableau } from "../college-maths.js";
 
 const competences = {
   equiprobabilite: fiche("Calculer une probabilité en situation d'équiprobabilité", "Calculer une probabilité en situation d'équiprobabilité"),

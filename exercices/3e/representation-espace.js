@@ -1,6 +1,6 @@
 // Banque d'exercices interactifs : Troisième, Représentation de l'espace.
 import { entier, choix, nb, valeur, expr, fraction, texFrac, arrondie, arrondi, qcm, qcmMelange, vraiFaux } from "../outils.js";
-import { comp, fiche, q, exo, schema } from "../college.js";
+import { comp, fiche, q, exo, schema } from "../college-maths.js";
 
 const competences = {
   volumes: fiche("Calculer le volume d'un solide usuel", "Calculer un volume avec la bonne formule"),

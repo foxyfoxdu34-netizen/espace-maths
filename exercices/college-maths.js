@@ -24,8 +24,8 @@ const BLEU = "#27489b", ROUGE = "#b3261e", VERT = "#2e7d54", TRAIT = "#1e2333", 
 export const COULEURS = { bleu: BLEU, rouge: ROUGE, vert: VERT, noir: TRAIT };
 const r1 = (x) => Math.round(x * 10) / 10;
 const fr = (x) => String(Math.round(x * 1000) / 1000).replace(".", ",").replace("-", "−");
-const bloc = (html) => `\n\n<div class="ent-figure" style="margin:10px 0">${html}</div>\n\n`;
-const svg = (l, h, contenu, alt) => bloc(`<svg viewBox="0 0 ${r1(l)} ${r1(h)}" width="${r1(l)}" height="${r1(h)}" role="img" aria-label="${alt}" style="max-width:100%;height:auto;background:#fff;border:1px solid #e6dfd2;border-radius:10px" font-family="sans-serif" font-size="13">${contenu}</svg>`);
+const bloc = (html) => `\n\n<div class="ent-figure" style="margin:10px 0;max-width:100%;overflow-x:auto">${html}</div>\n\n`;
+const svg = (l, h, contenu, alt) => bloc(`<svg viewBox="0 0 ${r1(l)} ${r1(h)}" width="${r1(l)}" height="${r1(h)}" role="img" aria-label="${alt}" style="max-width:100%;min-width:${Math.min(Math.round(l), 430)}px;height:auto;background:#fff;border:1px solid #e6dfd2;border-radius:10px" font-family="sans-serif" font-size="13">${contenu}</svg>`);
 const ligne = (x1, y1, x2, y2, c = TRAIT, e = 1.5, plus = "") => `<line x1="${r1(x1)}" y1="${r1(y1)}" x2="${r1(x2)}" y2="${r1(y2)}" stroke="${c}" stroke-width="${e}" ${plus}/>`;
 const texte = (x, y, t, c = TRAIT, ancre = "middle", plus = "") => `<text x="${r1(x)}" y="${r1(y)}" fill="${c}" text-anchor="${ancre}" ${plus}>${t}</text>`;
 function fleche(x1, y1, x2, y2, c) {

@@ -1,6 +1,6 @@
 // Banque d'exercices interactifs : Troisième, Fonctions.
 import { entier, entierNonNul, choix, nb, par, valeur, fraction, texFrac, expr, qcm, qcmMelange, vraiFaux } from "../outils.js";
-import { comp, fiche, q, exo, tableau, repere, lin, linT, COULEURS, X } from "../college.js";
+import { comp, fiche, q, exo, tableau, repere, lin, linT, COULEURS, X } from "../college-maths.js";
 
 const competences = {
   vocabulaire: comp("Vocabulaire : image, antécédent", "1. Notion de fonction, image et antécédent"),

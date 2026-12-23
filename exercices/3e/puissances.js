@@ -1,6 +1,6 @@
 // Banque d'exercices interactifs : Troisième, Puissances.
 import { entier, choix, nb, valeur, fraction, texFrac, qcmMelange, qcm, vraiFaux } from "../outils.js";
-import { comp, fiche, q, exo } from "../college.js";
+import { comp, fiche, q, exo } from "../college-maths.js";
 
 const competences = {
   positif: comp("Puissances d'exposant positif", "1. Puissances d'exposant positif"),

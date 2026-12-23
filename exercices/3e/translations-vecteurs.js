@@ -1,6 +1,6 @@
 // Banque d'exercices interactifs : Troisième, Translations et vecteurs (sans coordonnées de vecteurs).
 import { entier, entierNonNul, choix, melanger, valeur, qcm, qcmMelange, vraiFaux } from "../outils.js";
-import { comp, fiche, q, exo, repere, schema } from "../college.js";
+import { comp, fiche, q, exo, repere, schema } from "../college-maths.js";
 
 const competences = {
   translation: comp("Reconnaître et décrire une translation", "1. Translation"),
@@ -35,7 +35,7 @@ const PAVE = [["A", "B", "C", "D"], ["E", "F", "G", "H"], ["I", "J", "K", "L"]];
 const pavage = () => {
   const pts = {}, seg = [];
   PAVE.forEach((l, i) => l.forEach((n, j) => { pts[n] = [60 + j * 80 - i * 24, i * 62]; if (j) seg.push(l[j - 1] + n); if (i) seg.push(PAVE[i - 1][j] + n); }));
-  const t = Object.entries(pts).map(([n, [x, y]]) => [x + 11, y - 7, n]);
+  const t = Object.entries(pts).map(([n, [x, y]]) => [x - 7, y - 7, n]);
   return schema({ points: pts, segments: seg, noms: false, textes: t, alt: "Pavage formé de six parallélogrammes identiques" });
 };
 const nom = (i, j) => PAVE[i][j];

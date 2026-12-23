@@ -1,6 +1,6 @@
 // Banque d'exercices interactifs : Troisième, Nombres rationnels.
 import { entier, choix, nb, pgcd, frac, texFrac, valeur, fraction, qcmMelange, vraiFaux } from "../outils.js";
-import { comp, fiche, q, exo, ouiNon } from "../college.js";
+import { comp, fiche, q, exo, ouiNon } from "../college-maths.js";
 
 const competences = {
   egalite: comp("Reconnaître et compléter des fractions égales", "1. Nombres rationnels et égalité de fractions"),

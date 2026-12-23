@@ -1,6 +1,6 @@
 // Banque d'exercices interactifs : Troisième, Multiples et diviseurs.
 import { entier, choix, pgcd, valeur, qcm, qcmMelange, vraiFaux } from "../outils.js";
-import { comp, fiche, q, exo, ouiNon } from "../college.js";
+import { comp, fiche, q, exo, ouiNon } from "../college-maths.js";
 
 const competences = {
   division: comp("Division euclidienne, multiples et diviseurs", "1. Division euclidienne, multiples et diviseurs"),

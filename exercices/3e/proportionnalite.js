@@ -1,6 +1,6 @@
 // Banque d'exercices interactifs : Troisième, Proportionnalité.
 import { entier, choix, nb, pgcd, valeur, fraction, texFrac, expr, arrondie, arrondi, qcm, qcmMelange, vraiFaux } from "../outils.js";
-import { comp, fiche, q, exo, tableau, repere, ouiNon, X } from "../college.js";
+import { comp, fiche, q, exo, tableau, repere, ouiNon, X } from "../college-maths.js";
 
 const competences = {
   reconnaitre: comp("Reconnaître et utiliser la proportionnalité", "1. Reconnaître et utiliser la proportionnalité"),

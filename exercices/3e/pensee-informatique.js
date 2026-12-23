@@ -1,6 +1,6 @@
 // Banque d'exercices interactifs : Troisième, La pensée informatique (programmes par blocs).
 import { entier, choix, nb, valeur, qcm, qcmMelange, vraiFaux } from "../outils.js";
-import { comp, fiche, q, exo, ouiNon, blocs } from "../college.js";
+import { comp, fiche, q, exo, ouiNon, blocs } from "../college-maths.js";
 
 const competences = {
   variables: comp("Variables et affectations", "1. Variables et affectations"),

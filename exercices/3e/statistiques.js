@@ -1,7 +1,7 @@
 // Banque d'exercices interactifs : Troisième, Statistiques.
 // Q1 (Q3) : plus petite valeur telle qu'au moins 25 % (75 %) des données lui soient inférieures ou égales.
 import { entier, choix, melanger, nb, valeur, fraction, texFrac, arrondie, arrondi, qcm, qcmMelange, vraiFaux } from "../outils.js";
-import { comp, fiche, q, exo, tableau, barres, boites } from "../college.js";
+import { comp, fiche, q, exo, tableau, barres, boites } from "../college-maths.js";
 
 const competences = {
   effectifs: comp("Effectifs, fréquences, effectifs cumulés croissants", "1. Effectifs, fréquences et effectifs cumulés croissants"),

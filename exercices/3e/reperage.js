@@ -1,6 +1,6 @@
 // Banque d'exercices interactifs : Troisième, Repérage sur une droite et dans le plan.
 import { entier, entierNonNul, choix, nb, par, valeur, fraction, expr, arrondie, arrondi, qcm, qcmMelange, vraiFaux } from "../outils.js";
-import { comp, fiche, q, exo, repere, droiteGraduee } from "../college.js";
+import { comp, fiche, q, exo, repere, droiteGraduee } from "../college-maths.js";
 
 const competences = {
   abscisse: fiche("Lire l'abscisse d'un point sur une droite graduée", "Lire l'abscisse d'un point"),
