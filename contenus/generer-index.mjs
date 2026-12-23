@@ -4,6 +4,20 @@ import { writeFileSync, existsSync } from "node:fs";
 import { idNotion, PROGRAMMES } from "../notions.js";
 
 const LISTE = [
+  ["3e", "Nombres et calculs", "Nombres rationnels", "3e/nombres-rationnels.md"],
+  ["3e", "Nombres et calculs", "Puissances", "3e/puissances.md"],
+  ["3e", "Nombres et calculs", "Racine carrée", "3e/racine-carree.md"],
+  ["3e", "Nombres et calculs", "Multiples et diviseurs", "3e/multiples-diviseurs.md"],
+  ["3e", "Nombres et calculs", "Calcul littéral et algébrique", "3e/calcul-litteral.md"],
+  ["3e", "Espace et géométrie", "Repérage sur une droite et dans le plan", "3e/reperage.md"],
+  ["3e", "Espace et géométrie", "Représentation de l’espace", "3e/representation-espace.md"],
+  ["3e", "Espace et géométrie", "Triangles", "3e/triangles.md"],
+  ["3e", "Espace et géométrie", "Translations et vecteurs", "3e/translations-vecteurs.md"],
+  ["3e", "Données et probabilités", "Statistiques", "3e/statistiques.md"],
+  ["3e", "Données et probabilités", "Probabilités", "3e/probabilites.md"],
+  ["3e", "Proportionnalité, fonctions", "Proportionnalité", "3e/proportionnalite.md"],
+  ["3e", "Proportionnalité, fonctions", "Fonctions", "3e/fonctions.md"],
+  ["3e", "Pensée informatique", "La pensée informatique", "3e/pensee-informatique.md"],
   ["2nde", "Nombres et calculs", "Manipuler les nombres réels", "2nde/nombres-reels.md"],
   ["2nde", "Nombres et calculs", "Multiples, diviseurs et nombres premiers", "2nde/multiples-diviseurs.md"],
   ["2nde", "Nombres et calculs", "Calcul littéral", "2nde/calcul-litteral.md"],

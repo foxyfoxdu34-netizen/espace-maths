@@ -1,6 +1,20 @@
 // Fichier généré par contenus/generer-index.mjs : ne pas modifier à la main.
 // Chaque fichier Markdown a quatre parties : # Cours, # Exercices, # Automatismes, # Fiches méthodes.
 export const CONTENUS = {
+  "3e|nombres-et-calculs|nombres-rationnels": "contenus/3e/nombres-rationnels.md",
+  "3e|nombres-et-calculs|puissances": "contenus/3e/puissances.md",
+  "3e|nombres-et-calculs|racine-carree": "contenus/3e/racine-carree.md",
+  "3e|nombres-et-calculs|multiples-et-diviseurs": "contenus/3e/multiples-diviseurs.md",
+  "3e|nombres-et-calculs|calcul-litteral-et-algebrique": "contenus/3e/calcul-litteral.md",
+  "3e|espace-et-geometrie|reperage-sur-une-droite-et-dans-le-plan": "contenus/3e/reperage.md",
+  "3e|espace-et-geometrie|representation-de-l-espace": "contenus/3e/representation-espace.md",
+  "3e|espace-et-geometrie|triangles": "contenus/3e/triangles.md",
+  "3e|espace-et-geometrie|translations-et-vecteurs": "contenus/3e/translations-vecteurs.md",
+  "3e|donnees-et-probabilites|statistiques": "contenus/3e/statistiques.md",
+  "3e|donnees-et-probabilites|probabilites": "contenus/3e/probabilites.md",
+  "3e|proportionnalite-fonctions|proportionnalite": "contenus/3e/proportionnalite.md",
+  "3e|proportionnalite-fonctions|fonctions": "contenus/3e/fonctions.md",
+  "3e|pensee-informatique|la-pensee-informatique": "contenus/3e/pensee-informatique.md",
   "2nde|nombres-et-calculs|manipuler-les-nombres-reels": "contenus/2nde/nombres-reels.md",
   "2nde|nombres-et-calculs|multiples-diviseurs-et-nombres-premiers": "contenus/2nde/multiples-diviseurs.md",
   "2nde|nombres-et-calculs|calcul-litteral": "contenus/2nde/calcul-litteral.md",
