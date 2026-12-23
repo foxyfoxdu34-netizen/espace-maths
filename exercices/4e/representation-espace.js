@@ -12,7 +12,7 @@ const competences = {
 };
 const PI = Math.PI;
 // Réponse exacte (p/q)π
-const enPi = (p, d = 1) => { const t = texFrac(p, d); return expr(`(${p})/(${d})*pi`, t === "1" ? "\\pi" : `${t}\\pi`); };
+const enPi = (p, d = 1) => { const t = texFrac(p, d); return expr(`${p / d}*pi`, t === "1" ? "\\pi" : `${t}\\pi`); };
 const NOTE = "\n\n*Le dessin n'est pas à l'échelle.*";
 const BASES = [["triangulaire", 3], ["carrée", 4], ["pentagonale", 5], ["hexagonale", 6], ["octogonale", 8]];
 
