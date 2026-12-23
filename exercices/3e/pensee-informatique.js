@@ -170,7 +170,7 @@ const exercices = [
     return [`On étudie ce programme.${blocs(DEBUT, mettre("n", n), mettre("d", 1), mettre("c", 0), repeter("n"), si("(reste de n divisé par d) = 0", 1), ajouter("c", 1, 2), ajouter("d", 1, 1), dire("c"))}`, [
       q("Quelle est la valeur de $d$ au dernier passage dans la boucle, au moment du test ?", valeur(n), "suivre", `$d$ prend les valeurs $1, 2, \\dots, ${n}$.`),
       q("Que compte la variable $c$ ?", qcmMelange("le nombre de diviseurs positifs de $n$", "le nombre de multiples de $n$", "la somme des diviseurs de $n$"), "ecrire", "Le reste est nul quand $d$ divise $n$."),
-      q("Quel nombre le lutin dit-il ?", valeur(D.length), "suivre", `Les diviseurs de $${n}$ sont $${D.join(" ; ")}$ : il y en a $${D.length}$.`),
+      q("Quel nombre le lutin dit-il ?", valeur(D.length), "suivre", `Les diviseurs de $${n}$ sont ${D.map((x) => `$${x}$`).join(" ; ")} : il y en a $${D.length}$.`),
       q("Quel test sur $c$ permet de savoir si $n$ est un nombre premier ?", qcmMelange("$c = 2$", "$c = 1$", "$c = n$"), "ecrire", "Un nombre premier a exactement deux diviseurs positifs : $1$ et lui-même."),
     ]];
   }),

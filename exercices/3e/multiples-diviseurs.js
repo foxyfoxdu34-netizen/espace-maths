@@ -73,7 +73,7 @@ const automatismes = [
   },
   () => {
     const n = choix([12, 16, 18, 20, 24, 28, 30, 36, 40, 42]), d = diviseurs(n);
-    return q(`Combien $${n}$ a-t-il de diviseurs positifs ?`, valeur(d.length), "division", `Ce sont $${d.join(" ; ")}$ : il y en a $${d.length}$.`);
+    return q(`Combien $${n}$ a-t-il de diviseurs positifs ?`, valeur(d.length), "division", `Ce sont ${d.map((x) => `$${x}$`).join(" ; ")} : il y en a $${d.length}$.`);
   },
   () => {
     const [e, v, c, k] = choix([

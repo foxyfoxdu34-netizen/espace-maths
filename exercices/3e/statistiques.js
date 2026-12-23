@@ -19,7 +19,7 @@ const trier = (t) => [...t].sort((a, b) => a - b);
 const mediane = (t) => { const s = trier(t), n = s.length; return n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2; };
 const rang = (n, p) => Math.ceil((n * p) / 4);
 const quartile = (t, p) => trier(t)[rang(t.length, p) - 1];
-const liste = (t) => `$${t.map((x) => nb(x)).join("\\ ;\\ ")}$`;
+const liste = (t) => t.map((x) => `$${nb(x)}$`).join(" ; ");
 const tirage = (n, a, b) => Array.from({ length: n }, () => entier(a, b));
 const deplier = (v, e) => v.flatMap((x, i) => Array(e[i]).fill(x));
 const cumuls = (e) => e.map((_, i) => somme(e.slice(0, i + 1)));
@@ -60,7 +60,7 @@ const automatismes = [
   },
   () => {
     const v = [8, 10, 12, 15], e = v.map(() => entier(1, 6)), d = deplier(v, e), m = somme(d) / d.length;
-    return q(`Moyenne des notes, arrondie au dixième :${tableau(["Note", ...m$(v)], ["Effectif", ...m$(e)])}`, arrondie(m, 1), "moyenne", `$\\dfrac{${v.map((x, i) => `${x} \\times ${e[i]}`).join(" + ")}}{${d.length}} = \\dfrac{${somme(d)}}{${d.length}} \\approx ${arrondi(m, 1)}$.`);
+    return q(`Moyenne des notes, arrondie au dixième :${tableau(["Note", ...m$(v)], ["Effectif", ...m$(e)])}`, arrondie(m, 1), "moyenne", `Somme des notes : $${v.map((x, i) => `${x} \\times ${e[i]}`).join(" + ")} = ${somme(d)}$. Moyenne : $\\dfrac{${somme(d)}}{${d.length}} \\approx ${arrondi(m, 1)}$.`);
   },
   () => {
     const v = boiteAlea(), i = entier(0, 4), noms = ["le minimum", "le premier quartile", "la médiane", "le troisième quartile", "le maximum"];
