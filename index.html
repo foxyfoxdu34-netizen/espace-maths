@@ -228,6 +228,25 @@
   .contenu .ent-suivi td { text-align:left; padding:5px 10px; }
   .ent-barre { display:inline-block; width:100px; height:10px; border-radius:5px; background:linear-gradient(to right, var(--ok) var(--p), #e6e0d4 var(--p)); }
   .separateur-statique { margin-top:8px; }
+
+  /* Lecture vocale */
+  button.ecouter { display:inline-grid; place-items:center; width:32px; height:32px; padding:0; margin:-6px 0 -6px 8px; border-radius:50%; background:var(--accent-clair); color:var(--accent); vertical-align:middle; }
+  button.ecouter:hover, button.ecouter.en-lecture { background:var(--accent); color:#fff; }
+  .contenu details > button.ecouter { float:right; margin:0 0 4px 8px; }
+  .contenu details:not([open]) > button.ecouter { display:none; }
+  .contenu .lecture-active { background:#fff3cd; border-radius:8px; box-shadow:0 0 0 4px #fff3cd; }
+  .contenu tr.lecture-active > * { background:#fff3cd; }
+  .contenu .ent-choix button.lecture-active { background:#fff3cd; color:var(--texte); }
+  .lecteur { position:fixed; z-index:110; left:50%; bottom:max(14px, env(safe-area-inset-bottom)); transform:translateX(-50%); width:max-content; max-width:calc(100vw - 20px); background:var(--carte); border:1px solid var(--ligne-forte); border-radius:18px; padding:8px 10px; box-shadow:0 6px 28px rgba(30,35,51,.22); }
+  .lecteur-commandes { display:flex; align-items:center; gap:6px; }
+  .lecteur button { display:grid; place-items:center; flex:none; width:40px; height:40px; padding:0; border-radius:50%; background:transparent; color:var(--accent); }
+  .lecteur button:hover { background:var(--accent-clair); }
+  .lecteur button.lecteur-principal { background:var(--accent); color:#fff; }
+  .lecteur button.lecteur-principal:hover { background:var(--accent-fonce); }
+  .lecteur select { width:auto; max-width:150px; padding:7px 8px; font-size:.9rem; }
+  .lecteur-message { margin:6px 6px 2px; font-size:.88rem; color:var(--erreur); max-width:420px; }
+  .lecteur-message:empty { display:none; }
+  body.lecture-ouverte main { padding-bottom:140px; }
   [hidden] { display:none !important; }
   @media (max-width:600px) {
     .ligne, .deux { grid-template-columns:1fr; }
@@ -237,9 +256,11 @@
     .marque-nom small { display:none; }
     .contenu h2 { font-size:1.3rem; }
     .entrainement { padding:16px 14px; }
+    .lecteur-commandes { gap:3px; }
+    .lecteur select { max-width:27vw; padding:7px 4px; font-size:.82rem; }
   }
   @media print {
-    .barre-site, .retour, .onglets, button { display:none !important; }
+    .barre-site, .retour, .onglets, .lecteur, button { display:none !important; }
     body { background:#fff; }
     .carte { box-shadow:none; border:0; padding:0; }
   }
@@ -450,10 +471,12 @@ const ESSAI = new URLSearchParams(location.search).has("essai") || !SUPABASE_URL
 
 // Version des listes : à changer à chaque modification de notions.js, contenus/index.js
 // ou exercices/index.js, pour que les navigateurs ne gardent pas une ancienne copie en cache.
-const V = "2026-12-24p";
+const V = "2026-12-24v";
 const { MATIERES, PROGRAMMES, NIVEAUX_PRIMAIRE, idNotion, STATUTS } = await import(`./notions.js?v=${V}`);
 const { CONTENUS } = await import(`./contenus/index.js?v=${V}`);
 const { BANQUES } = await import(`./exercices/index.js?v=${V}`);
+// Lecture vocale : facultative, le site fonctionne sans elle.
+import("./vocal/lecture.js").then((m) => m.installer(document.getElementById("notion-contenu"))).catch(() => {});
 
 const CLASSES = ["Primaire","6e","5e","4e","3e","2nde","1re","Tle"];
 const $ = (id) => document.getElementById(id);
