@@ -105,6 +105,31 @@ export const NOTIONS = {
 // Clé de classe dans les listes de contenus et d'exercices : "PC-" + classe (ex. "PC-Tle", "PC-1re", "PC-2nde"),
 // dossiers contenus/PC-Tle/, exercices/PC-Tle/, contenus/PC-1re/, exercices/PC-1re/. Mêmes règles : ne pas renommer une notion.
 export const NOTIONS_PC = {
+  // Fichiers des notions de 6e : contenus/PC-6e/<slug>.md et exercices/PC-6e/<slug>.js
+  // Partie physique-chimie du programme de sciences et technologie du cycle 3 (attendus de fin de 6e), sans le vivant ni la technologie.
+  //   Les matériaux et leurs propriétés → materiaux
+  //   États de la matière et température → etats-temperature
+  //   Mesurer une masse et un volume → masse-volume
+  //   Comparer des matières : masse et volume → comparer-matieres
+  //   Séparer les constituants d’un mélange → melanges-separation
+  //   Dissoudre un solide dans l’eau → dissolution-saturation
+  //   L’air et l’effet de serre → air-effet-serre
+  //   Les transformations chimiques → transformations-chimiques
+  //   Produits dangereux et sécurité → securite-chimie
+  //   Mouvement et vitesse → mouvement-vitesse
+  //   La Terre et les planètes → terre-planetes
+  //   Les formes d’énergie et leurs conversions → formes-energie
+  //   Les ressources en énergie → ressources-energie
+  //   Lumière, ombres et phases de la Lune → lumiere-ombres
+  //   Le jour, la nuit et les saisons → jour-nuit-saisons
+  //   Le circuit électrique à une boucle → circuit-boucle
+  //   Les signaux pour transmettre une information → signaux-information
+  "6e": [
+    ["Matière et mélanges", ["Les matériaux et leurs propriétés", "États de la matière et température", "Mesurer une masse et un volume", "Comparer des matières : masse et volume", "Séparer les constituants d’un mélange", "Dissoudre un solide dans l’eau", "L’air et l’effet de serre", "Les transformations chimiques", "Produits dangereux et sécurité"]],
+    ["Mouvement et planètes", ["Mouvement et vitesse", "La Terre et les planètes"]],
+    ["L’énergie", ["Les formes d’énergie et leurs conversions", "Les ressources en énergie"]],
+    ["Lumière, électricité et information", ["Lumière, ombres et phases de la Lune", "Le jour, la nuit et les saisons", "Le circuit électrique à une boucle", "Les signaux pour transmettre une information"]],
+  ],
   // Fichiers des notions de 5e : contenus/PC-5e/<slug>.md et exercices/PC-5e/<slug>.js
   // Répartition du cycle 4 : notions abordées dès la 5e, sans masse volumique, équations de réaction, forces ni lois de l’électricité (4e et 3e).
   //   Les états de la matière → etats-matiere
