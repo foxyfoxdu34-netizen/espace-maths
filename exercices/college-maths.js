@@ -142,14 +142,18 @@ export function empilement(hauteurs) {
 // Schéma (pas à l'échelle) : points { A: [x, y] } en pixels, segments ["AB", …], droits [["A", "B", "C"]] = angle droit en B,
 // textes [[x, y, "5 cm"]], codes [["AB", 2]] = deux petits traits sur [AB] (longueurs égales),
 // arcs [["A", "B", "C", "50°"]] = angle marqué en B. Les noms des points sont écrits du côté opposé au centre de la figure,
-// sauf décalage choisi dans places { O: [dx, dy] }. cercles [["O", rayon en pixels]] = cercles de centre donné.
-export function schema({ points, segments, droits = [], textes = [], codes = [], arcs = [], cercles = [], places = {}, noms = true, alt = "Figure à main levée" }) {
+// sauf décalage choisi dans places { O: [dx, dy] }. cercles [["O", rayon en pixels]] = cercles de centre donné ;
+// demis [["A", "B"]] = demi-cercle de diamètre [AB] tracé dans le sens des aiguilles d'une montre de A à B ; pointilles ["AB"].
+export function schema({ points, segments, droits = [], textes = [], codes = [], arcs = [], cercles = [], demis = [], pointilles = [], places = {}, noms = true, alt = "Figure à main levée" }) {
   const P = Object.entries(points), xs = P.map(([, p]) => p[0]), ys = P.map(([, p]) => p[1]);
   const cx = xs.reduce((a, b) => a + b) / P.length, cy = ys.reduce((a, b) => a + b) / P.length;
+  for (const [a, b] of demis) { const [p, q] = [points[a], points[b]], m = [(p[0] + q[0]) / 2 + (q[1] - p[1]) / 2, (p[1] + q[1]) / 2 - (q[0] - p[0]) / 2]; xs.push(m[0]); ys.push(m[1]); }
   for (const [o, r] of cercles) { xs.push(points[o][0] - r, points[o][0] + r); ys.push(points[o][1] - r, points[o][1] + r); }
   const dx = 34 - Math.min(...xs), dy = 28 - Math.min(...ys);
   let s = "";
   for (const [o, r] of cercles) s += `<circle cx="${points[o][0]}" cy="${points[o][1]}" r="${r}" fill="none" stroke="${BLEU}" stroke-width="2"/><circle cx="${points[o][0]}" cy="${points[o][1]}" r="2.6" fill="${TRAIT}"/>`;
+  for (const [a, b] of demis) { const [p, q] = [points[a], points[b]], r = r1(Math.hypot(q[0] - p[0], q[1] - p[1]) / 2); s += `<path d="M ${p.map(r1).join(" ")} A ${r} ${r} 0 0 1 ${q.map(r1).join(" ")}" fill="none" stroke="${TRAIT}" stroke-width="2"/>`; }
+  for (const g of pointilles) s += ligne(...points[g[0]], ...points[g[1]], "#676b78", 1.4, 'stroke-dasharray="5 4"');
   for (const g of segments) { const [p, r] = [points[g[0]], points[g[1]]]; s += ligne(p[0], p[1], r[0], r[1], TRAIT, 2); }
   for (const [a, b, c] of droits) {
     const o = points[b], v = (t) => { const d = [points[t][0] - o[0], points[t][1] - o[1]], n = Math.hypot(...d); return [(d[0] / n) * 12, (d[1] / n) * 12]; }, u = v(a), w = v(c);
@@ -197,9 +201,9 @@ export function solide(genre, t = {}) {
 export function camembert(parts, legende = (n) => n) {
   const total = parts.reduce((s, [, e]) => s + e, 0), C = [BLEU, "#c98a1b", VERT, ROUGE, "#6b46a8", "#1d6a86"];
   let a = -Math.PI / 2, s = "";
-  parts.forEach(([n, e], i) => {
+  parts.forEach(([n, e, c = C[i]], i) => {
     const b = a + (2 * Math.PI * e) / total, P = (x) => `${r1(95 + 80 * Math.cos(x))} ${r1(95 + 80 * Math.sin(x))}`;
-    s += `<path d="M 95 95 L ${P(a)} A 80 80 0 ${b - a > Math.PI ? 1 : 0} 1 ${P(b)} Z" fill="${C[i]}" stroke="#fff" stroke-width="2"/><rect x="200" y="${24 + i * 26}" width="14" height="14" fill="${C[i]}"/>` + texte(222, 36 + i * 26, legende(n, e), TRAIT, "start");
+    s += `<path d="M 95 95 L ${P(a)} A 80 80 0 ${b - a > Math.PI ? 1 : 0} 1 ${P(b)} Z" fill="${c}" stroke="#fff" stroke-width="2"/><rect x="200" y="${24 + i * 26}" width="14" height="14" fill="${c}"/>` + texte(222, 36 + i * 26, legende(n, e), TRAIT, "start");
     a = b;
   });
   return svg(360, 190, s, "Diagramme circulaire");
