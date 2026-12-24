@@ -63,7 +63,7 @@ export const U = {
   kg: rm("kg"), g: rm("g"), t: rm("t"), L: rm("L"), mL: rm("mL"), cm3: rm("cm^3"), m3: rm("m^3"),
   gcm3: rm("g/cm^3"), kgm3: rm("kg/m^3"), gL: rm("g/L"), mps: rm("m/s"), kmh: rm("km/h"), kms: rm("km/s"),
   N: rm("N"), Nkg: rm("N/kg"), J: rm("J"), kJ: rm("kJ"), W: rm("W"), kW: rm("kW"), Wh: rm("Wh"), kWh: rm("kWh"), MW: rm("MW"),
-  C: "\\mathrm{^\\circ C}", mg: rm("mg"), V: rm("V"), A: rm("A"), mA: rm("mA"), ohm: "\\Omega", Hz: rm("Hz"), kHz: rm("kHz"), dB: rm("dB"), eur: "\\text{€}", pc: "\\%",
+  C: "\\mathrm{^\\circ C}", cL: rm("cL"), dL: rm("dL"), dm3: rm("dm^3"), q: rm("q"), cms: rm("cm/s"), jours: "\\text{jours}", mg: rm("mg"), V: rm("V"), A: rm("A"), mA: rm("mA"), ohm: "\\Omega", Hz: rm("Hz"), kHz: rm("kHz"), dB: rm("dB"), eur: "\\text{€}", pc: "\\%",
 };
 
 export const touchesCollege = [
