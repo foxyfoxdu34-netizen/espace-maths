@@ -285,6 +285,8 @@ const el = (tag, cls, texte) => {
 };
 
 // options : { mode: "Exercices" | "Automatismes", chemin, rendre, revoir(partie, titre), cleSuivi,
+//             niveaux facultatif : niveaux du primaire débloqués pour l'élève,
+//             peutRevoir(partie, titre) facultatif : ce passage est-il visible pour l'élève ?
 //             enregistrer(resultat) facultatif : envoie le bilan en ligne (compte élève) }
 export async function monterEntrainement(boite, options) {
   const { mode, rendre, revoir, cleSuivi, enregistrer } = options;
@@ -303,7 +305,8 @@ export async function monterEntrainement(boite, options) {
   boite.append(entete, zone);
 
   // Primaire : chaque modèle porte sa classe (CP à CM2) ; on choisit la classe au lieu de la difficulté.
-  const modeles = mode === "Automatismes" ? banque.automatismes : banque.exercices;
+  const modeles = (mode === "Automatismes" ? banque.automatismes : banque.exercices)
+    .filter((m) => !m.classe || !options.niveaux || options.niveaux.includes(m.classe));
   const classes = ["CP", "CE1", "CE2", "CM1", "CM2"].filter((c) => modeles.some((m) => m.classe === c));
   let classe = null;
   try { classe = localStorage.getItem("niveau-primaire"); } catch {}
@@ -311,7 +314,8 @@ export async function monterEntrainement(boite, options) {
   const pastille = (c) => { const p = el("span", `niveau-classe niveau-${c}`, c); p.title = `Niveau ${c}`; return p; };
 
   let niveau = 0;
-  if (classes.length) {
+  if (classes.length === 1) classe = classes[0];
+  else if (classes.length) {
     const groupe = el("div", "ent-niveaux");
     groupe.setAttribute("role", "radiogroup");
     groupe.setAttribute("aria-label", "Niveau");
@@ -494,7 +498,7 @@ export async function monterEntrainement(boite, options) {
         const info = comp(c);
         const li = el("li");
         li.append(el("span", "", info.libelle + " "));
-        if (info.partie) {
+        if (info.partie && (!options.peutRevoir || options.peutRevoir(info.partie, info.titre))) {
           const b = el("button", "lien", info.partie === "Cours" ? "→ revoir le cours" : "→ fiche méthode");
           b.type = "button";
           b.addEventListener("click", () => revoir(info.partie, info.titre));

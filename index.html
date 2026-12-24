@@ -142,6 +142,9 @@
   .notion a.lien-notion { color:var(--accent); text-decoration:none; font-weight:500; }
   .notion a.lien-notion:hover { text-decoration:underline; text-underline-offset:3px; }
   .choix-matieres { display:flex; flex-wrap:wrap; align-items:center; gap:8px 18px; margin:0 0 14px; color:var(--doux); font-size:.95rem; }
+  #choix-niveaux { gap:8px; }
+  #choix-niveaux button { background:#fff; color:var(--doux); border:1px solid var(--ligne-forte); border-radius:999px; padding:6px 14px; font-size:.88rem; font-weight:600; min-height:38px; }
+  #choix-niveaux button[aria-pressed="true"] { background:var(--n, var(--accent)); border-color:transparent; color:#fff; }
   .onglets-matiere { margin-bottom:16px; }
   .matiere-tag { font-size:.72rem; font-weight:600; color:var(--accent); background:var(--accent-clair); border-radius:999px; padding:2px 9px; }
   .matiere-tag + .matiere-tag, .matiere-tag:last-of-type:not(:first-of-type) { color:var(--pc); background:var(--pc-clair); }
@@ -373,6 +376,7 @@
         <label class="option"><input type="checkbox" name="matiere" value="maths"> Maths</label>
         <label class="option"><input type="checkbox" name="matiere" value="pc"> Physique-chimie</label>
       </div>
+      <div class="choix-matieres" id="choix-niveaux" role="group" aria-label="Niveaux débloqués" hidden></div>
       <div class="onglets onglets-matiere" role="tablist" id="onglets-matiere" hidden></div>
       <div class="barre" id="barre-notions"></div>
       <p class="legende" id="legende-notions"></p>
@@ -471,9 +475,9 @@ const ESSAI = new URLSearchParams(location.search).has("essai") || !SUPABASE_URL
 
 // Version des listes : à changer à chaque modification de notions.js, contenus/index.js
 // ou exercices/index.js, pour que les navigateurs ne gardent pas une ancienne copie en cache.
-const V = "2026-12-24v";
-const { MATIERES, PROGRAMMES, NIVEAUX_PRIMAIRE, idNotion, STATUTS } = await import(`./notions.js?v=${V}`);
-const { CONTENUS } = await import(`./contenus/index.js?v=${V}`);
+const V = "2026-12-24w";
+const { MATIERES, PROGRAMMES, NIVEAUX_PRIMAIRE, niveauxDePastille, idNotion, STATUTS } = await import(`./notions.js?v=${V}`);
+const { CONTENUS, NIVEAUX } = await import(`./contenus/index.js?v=${V}`);
 const { BANQUES } = await import(`./exercices/index.js?v=${V}`);
 // Lecture vocale : facultative, le site fonctionne sans elle.
 import("./vocal/lecture.js").then((m) => m.installer(document.getElementById("notion-contenu"))).catch(() => {});
@@ -498,6 +502,7 @@ async function creerDonnees() {
       async majObjectifs(id, objectifs) { ok(await sb.from("eleves").update({ objectifs }).eq("id", id)); },
       async majExpertes(id, maths_expertes) { ok(await sb.from("eleves").update({ maths_expertes }).eq("id", id)); },
       async majMatieres(id, matieres) { ok(await sb.from("eleves").update({ matieres }).eq("id", id)); },
+      async majNiveaux(id, niveaux) { ok(await sb.from("eleves").update({ niveaux }).eq("id", id)); },
       async majAcces(id, email_acces) { ok(await sb.from("eleves").update({ email_acces }).eq("id", id)); },
       // Côté élève : uniquement via des fonctions qui ne renvoient que ce qu'il peut voir
       async maFiche() { return ok(await sb.rpc("ma_fiche"))[0] ?? null; },
@@ -543,11 +548,12 @@ async function creerDonnees() {
     async majObjectifs(id, objectifs) { ecrire(E, lire(E, []).map((e) => e.id === id ? { ...e, objectifs } : e)); },
     async majExpertes(id, maths_expertes) { ecrire(E, lire(E, []).map((e) => e.id === id ? { ...e, maths_expertes } : e)); },
     async majMatieres(id, matieres) { ecrire(E, lire(E, []).map((e) => e.id === id ? { ...e, matieres } : e)); },
+    async majNiveaux(id, niveaux) { ecrire(E, lire(E, []).map((e) => e.id === id ? { ...e, niveaux } : e)); },
     async majAcces(id, email_acces) { ecrire(E, lire(E, []).map((e) => e.id === id ? { ...e, email_acces } : e)); },
     async maFiche() {
       const email = (lire("essai-user", null)?.email ?? "").toLowerCase();
       const e = lire(E, []).find((x) => x.email_acces && x.email_acces.toLowerCase() === email);
-      return e ? { id: e.id, prenom: e.prenom, nom: e.nom, classe: e.classe, maths_expertes: e.maths_expertes, matieres: e.matieres } : null;
+      return e ? { id: e.id, prenom: e.prenom, nom: e.nom, classe: e.classe, maths_expertes: e.maths_expertes, matieres: e.matieres, niveaux: e.niveaux } : null;
     },
     async mesSeances() {
       const moi = await this.maFiche();
@@ -668,7 +674,7 @@ let eleveCourant = null;
 
 // Les éléments réservés à la prof sont masqués dans l'espace élève
 function modeFiche(eleve) {
-  for (const id of ["form-objectifs", "form-acces", "form-seance", "option-expertes", "choix-matieres"]) $(id).hidden = eleve;
+  for (const id of ["form-objectifs", "form-acces", "form-seance", "option-expertes", "choix-matieres", "choix-niveaux"]) $(id).hidden = eleve;
   document.querySelector("#vue-fiche .retour").hidden = eleve;
   $("carte-a-faire").hidden = true;
 }
@@ -725,9 +731,61 @@ function matiereAffichee(e) {
 // Clé du programme affiché (ex. "Tle" en maths, "PC-Tle" en physique-chimie), utilisée par idNotion
 function cleDe(e) { return MATIERES[matiereAffichee(e)].cle(e.classe); }
 
-// Domaines suivis par l'élève dans la matière affichée : les maths expertes seulement si la case est cochée
+// Niveaux du primaire débloqués pour l'élève (null hors du primaire). Tant que rien n'est choisi :
+// tous les niveaux pour la classe « Primaire », ou celui de l'élève s'il est inscrit en CP … CM2.
+function niveauxDe(e) {
+  if (!e || (e.classe !== "Primaire" && !NIVEAUX_PRIMAIRE.includes(e.classe))) return null;
+  if (e.niveaux?.length) return NIVEAUX_PRIMAIRE.filter((n) => e.niveaux.includes(n));
+  return e.classe === "Primaire" ? NIVEAUX_PRIMAIRE : [e.classe];
+}
+// Une notion est visible si elle traite au moins un des niveaux débloqués
+function notionVisible(id, niveaux) {
+  return !niveaux || !NIVEAUX[id] || NIVEAUX[id].some((n) => niveaux.includes(n));
+}
+
+// Domaines suivis par l'élève dans la matière affichée : les maths expertes seulement si la case est cochée,
+// et au primaire les notions des niveaux débloqués
 function domainesDe(e) {
-  return (PROGRAMMES[cleDe(e)] ?? []).filter(([d]) => !d.startsWith("Maths expertes") || e.maths_expertes);
+  const cle = cleDe(e), niveaux = niveauxDe(e);
+  return (PROGRAMMES[cle] ?? []).filter(([d]) => !d.startsWith("Maths expertes") || e.maths_expertes)
+    .map(([d, ns]) => [d, ns.filter((n) => notionVisible(idNotion(cle, d, n), niveaux))])
+    .filter(([, ns]) => ns.length);
+}
+
+// Côté prof : un bouton par niveau du primaire, allumé quand le niveau est débloqué pour l'élève.
+function afficherNiveaux() {
+  const zone = $("choix-niveaux"), e = eleveCourant, actifs = niveauxDe(e);
+  zone.hidden = !!moiEleve || !actifs;
+  zone.replaceChildren();
+  if (zone.hidden) return;
+  const titre = document.createElement("span");
+  titre.textContent = "Niveaux débloqués :";
+  zone.append(titre);
+  for (const n of NIVEAUX_PRIMAIRE) {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "niveau-" + n; b.textContent = n;
+    b.setAttribute("aria-pressed", String(actifs.includes(n)));
+    b.addEventListener("click", () => changerNiveau(n));
+    zone.append(b);
+  }
+}
+async function changerNiveau(n) {
+  const e = eleveCourant, avant = niveauxDe(e);
+  const niveaux = NIVEAUX_PRIMAIRE.filter((x) => (x === n) !== avant.includes(x));
+  $("erreur-notions").textContent = "";
+  if (!niveaux.length) { $("erreur-notions").textContent = "Il faut laisser au moins un niveau débloqué."; return; }
+  for (const b of $("choix-niveaux").querySelectorAll("button")) b.disabled = true;
+  try {
+    await donnees.majNiveaux(e.id, niveaux);
+    e.niveaux = niveaux;
+  } catch (err) {
+    $("erreur-notions").textContent = /niveaux/.test(err.message)
+      ? "Ce réglage n'est pas encore installé : collez supabase/09-niveaux.sql dans Supabase > SQL Editor."
+      : "Enregistrement impossible : " + err.message;
+  }
+  if (eleveCourant !== e) return;
+  await Promise.all([afficherNotions(), afficherResultats()]);
+  $("choix-niveaux").querySelector(".niveau-" + n)?.focus();
 }
 
 // Onglets Maths / Physique-chimie (seulement si l'élève suit plusieurs matières)
@@ -762,6 +820,7 @@ async function afficherNotions() {
   zone.replaceChildren();
   const e = eleveCourant;
   afficherMatieres();
+  afficherNiveaux();
   const domaines = domainesDe(e);
   const cle = cleDe(e);
   const matiere = matiereAffichee(e);
@@ -951,7 +1010,7 @@ async function afficherResultats() {
       plus.textContent = `Les 10 dernières séries sont affichées (sur ${series.length}).`;
       det.append(plus);
     }
-    if (info && CONTENUS[notionId]) {
+    if (info && CONTENUS[notionId] && notionVisible(notionId, niveauxDe(eleveCourant))) {
       const lien = document.createElement("a");
       lien.className = "lien-notion";
       lien.href = "#notion-" + encodeURIComponent(notionId);
@@ -1072,9 +1131,31 @@ function trouverNotion(id) {
   return null;
 }
 
+// Retire du contenu affiché ce qui ne concerne aucun des niveaux débloqués :
+// une question de liste, ou une partie entière (du titre jusqu'au titre suivant).
+function garderNiveaux(zone, niveaux) {
+  for (const p of zone.querySelectorAll(".niveau-classe")) {
+    if (niveauxDePastille(p.textContent).some((n) => niveaux.includes(n))) continue;
+    const bloc = p.parentElement;
+    if (/^H[23]$/.test(bloc.tagName))
+      while (bloc.nextElementSibling && !/^H[1-3]$/.test(bloc.nextElementSibling.tagName)) bloc.nextElementSibling.remove();
+    bloc.remove();
+  }
+}
+
+// Dans le texte d'une partie, y a-t-il quelque chose pour ces niveaux ? (debut : seulement sous le titre qui commence ainsi)
+function partieVisible(texte, niveaux, debut) {
+  if (!niveaux) return true;
+  const lignes = debut ? texte.split("\n").filter((l) => /^##/.test(l) && l.replace(/^#+ /, "").startsWith(debut)).slice(0, 1) : [texte];
+  const pastilles = lignes.flatMap((l) => [...l.matchAll(/class="niveau-classe[^>]*>([^<]+)/g)].map((m) => m[1]));
+  return !pastilles.length || pastilles.some((p) => niveauxDePastille(p).some((n) => niveaux.includes(n)));
+}
+
 async function afficherNotion(id) {
   const info = trouverNotion(id);
-  if (!info || !CONTENUS[id]) { location.hash = ""; return; }
+  // Niveaux de l'élève connecté, ou de l'élève dont la prof vient d'ouvrir la fiche
+  const niveaux = info?.classe === "Primaire" ? niveauxDe(moiEleve ?? eleveCourant) : null;
+  if (!info || !CONTENUS[id] || !notionVisible(id, niveaux)) { location.hash = ""; return; }
   $("retour-notion").href = retourNotion;
   $("retour-notion").textContent = moiEleve ? "← Mon espace" : "← Retour à la fiche";
   $("notion-titre").textContent = info.notion;
@@ -1105,16 +1186,20 @@ async function afficherNotion(id) {
     for (const b of onglets.children) b.setAttribute("aria-selected", String(b.textContent === nomPartie));
     window.mathVirtualKeyboard?.hide();
     zone.innerHTML = rendre(parties[nomPartie] ?? "");
+    if (niveaux) garderNiveaux(zone, niveaux);
+    const redige = zone.childElementCount > 0;
     // Exercices interactifs (corrigés automatiquement) au-dessus des exercices rédigés
     if (BANQUES[id] && (nomPartie === "Exercices" || nomPartie === "Automatismes")) {
       const titre = document.createElement("h2");
       titre.className = "separateur-statique";
       titre.textContent = nomPartie === "Exercices" ? "Exercices rédigés avec corrigé détaillé" : "Automatismes à faire de tête";
-      zone.prepend(titre);
+      if (redige) zone.prepend(titre);
       const boite = document.createElement("section");
       zone.prepend(boite);
       import("./exercices/moteur.js").then((m) => m.monterEntrainement(boite, {
         mode: nomPartie,
+        niveaux,
+        peutRevoir: (partie, debut) => partieVisible(parties[partie] ?? "", niveaux, debut),
         chemin: new URL("./exercices/" + BANQUES[id].replace(/^\.\//, ""), location.href).href,
         rendre,
         cleSuivi: `suivi:${utilisateur?.id ?? "anonyme"}:${id}`,
@@ -1128,13 +1213,13 @@ async function afficherNotion(id) {
       })).catch((err) => { boite.textContent = "Impossible de charger les exercices interactifs : " + err.message; });
     }
   };
-  for (const nomPartie of PARTIES.filter((x) => parties[x])) {
+  for (const nomPartie of PARTIES.filter((x) => parties[x] && partieVisible(parties[x], niveaux))) {
     const b = document.createElement("button");
     b.type = "button"; b.setAttribute("role", "tab"); b.textContent = nomPartie;
     b.addEventListener("click", () => ouvrir(nomPartie));
     onglets.append(b);
   }
-  ouvrir(PARTIES.find((x) => parties[x]));
+  onglets.firstElementChild?.click();
 }
 
 // ---- Flèches du ruban ----

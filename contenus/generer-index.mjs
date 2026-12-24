@@ -1,7 +1,7 @@
 // Régénère contenus/index.js à partir de la liste ci-dessous.
 // Utilisation : node contenus/generer-index.mjs
-import { writeFileSync, existsSync } from "node:fs";
-import { idNotion, PROGRAMMES } from "../notions.js";
+import { writeFileSync, existsSync, readFileSync } from "node:fs";
+import { idNotion, PROGRAMMES, NIVEAUX_PRIMAIRE, niveauxDePastille } from "../notions.js";
 
 const LISTE = [
   // Sixième
@@ -275,8 +275,16 @@ const lignes = LISTE.map(([c, d, n, f]) => {
   if (!domaine || !domaine[1].includes(n)) throw new Error("notion inconnue dans notions.js : " + [c, d, n].join(" | "));
   return `  ${JSON.stringify(idNotion(c, d, n))}: ${JSON.stringify("contenus/" + f)},`;
 });
+// Niveaux (CP à CM2) qui ont des exercices ou des automatismes dans chaque notion du primaire
+const niveaux = LISTE.filter(([c]) => c === "Primaire").map(([c, d, n, f]) => {
+  const vus = new Set(readFileSync(dossier + f, "utf8").split(/^# Exercices$/m)[1].split(/^# Fiches méthodes$/m)[0]
+    .match(/(?<=class="niveau-classe[^>]*>)[^<]+/g).flatMap(niveauxDePastille));
+  return `  ${JSON.stringify(idNotion(c, d, n))}: ${JSON.stringify(NIVEAUX_PRIMAIRE.filter((x) => vus.has(x)))},`;
+});
 writeFileSync(dossier + "index.js",
   "// Fichier généré par contenus/generer-index.mjs : ne pas modifier à la main.\n" +
   "// Chaque fichier Markdown a quatre parties : # Cours, # Exercices, # Automatismes, # Fiches méthodes.\n" +
-  "export const CONTENUS = {\n" + lignes.join("\n") + "\n};\n");
+  "export const CONTENUS = {\n" + lignes.join("\n") + "\n};\n" +
+  "// Primaire : niveaux traités dans chaque notion.\n" +
+  "export const NIVEAUX = {\n" + niveaux.join("\n") + "\n};\n");
 console.log(lignes.length + " contenus");

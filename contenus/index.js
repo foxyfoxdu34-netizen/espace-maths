@@ -262,3 +262,26 @@ export const CONTENUS = {
   "primaire|proportionnalite|la-proportionnalite": "contenus/Primaire/proportionnalite.md",
   "primaire|pensee-informatique|initiation-a-la-pensee-informatique": "contenus/Primaire/pensee-informatique.md",
 };
+// Primaire : niveaux traités dans chaque notion.
+export const NIVEAUX = {
+  "primaire|nombres-calcul-et-resolution-de-problemes|les-nombres-entiers": ["CP","CE1","CE2","CM1","CM2"],
+  "primaire|nombres-calcul-et-resolution-de-problemes|les-fractions": ["CE1","CE2","CM1","CM2"],
+  "primaire|nombres-calcul-et-resolution-de-problemes|les-nombres-decimaux": ["CM1","CM2"],
+  "primaire|nombres-calcul-et-resolution-de-problemes|le-calcul-mental": ["CP","CE1","CE2","CM1","CM2"],
+  "primaire|nombres-calcul-et-resolution-de-problemes|les-quatre-operations": ["CP","CE1","CE2","CM1","CM2"],
+  "primaire|nombres-calcul-et-resolution-de-problemes|la-resolution-de-problemes": ["CP","CE1","CE2","CM1","CM2"],
+  "primaire|nombres-calcul-et-resolution-de-problemes|algebre": ["CM1","CM2"],
+  "primaire|grandeurs-et-mesures|les-longueurs": ["CP","CE1","CE2","CM1","CM2"],
+  "primaire|grandeurs-et-mesures|les-masses-et-les-contenances": ["CP","CE1","CE2","CM1","CM2"],
+  "primaire|grandeurs-et-mesures|la-monnaie": ["CP","CE1","CE2"],
+  "primaire|grandeurs-et-mesures|les-aires": ["CM1","CM2"],
+  "primaire|grandeurs-et-mesures|les-angles": ["CM1","CM2"],
+  "primaire|grandeurs-et-mesures|le-reperage-dans-le-temps-et-les-durees": ["CP","CE1","CE2","CM1","CM2"],
+  "primaire|espace-et-geometrie|la-geometrie-plane": ["CP","CE1","CE2","CM1","CM2"],
+  "primaire|espace-et-geometrie|les-solides": ["CP","CE1","CE2","CM1","CM2"],
+  "primaire|espace-et-geometrie|le-reperage-dans-l-espace": ["CP","CE1","CM1","CM2"],
+  "primaire|donnees-et-probabilites|organisation-et-gestion-de-donnees": ["CP","CE1","CE2","CM1","CM2"],
+  "primaire|donnees-et-probabilites|les-probabilites": ["CM1","CM2"],
+  "primaire|proportionnalite|la-proportionnalite": ["CM1","CM2"],
+  "primaire|pensee-informatique|initiation-a-la-pensee-informatique": ["CM1","CM2"],
+};
