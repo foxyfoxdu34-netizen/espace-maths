@@ -98,12 +98,12 @@ export function boites({ a, b, pas, series }) {
 }
 
 // Diagramme en barres : valeurs et effectifs
-export function barres(valeurs, effectifs, noms = ["Valeur", "Effectif"]) {
-  const max = Math.max(...effectifs), u = 150 / max, l = 44, L = 60 + valeurs.length * l, Y = (e) => 180 - e * u;
+export function barres(valeurs, effectifs, noms = ["Valeur", "Effectif"], l = 44) {
+  const max = Math.max(...effectifs), u = 150 / max, L = 60 + valeurs.length * l, Y = (e) => 180 - e * u;
   let s = "";
   const pas = max > 12 ? 2 : 1;
   for (let e = 0; e <= max; e += pas) s += ligne(40, Y(e), L, Y(e), GRILLE, 1) + texte(34, Y(e) + 4, e, "#676b78", "end", 'font-size="11"');
-  valeurs.forEach((v, i) => { s += `<rect x="${50 + i * l}" y="${r1(Y(effectifs[i]))}" width="26" height="${r1(effectifs[i] * u)}" fill="${BLEU}"/>` + texte(63 + i * l, 196, fr(v)); });
+  valeurs.forEach((v, i) => { s += `<rect x="${50 + i * l}" y="${r1(Y(effectifs[i]))}" width="26" height="${r1(effectifs[i] * u)}" fill="${BLEU}"/>` + texte(63 + i * l, 196, typeof v === "number" ? fr(v) : v, TRAIT, "middle", typeof v === "number" ? "" : 'font-size="11"'); });
   s += ligne(40, 180, L, 180) + ligne(40, 20, 40, 180) + texte(8, 13, noms[1], TRAIT, "start", 'font-size="11"') + texte(L, 213, noms[0], TRAIT, "end", 'font-size="11"');
   return svg(L + 14, 220, s, "Diagramme en barres");
 }
@@ -142,12 +142,18 @@ export function empilement(hauteurs) {
 // Schéma (pas à l'échelle) : points { A: [x, y] } en pixels, segments ["AB", …], droits [["A", "B", "C"]] = angle droit en B,
 // textes [[x, y, "5 cm"]], codes [["AB", 2]] = deux petits traits sur [AB] (longueurs égales),
 // arcs [["A", "B", "C", "50°"]] = angle marqué en B. Les noms des points sont écrits du côté opposé au centre de la figure,
-// sauf décalage choisi dans places { O: [dx, dy] }.
-export function schema({ points, segments, droits = [], textes = [], codes = [], arcs = [], places = {}, noms = true, alt = "Figure à main levée" }) {
+// sauf décalage choisi dans places { O: [dx, dy] }. cercles [["O", rayon en pixels]] = cercles de centre donné ;
+// demis [["A", "B"]] = demi-cercle de diamètre [AB] tracé dans le sens des aiguilles d'une montre de A à B ; pointilles ["AB"].
+export function schema({ points, segments, droits = [], textes = [], codes = [], arcs = [], cercles = [], demis = [], pointilles = [], places = {}, noms = true, alt = "Figure à main levée" }) {
   const P = Object.entries(points), xs = P.map(([, p]) => p[0]), ys = P.map(([, p]) => p[1]);
   const cx = xs.reduce((a, b) => a + b) / P.length, cy = ys.reduce((a, b) => a + b) / P.length;
+  for (const [a, b] of demis) { const [p, q] = [points[a], points[b]], m = [(p[0] + q[0]) / 2 + (q[1] - p[1]) / 2, (p[1] + q[1]) / 2 - (q[0] - p[0]) / 2]; xs.push(m[0]); ys.push(m[1]); }
+  for (const [o, r] of cercles) { xs.push(points[o][0] - r, points[o][0] + r); ys.push(points[o][1] - r, points[o][1] + r); }
   const dx = 34 - Math.min(...xs), dy = 28 - Math.min(...ys);
   let s = "";
+  for (const [o, r] of cercles) s += `<circle cx="${points[o][0]}" cy="${points[o][1]}" r="${r}" fill="none" stroke="${BLEU}" stroke-width="2"/><circle cx="${points[o][0]}" cy="${points[o][1]}" r="2.6" fill="${TRAIT}"/>`;
+  for (const [a, b] of demis) { const [p, q] = [points[a], points[b]], r = r1(Math.hypot(q[0] - p[0], q[1] - p[1]) / 2); s += `<path d="M ${p.map(r1).join(" ")} A ${r} ${r} 0 0 1 ${q.map(r1).join(" ")}" fill="none" stroke="${TRAIT}" stroke-width="2"/>`; }
+  for (const g of pointilles) s += ligne(...points[g[0]], ...points[g[1]], "#676b78", 1.4, 'stroke-dasharray="5 4"');
   for (const g of segments) { const [p, r] = [points[g[0]], points[g[1]]]; s += ligne(p[0], p[1], r[0], r[1], TRAIT, 2); }
   for (const [a, b, c] of droits) {
     const o = points[b], v = (t) => { const d = [points[t][0] - o[0], points[t][1] - o[1]], n = Math.hypot(...d); return [(d[0] / n) * 12, (d[1] / n) * 12]; }, u = v(a), w = v(c);
@@ -195,9 +201,9 @@ export function solide(genre, t = {}) {
 export function camembert(parts, legende = (n) => n) {
   const total = parts.reduce((s, [, e]) => s + e, 0), C = [BLEU, "#c98a1b", VERT, ROUGE, "#6b46a8", "#1d6a86"];
   let a = -Math.PI / 2, s = "";
-  parts.forEach(([n, e], i) => {
+  parts.forEach(([n, e, c], i) => {
     const b = a + (2 * Math.PI * e) / total, P = (x) => `${r1(95 + 80 * Math.cos(x))} ${r1(95 + 80 * Math.sin(x))}`;
-    s += `<path d="M 95 95 L ${P(a)} A 80 80 0 ${b - a > Math.PI ? 1 : 0} 1 ${P(b)} Z" fill="${C[i]}" stroke="#fff" stroke-width="2"/><rect x="200" y="${24 + i * 26}" width="14" height="14" fill="${C[i]}"/>` + texte(222, 36 + i * 26, legende(n, e), TRAIT, "start");
+    s += `<path d="M 95 95 L ${P(a)} A 80 80 0 ${b - a > Math.PI ? 1 : 0} 1 ${P(b)} Z" fill="${c || C[i]}" stroke="#fff" stroke-width="2"/><rect x="200" y="${24 + i * 26}" width="14" height="14" fill="${c || C[i]}"/>` + texte(222, 36 + i * 26, legende(n, e), TRAIT, "start");
     a = b;
   });
   return svg(360, 190, s, "Diagramme circulaire");
@@ -226,3 +232,73 @@ export function demiCercle(noms = ["A", "B", "C", "O"], angle = 60, textes = [])
 // Programme par blocs (style Scratch) : lignes [retrait, genre, texte] ; genres : debut, var, si, boucle, dire, stylo, mvt, moi
 const GENRES = { debut: "#8a6400", var: "#b4532a", si: "#8a5a00", boucle: "#8a5a00", dire: "#6b46a8", stylo: "#1f7350", mvt: "#27489b", moi: "#a3315c", capteur: "#1d6a86" };
 export const blocs = (...lignes) => bloc(`<div style="display:inline-block;max-width:100%;font-size:.95rem;line-height:1.35">${lignes.map(([n, g, t]) => `<div style="margin:2px 0 2px ${n * 26}px;padding:5px 12px;border-radius:7px;width:fit-content;color:#fff;background:${GENRES[g]}">${String(t).replace(/</g, "&lt;")}</div>`).join("")}</div>`);
+
+// Cadran d'horloge : heure h (0 à 23) et minutes m.
+export function horloge(h, m) {
+  const P = (d, r) => { const a = ((d - 90) * Math.PI) / 180; return [90 + r * Math.cos(a), 90 + r * Math.sin(a)]; };
+  let s = `<circle cx="90" cy="90" r="80" fill="#fff" stroke="${TRAIT}" stroke-width="2.5"/>`;
+  for (let i = 0; i < 60; i++) s += ligne(...P(i * 6, i % 5 ? 76 : 72), ...P(i * 6, 80), TRAIT, i % 5 ? 0.8 : 2);
+  for (let i = 1; i <= 12; i++) { const [x, y] = P(i * 30, 60); s += texte(x, y + 5, i); }
+  s += ligne(90, 90, ...P((h % 12) * 30 + m / 2, 38), BLEU, 5, 'stroke-linecap="round"') + ligne(90, 90, ...P(m * 6, 66), ROUGE, 3, 'stroke-linecap="round"') + `<circle cx="90" cy="90" r="4" fill="${TRAIT}"/>`;
+  return svg(180, 180, s, "Horloge à aiguilles : petite aiguille bleue pour les heures, grande aiguille rouge pour les minutes");
+}
+
+// Fraction n/d : bandes (unités) partagées en d parts égales, n parts coloriées ; disque: true → disques.
+export function partage(n, d, disque = false) {
+  const u = Math.max(1, Math.ceil(n / d)), F = (i) => (i < n ? "rgba(39,72,155,.55)" : "#fff");
+  let s = "";
+  if (disque) {
+    for (let k = 0; k < u; k++) for (let i = 0; i < d; i++) {
+      const P = (j) => { const a = (2 * Math.PI * j) / d - Math.PI / 2; return `${r1(65 + k * 120 + 50 * Math.cos(a))} ${r1(65 + 50 * Math.sin(a))}`; };
+      s += `<path d="M ${65 + k * 120} 65 L ${P(i)} A 50 50 0 0 1 ${P(i + 1)} Z" fill="${F(k * d + i)}" stroke="${TRAIT}" stroke-width="1.5"/>`;
+    }
+    return svg(u * 120 + 10, 130, s, `Disques partagés en ${d} parts égales, ${n} parts coloriées`);
+  }
+  const L = 200;
+  for (let k = 0; k < u; k++) for (let i = 0; i < d; i++) s += `<rect x="${r1(14 + k * (L + 14) + (i * L) / d)}" y="14" width="${r1(L / d)}" height="38" fill="${F(k * d + i)}" stroke="${TRAIT}" stroke-width="1.5"/>`;
+  return svg(14 + u * (L + 14), 66, s, `Bandes partagées en ${d} parts égales, ${n} parts coloriées`);
+}
+
+// Figures en carreaux posées côte à côte : figures = [[[x, y], …], …] (x vers la droite, y vers le bas), noms écrits dessous.
+// fond : { l, h } → quadrillage complet derrière chaque figure.
+export function carreaux(figures, noms = [], { c = 22, fond = null, alt = "Figures en carreaux" } = {}) {
+  const large = figures.map((f) => (fond ? fond.l : Math.max(...f.map(([x]) => x)) + 1)), haut = Math.max(...figures.map((f) => (fond ? fond.h : Math.max(...f.map(([, y]) => y)) + 1)));
+  let s = "", x0 = 16;
+  const carre = (x, y, plein) => `<rect x="${x}" y="${y}" width="${c}" height="${c}" fill="${plein ? "#a9bbe3" : "none"}" stroke="${plein ? TRAIT : GRILLE}" stroke-width="${plein ? 1.4 : 1}"/>`;
+  figures.forEach((f, i) => {
+    const l = Math.max(large[i] * c, (noms[i] || "").length * 7.5), y0 = 14 + (fond ? 0 : (haut - 1 - Math.max(...f.map(([, y]) => y))) * c), d = x0 + (l - large[i] * c) / 2;
+    if (fond) for (let x = 0; x < fond.l; x++) for (let y = 0; y < fond.h; y++) s += carre(d + x * c, y0 + y * c, false);
+    for (const [x, y] of f) s += carre(d + x * c, y0 + y * c, true);
+    if (noms[i]) s += texte(x0 + l / 2, 14 + haut * c + 19, noms[i]);
+    x0 += l + 26;
+  });
+  return svg(x0 - 10, haut * c + (noms.length ? 42 : 28), s, alt);
+}
+
+// Schéma en barres (résolution de problèmes) : lignes [{ nom, cases: [[texte, largeur relative], …], total }].
+export function schemaBarres(lignes, largeur = 300) {
+  const max = Math.max(...lignes.map((l) => l.cases.reduce((a, [, w]) => a + w, 0))), g = 14 + Math.max(...lignes.map((l) => (l.nom || "").length)) * 7.6;
+  let s = "", y = 12;
+  lignes.forEach(({ nom = "", cases, total }, i) => {
+    let x = g;
+    s += texte(8, y + 21, nom, TRAIT, "start");
+    for (const [t, w] of cases) { const l = (w / max) * largeur; s += `<rect x="${r1(x)}" y="${y}" width="${r1(l)}" height="32" fill="${t === "?" ? "#fdf1d6" : "#dfe7f7"}" stroke="${TRAIT}" stroke-width="1.5"/>` + texte(x + l / 2, y + 21, t); x += l; }
+    y += 32;
+    if (total) { s += `<path d="M ${g} ${y + 5} v 7 H ${r1(x)} v -7" fill="none" stroke="${ROUGE}" stroke-width="1.5"/>` + texte((g + x) / 2, y + 28, total, ROUGE); y += 32; }
+    y += i < lignes.length - 1 ? 8 : 6;
+  });
+  return svg(g + largeur + 14, y + 6, s, "Schéma en barres");
+}
+
+// Rapporteur posé sur un angle de sommet O : [OA) sur le zéro de droite (ou de gauche si gauche: true), [OB) à la mesure donnée.
+export function rapporteur(mesure, gauche = false) {
+  const O = [180, 172], P = (d, r) => { const a = (d * Math.PI) / 180; return [O[0] + r * Math.cos(a), O[1] - r * Math.sin(a)]; }, petit = 'font-size="10"';
+  let s = `<path d="M 40 172 A 140 140 0 0 1 320 172 Z" fill="#f6f8fd" stroke="#676b78" stroke-width="1.5"/>`;
+  for (let d = 0; d <= 180; d += 5) {
+    s += ligne(...P(d, d % 10 ? 135 : 131), ...P(d, 140), "#676b78", 1);
+    if (d % 10 === 0) { const [a, b] = [P(d, 122), P(d, 101)]; s += texte(a[0], a[1] + (d % 180 ? 4 : -2), 180 - d, "#676b78", "middle", petit) + texte(b[0], b[1] + (d % 180 ? 4 : -2), d, BLEU, "middle", petit); }
+  }
+  const v = gauche ? 180 - mesure : mesure, a = P(gauche ? 180 : 0, 165), b = P(v, 160), n = P(v, 172), g = 'font-weight="bold"';
+  s += ligne(...O, ...a, ROUGE, 2.2) + ligne(...O, ...b, ROUGE, 2.2) + texte(O[0], 190, "O", TRAIT, "middle", g) + texte(a[0], 190, "A", TRAIT, "middle", g) + texte(n[0], n[1] + 5, "B", TRAIT, "middle", g);
+  return svg(360, 198, `<g transform="translate(0 4)">${s}</g>`, "Rapporteur posé sur l'angle AOB, avec deux graduations de 0 à 180 degrés");
+}
