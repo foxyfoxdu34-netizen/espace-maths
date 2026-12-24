@@ -6,6 +6,11 @@
 
 // Le primaire est regroupé en un seul programme, du CP au CM2 ; le niveau est indiqué sur chaque exercice.
 export const NIVEAUX_PRIMAIRE = ["CP", "CE1", "CE2", "CM1", "CM2"];
+// Niveaux écrits sur une pastille : "CE1", "CM1 · CM2" ou "CP à CM1"
+export function niveauxDePastille(texte) {
+  const [a, b] = texte.split(" à ").map((n) => NIVEAUX_PRIMAIRE.indexOf(n));
+  return b === undefined ? texte.split(" · ") : NIVEAUX_PRIMAIRE.slice(a, b + 1);
+}
 
 // Fichiers des notions de 3e (maths) : contenus/3e/<slug>.md et exercices/3e/<slug>.js
 //   Nombres rationnels → nombres-rationnels
