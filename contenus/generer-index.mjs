@@ -4,7 +4,7 @@ import { writeFileSync, existsSync } from "node:fs";
 import { idNotion, PROGRAMMES } from "../notions.js";
 
 const LISTE = [
-  // Quatrième
+  // Sixième
   ["6e", "Nombres, calcul et résolution de problèmes", "Les nombres entiers et décimaux", "6e/nombres-entiers-decimaux.md"],
   ["6e", "Nombres, calcul et résolution de problèmes", "Les fractions", "6e/fractions.md"],
   ["6e", "Nombres, calcul et résolution de problèmes", "Algèbre", "6e/algebre.md"],
@@ -18,6 +18,7 @@ const LISTE = [
   ["6e", "Données et probabilités", "Les probabilités", "6e/probabilites.md"],
   ["6e", "Proportionnalité", "La proportionnalité", "6e/proportionnalite.md"],
   ["6e", "Pensée informatique", "Initiation à la pensée informatique", "6e/pensee-informatique.md"],
+  // Cinquième et Quatrième
   ["5e", "Nombres et calculs", "Opérations", "5e/operations.md"],
   ["5e", "Nombres et calculs", "Nombres relatifs", "5e/nombres-relatifs.md"],
   ["5e", "Nombres et calculs", "Nombres rationnels", "5e/nombres-rationnels.md"],
