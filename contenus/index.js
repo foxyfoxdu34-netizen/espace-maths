@@ -1,6 +1,19 @@
 // Fichier généré par contenus/generer-index.mjs : ne pas modifier à la main.
 // Chaque fichier Markdown a quatre parties : # Cours, # Exercices, # Automatismes, # Fiches méthodes.
 export const CONTENUS = {
+  "6e|nombres-calcul-et-resolution-de-problemes|les-nombres-entiers-et-decimaux": "contenus/6e/nombres-entiers-decimaux.md",
+  "6e|nombres-calcul-et-resolution-de-problemes|les-fractions": "contenus/6e/fractions.md",
+  "6e|nombres-calcul-et-resolution-de-problemes|algebre": "contenus/6e/algebre.md",
+  "6e|grandeurs-et-mesures|les-longueurs": "contenus/6e/longueurs.md",
+  "6e|grandeurs-et-mesures|les-aires": "contenus/6e/aires.md",
+  "6e|grandeurs-et-mesures|les-volumes": "contenus/6e/volumes.md",
+  "6e|grandeurs-et-mesures|le-reperage-dans-le-temps-et-les-durees": "contenus/6e/durees.md",
+  "6e|espace-et-geometrie|etude-de-configurations-planes": "contenus/6e/configurations-planes.md",
+  "6e|espace-et-geometrie|la-vision-dans-l-espace": "contenus/6e/vision-espace.md",
+  "6e|donnees-et-probabilites|organisation-et-gestion-de-donnees": "contenus/6e/donnees.md",
+  "6e|donnees-et-probabilites|les-probabilites": "contenus/6e/probabilites.md",
+  "6e|proportionnalite|la-proportionnalite": "contenus/6e/proportionnalite.md",
+  "6e|pensee-informatique|initiation-a-la-pensee-informatique": "contenus/6e/pensee-informatique.md",
   "5e|nombres-et-calculs|operations": "contenus/5e/operations.md",
   "5e|nombres-et-calculs|nombres-relatifs": "contenus/5e/nombres-relatifs.md",
   "5e|nombres-et-calculs|nombres-rationnels": "contenus/5e/nombres-rationnels.md",
