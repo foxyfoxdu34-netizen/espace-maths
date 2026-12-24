@@ -1,6 +1,22 @@
 // Fichier généré par contenus/generer-index.mjs : ne pas modifier à la main.
 // Chaque fichier Markdown a quatre parties : # Cours, # Exercices, # Automatismes, # Fiches méthodes.
 export const CONTENUS = {
+  "5e|nombres-et-calculs|operations": "contenus/5e/operations.md",
+  "5e|nombres-et-calculs|nombres-relatifs": "contenus/5e/nombres-relatifs.md",
+  "5e|nombres-et-calculs|nombres-rationnels": "contenus/5e/nombres-rationnels.md",
+  "5e|nombres-et-calculs|puissances": "contenus/5e/puissances.md",
+  "5e|nombres-et-calculs|calcul-litteral-et-algebrique": "contenus/5e/calcul-litteral.md",
+  "5e|espace-et-geometrie|reperage-sur-une-droite-et-dans-le-plan": "contenus/5e/reperage.md",
+  "5e|espace-et-geometrie|representation-de-l-espace": "contenus/5e/representation-espace.md",
+  "5e|espace-et-geometrie|transformations": "contenus/5e/transformations.md",
+  "5e|espace-et-geometrie|angles": "contenus/5e/angles.md",
+  "5e|espace-et-geometrie|triangles": "contenus/5e/triangles.md",
+  "5e|espace-et-geometrie|parallelogrammes": "contenus/5e/parallelogrammes.md",
+  "5e|donnees-et-probabilites|statistiques": "contenus/5e/statistiques.md",
+  "5e|donnees-et-probabilites|probabilites": "contenus/5e/probabilites.md",
+  "5e|proportionnalite-fonctions|proportionnalite": "contenus/5e/proportionnalite.md",
+  "5e|proportionnalite-fonctions|fonctions": "contenus/5e/fonctions.md",
+  "5e|pensee-informatique|la-pensee-informatique": "contenus/5e/pensee-informatique.md",
   "4e|nombres-et-calculs|operations-sur-les-nombres-relatifs": "contenus/4e/operations-relatifs.md",
   "4e|nombres-et-calculs|nombres-rationnels": "contenus/4e/nombres-rationnels.md",
   "4e|nombres-et-calculs|puissances": "contenus/4e/puissances.md",
