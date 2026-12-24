@@ -177,7 +177,9 @@
   .contenu hr { border:0; border-top:1px solid var(--ligne); margin:28px 0; }
   .etoiles { color:#d99a00; letter-spacing:1px; }
   /* Niveau (CP à CM2) en haut à droite de chaque énoncé du primaire */
-  .contenu :is(h2, h3, li):has(> .niveau-classe) { position:relative; padding-right:64px; }
+  .contenu :is(h2, h3, li):has(> .niveau-classe) { position:relative; }
+  .contenu :is(h2, h3):has(> .niveau-classe) { padding-right:64px; }
+  .contenu li:has(> .niveau-classe)::before { content:""; float:right; width:52px; height:26px; }
   .contenu :is(h2, h3):has(> .niveau-large) { padding-right:112px; }
   .niveau-classe { position:absolute; top:2px; right:0; font:600 .78rem/1.5 Inter, sans-serif; letter-spacing:.02em; color:#fff; background:var(--n, var(--accent)); border-radius:999px; padding:2px 10px; }
   .niveau-CP { --n:#1f7350; } .niveau-CE1 { --n:#1d6a86; } .niveau-CE2 { --n:#27489b; } .niveau-CM1 { --n:#6b46a8; } .niveau-CM2 { --n:#a3315c; }
