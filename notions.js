@@ -130,6 +130,28 @@ export const NOTIONS = {
 // Clé de classe dans les listes de contenus et d'exercices : "PC-" + classe (ex. "PC-Tle", "PC-1re", "PC-2nde"),
 // dossiers contenus/PC-Tle/, exercices/PC-Tle/, contenus/PC-1re/, exercices/PC-1re/. Mêmes règles : ne pas renommer une notion.
 export const NOTIONS_PC = {
+  // Fichiers des notions de 4e : contenus/PC-4e/<slug>.md et exercices/PC-4e/<slug>.js
+  // Répartition du cycle 4 : notions étudiées dès la 4e ; l’atome, le pH, l’énergie cinétique et la puissance électrique restent en 3e.
+  //   États de la matière et modèle particulaire → etats-particules
+  //   Masse volumique → masse-volumique
+  //   L’air et les gaz → air
+  //   Atomes et molécules → atomes-molecules
+  //   Transformations chimiques et équations de réaction → transformations-chimiques
+  //   Combustions → combustions
+  //   Vitesse et types de mouvement → vitesse-mouvements
+  //   Interactions et forces → interactions-forces
+  //   Transferts et conversions d’énergie → conversions-energie
+  //   Intensité du courant électrique → intensite
+  //   Tension électrique → tension
+  //   Résistance électrique → resistance
+  //   Vitesse du son et échos → vitesse-son
+  //   Vitesse de la lumière → vitesse-lumiere
+  "4e": [
+    ["Organisation et transformations de la matière", ["États de la matière et modèle particulaire", "Masse volumique", "L’air et les gaz", "Atomes et molécules", "Transformations chimiques et équations de réaction", "Combustions"]],
+    ["Mouvement et interactions", ["Vitesse et types de mouvement", "Interactions et forces"]],
+    ["L’énergie, ses transferts et ses conversions", ["Transferts et conversions d’énergie", "Intensité du courant électrique", "Tension électrique", "Résistance électrique"]],
+    ["Des signaux pour observer et communiquer", ["Vitesse du son et échos", "Vitesse de la lumière"]],
+  ],
   // Fichiers des notions de 3e : contenus/PC-3e/<slug>.md et exercices/PC-3e/<slug>.js
   // Le programme est commun au cycle 4 (5e, 4e, 3e) : répartition pour la 3e d'après ses repères de progressivité.
   //   Constitution de l’atome → atome
