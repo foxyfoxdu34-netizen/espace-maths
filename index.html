@@ -160,7 +160,7 @@
   .contenu strong { font-weight:600; }
   .contenu blockquote { margin:16px 0; padding:12px 18px; background:#f2f5fc; border-left:4px solid var(--accent); border-radius:0 12px 12px 0; }
   .contenu blockquote p { margin:6px 0; }
-  .contenu table { border-collapse:separate; border-spacing:0; margin:12px 0 18px; font-size:.95rem; display:block; overflow-x:auto; width:fit-content; max-width:100%; border:1px solid var(--ligne-forte); border-radius:10px; }
+  .contenu table { border-collapse:separate; border-spacing:0; margin:12px 0 18px; font-size:.95rem; display:block; overflow-x:auto; position:relative; width:fit-content; max-width:100%; border:1px solid var(--ligne-forte); border-radius:10px; }
   .contenu th, .contenu td { border-right:1px solid var(--ligne); border-bottom:1px solid var(--ligne); padding:7px 12px; text-align:center; background:#fff; }
   .contenu tr > :last-child { border-right:0; }
   .contenu tbody tr:last-child > * { border-bottom:0; }
@@ -441,7 +441,7 @@ const ESSAI = new URLSearchParams(location.search).has("essai") || !SUPABASE_URL
 
 // Version des listes : à changer à chaque modification de notions.js, contenus/index.js
 // ou exercices/index.js, pour que les navigateurs ne gardent pas une ancienne copie en cache.
-const V = "2026-12-23d";
+const V = "2026-12-24a";
 const { MATIERES, PROGRAMMES, idNotion, STATUTS } = await import(`./notions.js?v=${V}`);
 const { CONTENUS } = await import(`./contenus/index.js?v=${V}`);
 const { BANQUES } = await import(`./exercices/index.js?v=${V}`);
