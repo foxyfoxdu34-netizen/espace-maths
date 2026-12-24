@@ -205,6 +205,12 @@ export function chiffresSignificatifs(texte) {
   return chiffres.length || 1;
 }
 
+// forme "nombre" : un seul nombre ; forme "fraction" : un nombre ou une fraction (l'unité est ignorée).
+export function ecritSimplement(texte, forme) {
+  const t = texte.split("=").pop().replace(/[a-zA-Z€"²\s]/g, "");
+  return (forme === "fraction" ? /^\(?[\d.,]+\)?(\/\(?[\d.,]+\)?)?$/ : /^\(?[\d.,]+\)?$/).test(t);
+}
+
 // ---------- Clavier mathématique ----------
 let mathlive = null;
 function chargerMathLive() {
@@ -232,7 +238,14 @@ const LIGNES_BASE = [
   ["[1]", "[2]", "[3]", "[-]", { latex: "\\pi" }, { latex: "\\infty" }, { latex: "+\\infty" }, { latex: "-\\infty" }, "[left]"],
   ["[0]", { label: ",", insert: "{,}", tooltip: "virgule" }, "[+]", { label: "effacer", command: ["deleteAll"], class: "action small" }, "[backspace]", "[right]", { label: "fermer", command: ["hideVirtualKeyboard"], class: "action small", width: 1.5 }],
 ];
-function clavier(touches) {
+// Clavier du primaire (banque.simple) : chiffres, virgule et fraction seulement.
+const LIGNES_SIMPLES = [
+  ["[7]", "[8]", "[9]", LIGNES_BASE[0][4], "[backspace]"],
+  ["[4]", "[5]", "[6]", LIGNES_BASE[3][1], { label: "effacer", command: ["deleteAll"], class: "action small" }],
+  ["[1]", "[2]", "[3]", "[0]", "[left]", "[right]", { label: "fermer", command: ["hideVirtualKeyboard"], class: "action small" }],
+];
+function clavier(touches, simple = false) {
+  if (simple) return [{ label: "Nombres", displayEditToolbar: false, rows: LIGNES_SIMPLES }];
   return [{ label: "Maths", displayEditToolbar: false, rows: touches.length ? [touches, ...LIGNES_BASE] : LIGNES_BASE }];
 }
 
@@ -278,7 +291,7 @@ export async function monterEntrainement(boite, options) {
   boite.className = "entrainement";
   boite.append(el("p", "ent-attente", "Chargement des exercices…"));
   const [banque] = await Promise.all([import(options.chemin).then((m) => m.default), chargerMathLive()]);
-  window.mathVirtualKeyboard.layouts = clavier(banque.touches || []);
+  window.mathVirtualKeyboard.layouts = clavier(banque.touches || [], banque.simple);
   boite.replaceChildren();
 
   const entete = el("div", "ent-entete");
@@ -289,8 +302,33 @@ export async function monterEntrainement(boite, options) {
   const zone = el("div", "ent-zone");
   boite.append(entete, zone);
 
+  // Primaire : chaque modèle porte sa classe (CP à CM2) ; on choisit la classe au lieu de la difficulté.
+  const modeles = mode === "Automatismes" ? banque.automatismes : banque.exercices;
+  const classes = ["CP", "CE1", "CE2", "CM1", "CM2"].filter((c) => modeles.some((m) => m.classe === c));
+  let classe = null;
+  try { classe = localStorage.getItem("niveau-primaire"); } catch {}
+  if (!classes.includes(classe)) classe = null;
+  const pastille = (c) => { const p = el("span", `niveau-classe niveau-${c}`, c); p.title = `Niveau ${c}`; return p; };
+
   let niveau = 0;
-  if (mode === "Exercices") {
+  if (classes.length) {
+    const groupe = el("div", "ent-niveaux");
+    groupe.setAttribute("role", "radiogroup");
+    groupe.setAttribute("aria-label", "Niveau");
+    for (const c of [null, ...classes]) {
+      const b = el("button", "", c ?? "Tous les niveaux");
+      b.type = "button";
+      b.setAttribute("aria-pressed", String(c === classe));
+      b.addEventListener("click", () => {
+        classe = c;
+        try { c ? localStorage.setItem("niveau-primaire", c) : localStorage.removeItem("niveau-primaire"); } catch {}
+        for (const x of groupe.children) x.setAttribute("aria-pressed", String(x === b));
+        nouveau();
+      });
+      groupe.append(b);
+    }
+    commandes.append(groupe);
+  } else if (mode === "Exercices") {
     const groupe = el("div", "ent-niveaux");
     groupe.setAttribute("role", "radiogroup");
     groupe.setAttribute("aria-label", "Difficulté");
@@ -315,17 +353,27 @@ export async function monterEntrainement(boite, options) {
 
   function tirer() {
     if (mode === "Automatismes") {
+      const source = classe ? modeles.filter((g) => g.classe === classe) : modeles;
       const gens = [];
       let pool = [];
       while (gens.length < 10) {
-        if (!pool.length) pool = [...banque.automatismes].sort(() => Math.random() - 0.5);
+        if (!pool.length) pool = [...source].sort(() => Math.random() - 0.5);
         gens.push(pool.pop());
       }
-      return { titre: "Série de 10 questions", questions: gens.map((g) => g()) };
+      if (classes.length) gens.sort((a, b) => classes.indexOf(a.classe) - classes.indexOf(b.classe));
+      // Un même modèle peut sortir plusieurs fois : on évite de reposer exactement la même question.
+      const deja = new Set();
+      const questions = gens.map((g) => {
+        let q = g();
+        for (let k = 0; k < 10 && deja.has(q.texte); k++) q = g();
+        deja.add(q.texte);
+        return { ...q, classe: g.classe };
+      });
+      return { titre: "Série de 10 questions", questions };
     }
-    const candidats = banque.exercices.filter((e) => !niveau || e.niveau === niveau);
+    const candidats = modeles.filter((e) => (!niveau || e.niveau === niveau) && (!classe || e.classe === classe));
     const g = candidats[Math.floor(Math.random() * candidats.length)];
-    return { niveau: g.niveau, ...g.creer() };
+    return { niveau: g.niveau, classe: g.classe, ...g.creer() };
   }
 
   function nouveau() {
@@ -335,6 +383,7 @@ export async function monterEntrainement(boite, options) {
     const carte = el("div", "ent-carte");
     const titre = el("h3", "", ex.titre);
     if (ex.niveau) titre.innerHTML += ` <span class="etoiles">${"★".repeat(ex.niveau)}${"☆".repeat(5 - ex.niveau)}</span>`;
+    if (ex.classe) titre.append(pastille(ex.classe));
     carte.append(titre);
     if (ex.enonce) { const e = el("div", "ent-enonce"); e.innerHTML = rendre(ex.enonce); carte.append(e); }
     const liste = el("ol", "ent-questions");
@@ -369,6 +418,7 @@ export async function monterEntrainement(boite, options) {
       }
       const verdict = el("div", "ent-verdict");
       li.append(texte, ligne, verdict);
+      if (q.classe) li.append(pastille(q.classe));
       liste.append(li);
       return { q, lire, verdict, li };
     });
@@ -393,6 +443,8 @@ export async function monterEntrainement(boite, options) {
           for (const b of lu.boutons.children) b.disabled = true;
         } else {
           res = comparer(lu.texte, r.attendu, r.lettres || [], r.tol ?? 1e-9, !!r.constante, !!r.complexe, { unite: r.unite, cs: r.cs });
+          // forme (primaire) : un résultat est attendu, pas le calcul recopié
+          if (r.forme && res.ok && !ecritSimplement(lu.texte, r.forme)) res = { ok: false, erreur: "écris seulement le résultat, sans opération" };
           lu.champ.readOnly = true;
         }
         if (res.ok) bonnes++;
