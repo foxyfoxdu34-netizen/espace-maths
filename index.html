@@ -443,7 +443,7 @@ const ESSAI = new URLSearchParams(location.search).has("essai") || !SUPABASE_URL
 
 // Version des listes : à changer à chaque modification de notions.js, contenus/index.js
 // ou exercices/index.js, pour que les navigateurs ne gardent pas une ancienne copie en cache.
-const V = "2026-12-24c";
+const V = "2026-12-24e";
 const { MATIERES, PROGRAMMES, idNotion, STATUTS } = await import(`./notions.js?v=${V}`);
 const { CONTENUS } = await import(`./contenus/index.js?v=${V}`);
 const { BANQUES } = await import(`./exercices/index.js?v=${V}`);

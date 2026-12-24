@@ -63,14 +63,14 @@ export function repere({ x, y, ux = 28, uy = 28, px = 1, py = 1, points = [], co
   }
   // svg imbriqué : coupe les courbes au bord du quadrillage
   if (c) s += `<svg x="${m}" y="18" width="${L}" height="${H}" overflow="hidden">${c}</svg>`;
-  for (const k of courbes) if (k.nom) s += texte(X(k.en) + 6, Y(k.f(k.en)) - 8, k.nom, k.couleur || BLEU, "start", 'font-weight="bold"');
+  for (const k of courbes) if (k.nom) s += texte(X(k.en) + (k.decal || [6, -8])[0], Y(k.f(k.en)) + (k.decal || [6, -8])[1], k.nom, k.couleur || BLEU, "start", 'font-weight="bold"');
   for (const v of vecteurs) {
     const col = v.couleur || ROUGE, [a, b] = v.de, [d, e] = v.vers;
     s += fleche(X(a), Y(b), X(d), Y(e), col);
     const n = Math.hypot(d - a, e - b) || 1;
     if (v.nom) s += texte((X(a) + X(d)) / 2 - (15 * (e - b)) / n, (Y(b) + Y(e)) / 2 - (15 * (d - a)) / n + 5, v.nom, col, "middle", 'font-weight="bold"');
   }
-  for (const [nom, a, b] of points) s += `<circle cx="${r1(X(a))}" cy="${r1(Y(b))}" r="3.4" fill="${TRAIT}"/>` + texte(X(a) + 6, Y(b) - 6, nom, TRAIT, "start", 'font-weight="bold"');
+  for (const [nom, a, b] of points) s += (nom[0] === "(" ? "" : `<circle cx="${r1(X(a))}" cy="${r1(Y(b))}" r="3.4" fill="${TRAIT}"/>`) + texte(X(a) + 6, Y(b) - 6, nom, TRAIT, "start", 'font-weight="bold"');
   return svg(L + m + 20, H + 18 + (axes ? 24 : 14), s, alt);
 }
 
@@ -80,7 +80,7 @@ export function droiteGraduee({ a, b, pas, etiquettes, points = [], largeur = 52
   let s = fleche(8, 40, largeur - 6, 40, TRAIT).replace('"2.4"', '"1.5"');
   for (let i = 0; i <= Math.round((b - a) / pas); i++) { const v = a + i * pas; s += ligne(X(v), 35, X(v), 45, TRAIT, 1.3); }
   for (const v of etiquettes) s += ligne(X(v), 32, X(v), 48, TRAIT, 2) + texte(X(v), 63, fr(v));
-  for (const [n, v] of points) s += `<circle cx="${r1(X(v))}" cy="40" r="4" fill="${ROUGE}"/>` + texte(X(v), 24, n, ROUGE, "middle", 'font-weight="bold"');
+  for (const [n, v] of points) s += `<circle cx="${r1(X(v))}" cy="40" r="4" fill="${ROUGE}"/>` + texte(n.length > 6 && v === a ? 6 : X(v), 24, n, ROUGE, n.length > 6 && v === a ? "start" : "middle", 'font-weight="bold"');
   return svg(largeur, 74, s, alt);
 }
 
@@ -108,9 +108,42 @@ export function barres(valeurs, effectifs, noms = ["Valeur", "Effectif"]) {
   return svg(L + 14, 220, s, "Diagramme en barres");
 }
 
+// Angle marqué au point (x, y), entre les directions a et b (radians, sens direct), du côté de l'angle saillant.
+function secteur(x, y, a, b, t, c = ROUGE, r = 20) {
+  let d = (b - a) % (2 * Math.PI); if (d < 0) d += 2 * Math.PI;
+  if (d > Math.PI) { a = b; d = 2 * Math.PI - d; }
+  const P = (v, k = r) => [x + k * Math.cos(v), y - k * Math.sin(v)], [p, f, m] = [P(a), P(a + d), P(a + d / 2, r + (d < 0.7 ? 24 : 16))];
+  return `<path d="M ${r1(p[0])} ${r1(p[1])} A ${r} ${r} 0 0 0 ${r1(f[0])} ${r1(f[1])}" fill="none" stroke="${c}" stroke-width="2"/>` + (t ? texte(m[0], m[1] + 5, t, c, "middle", 'font-weight="bold"') : "");
+}
+
+// Deux droites coupées par une sécante. angle = inclinaison de la sécante, ecart = inclinaison de la droite du bas (0 : parallèles).
+// marques [["E0", "50°"], …] : E = intersection du haut, F = celle du bas ; secteurs numérotés dans le sens direct :
+// 0 en haut à droite, 1 en haut à gauche, 2 en bas à gauche, 3 en bas à droite. Alternes internes : E2 et F0, E3 et F1.
+export function deuxDroites({ angle = 60, ecart = 0, marques = [], noms = ["(d)", "(d')", "(s)"] }) {
+  const t = (angle * Math.PI) / 180, k = (ecart * Math.PI) / 180, c = Math.cos(t) / Math.sin(t), O = { E: [170 + 50 * c, 70], F: [170 - 50 * c, 170] };
+  let s = ligne(20, 70, 320, 70, BLEU, 2) + ligne(20, 170 + (O.F[0] - 20) * Math.tan(k), 320, 170 - (320 - O.F[0]) * Math.tan(k), BLEU, 2) + ligne(170 + 108 * c, 12, 170 - 108 * c, 228, TRAIT, 2);
+  s += texte(24, 62, noms[0], BLEU, "start") + texte(24, 162 + (O.F[0] - 24) * Math.tan(k), noms[1], BLEU, "start") + texte(170 + 108 * c + (c < 0 ? 10 : -10), 20, noms[2], TRAIT, c < 0 ? "start" : "end");
+  for (const [p, m, col = ROUGE] of marques) { const e = p[0] === "F" ? k : 0, b = [e, t, Math.PI + e, Math.PI + t, 2 * Math.PI + e], i = +p[1]; s += secteur(...O[p[0]], b[i], b[i + 1], m, col); }
+  return svg(340, 240, s, "Deux droites coupées par une sécante");
+}
+
+// Empilement de cubes : hauteurs[rangée][colonne], de la rangée du fond à la rangée de devant.
+export function empilement(hauteurs) {
+  const c = 34, f = 15, R = hauteurs.length, C = hauteurs[0].length, H = Math.max(...hauteurs.flat()), bas = 14 + H * c + R * f;
+  let s = "";
+  const face = (p, fond) => `<polygon points="${p.map((v) => v.join(",")).join(" ")}" fill="${fond}" stroke="${TRAIT}" stroke-width="1.4"/>`;
+  hauteurs.forEach((l, i) => l.forEach((h, j) => { for (let z = 0; z < h; z++) {
+    const d = (R - 1 - i) * f, x = 14 + j * c + d, y = bas - d - z * c;
+    s += face([[x, y], [x + c, y], [x + c, y - c], [x, y - c]], "#dfe7f7") + face([[x, y - c], [x + c, y - c], [x + c + f, y - c - f], [x + f, y - c - f]], "#f6f8fd") + face([[x + c, y], [x + c + f, y - f], [x + c + f, y - c - f], [x + c, y - c]], "#a9bbe3");
+  } }));
+  return svg(28 + C * c + R * f, bas + 14, s, "Empilement de cubes");
+}
+
 // Schéma (pas à l'échelle) : points { A: [x, y] } en pixels, segments ["AB", …], droits [["A", "B", "C"]] = angle droit en B,
-// textes [[x, y, "5 cm"]]. Les noms des points sont écrits du côté opposé au centre de la figure.
-export function schema({ points, segments, droits = [], textes = [], noms = true, alt = "Figure à main levée" }) {
+// textes [[x, y, "5 cm"]], codes [["AB", 2]] = deux petits traits sur [AB] (longueurs égales),
+// arcs [["A", "B", "C", "50°"]] = angle marqué en B. Les noms des points sont écrits du côté opposé au centre de la figure,
+// sauf décalage choisi dans places { O: [dx, dy] }.
+export function schema({ points, segments, droits = [], textes = [], codes = [], arcs = [], places = {}, noms = true, alt = "Figure à main levée" }) {
   const P = Object.entries(points), xs = P.map(([, p]) => p[0]), ys = P.map(([, p]) => p[1]);
   const cx = xs.reduce((a, b) => a + b) / P.length, cy = ys.reduce((a, b) => a + b) / P.length;
   const dx = 34 - Math.min(...xs), dy = 28 - Math.min(...ys);
@@ -120,7 +153,12 @@ export function schema({ points, segments, droits = [], textes = [], noms = true
     const o = points[b], v = (t) => { const d = [points[t][0] - o[0], points[t][1] - o[1]], n = Math.hypot(...d); return [(d[0] / n) * 12, (d[1] / n) * 12]; }, u = v(a), w = v(c);
     s += `<polyline points="${r1(o[0] + u[0])},${r1(o[1] + u[1])} ${r1(o[0] + u[0] + w[0])},${r1(o[1] + u[1] + w[1])} ${r1(o[0] + w[0])},${r1(o[1] + w[1])}" fill="none" stroke="${ROUGE}" stroke-width="1.6"/>`;
   }
-  if (noms) for (const [n, [x, y]] of P) { const a = Math.atan2(y - cy, x - cx); s += texte(x + 15 * Math.cos(a), y + 15 * Math.sin(a) + 5, n, TRAIT, "middle", 'font-weight="bold"'); }
+  for (const [g, k] of codes) {
+    const [p, r] = [points[g[0]], points[g[1]]], n = Math.hypot(r[0] - p[0], r[1] - p[1]), u = [(r[0] - p[0]) / n, (r[1] - p[1]) / n];
+    for (let i = 0; i < k; i++) { const e = (i - (k - 1) / 2) * 5, x = (p[0] + r[0]) / 2 + u[0] * e, y = (p[1] + r[1]) / 2 + u[1] * e; s += ligne(x - u[1] * 7, y + u[0] * 7, x + u[1] * 7, y - u[0] * 7, ROUGE, 1.8); }
+  }
+  for (const [a, b, c, t] of arcs) { const o = points[b], d = (n) => Math.atan2(o[1] - points[n][1], points[n][0] - o[0]); s += secteur(o[0], o[1], d(a), d(c), t); }
+  if (noms) for (const [n, [x, y]] of P) { const a = Math.atan2(y - cy, x - cx), [u, v] = places[n] || [15 * Math.cos(a), 15 * Math.sin(a)]; s += texte(x + u, y + v + 5, n, TRAIT, "middle", 'font-weight="bold"'); }
   for (const [x, y, t] of textes) s += texte(x, y, t, BLEU);
   return svg(Math.max(...xs) - Math.min(...xs) + 68, Math.max(...ys) - Math.min(...ys) + 56, `<g transform="translate(${r1(dx)} ${r1(dy)})">${s}</g>`, alt);
 }
