@@ -51,13 +51,19 @@ export const vfs = (competence, liste) => () => {
   return q(`Vrai ou faux ? ${texte}`, vraiFaux(vrai), competence, `${vrai ? "Vrai" : "Faux"} : ${explication}`);
 };
 
+// Automatisme de classement : tri("etats", (x) => `${x} est :`, { solide: ["Le sable", …], liquide: […] }). explication(x, classe) facultative.
+export const tri = (competence, question, classes, explication) => () => {
+  const noms = Object.keys(classes), bonne = choix(noms), x = choix(classes[bonne]);
+  return q(question(x), qcmMelange(bonne, ...noms), competence, explication ? explication(x, bonne) : `Bonne réponse : ${bonne}.`);
+};
+
 const rm = (s) => `\\mathrm{${s}}`;
 export const U = {
   m: rm("m"), km: rm("km"), cm: rm("cm"), mm: rm("mm"), s: rm("s"), ms: rm("ms"), min: rm("min"), h: rm("h"), ans: "\\text{ans}", al: "\\text{a.l.}",
   kg: rm("kg"), g: rm("g"), t: rm("t"), L: rm("L"), mL: rm("mL"), cm3: rm("cm^3"), m3: rm("m^3"),
   gcm3: rm("g/cm^3"), kgm3: rm("kg/m^3"), gL: rm("g/L"), mps: rm("m/s"), kmh: rm("km/h"), kms: rm("km/s"),
   N: rm("N"), Nkg: rm("N/kg"), J: rm("J"), kJ: rm("kJ"), W: rm("W"), kW: rm("kW"), Wh: rm("Wh"), kWh: rm("kWh"), MW: rm("MW"),
-  V: rm("V"), A: rm("A"), mA: rm("mA"), ohm: "\\Omega", Hz: rm("Hz"), kHz: rm("kHz"), dB: rm("dB"), eur: "\\text{€}", pc: "\\%",
+  C: "\\mathrm{^\\circ C}", mg: rm("mg"), V: rm("V"), A: rm("A"), mA: rm("mA"), ohm: "\\Omega", Hz: rm("Hz"), kHz: rm("kHz"), dB: rm("dB"), eur: "\\text{€}", pc: "\\%",
 };
 
 export const touchesCollege = [
