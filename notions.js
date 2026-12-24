@@ -4,7 +4,8 @@
 // Ne pas renommer une notion déjà utilisée : son identifiant dépend de son texte
 // et les statuts enregistrés pour les élèves seraient perdus.
 
-const CYCLE2_NOMBRES = ["Les nombres entiers", "Les quatre opérations", "Le calcul mental", "La résolution de problèmes"];
+// Le primaire est regroupé en un seul programme, du CP au CM2 ; le niveau est indiqué sur chaque exercice.
+export const NIVEAUX_PRIMAIRE = ["CP", "CE1", "CE2", "CM1", "CM2"];
 
 // Fichiers des notions de 3e (maths) : contenus/3e/<slug>.md et exercices/3e/<slug>.js
 //   Nombres rationnels → nombres-rationnels
@@ -35,36 +36,10 @@ const CYCLE2_NOMBRES = ["Les nombres entiers", "Les quatre opérations", "Le cal
 //   Notion de liste → listes
 //   Vocabulaire ensembliste et logique → logique
 export const NOTIONS = {
-  CP: [
-    ["Nombres, calcul et résolution de problèmes", CYCLE2_NOMBRES],
-    ["Grandeurs et mesures", ["Les longueurs", "Les masses", "La monnaie", "Le repérage dans le temps"]],
-    ["Espace et géométrie", ["Les solides", "La géométrie plane", "Le repérage dans l’espace"]],
-    ["Organisation et gestion de données", ["Organisation et gestion de données"]],
-  ],
-  CE1: [
-    ["Nombres, calcul et résolution de problèmes", ["Les nombres entiers", "Les fractions", "Les quatre opérations", "Le calcul mental", "La résolution de problèmes"]],
-    ["Grandeurs et mesures", ["Les longueurs", "Les masses", "La monnaie", "Le repérage dans le temps et les durées"]],
-    ["Espace et géométrie", ["Les solides", "La géométrie plane", "Le repérage dans l’espace"]],
-    ["Organisation et gestion de données", ["Organisation et gestion de données"]],
-  ],
-  CE2: [
-    ["Nombres, calcul et résolution de problèmes", ["Les nombres entiers", "Les fractions", "Les quatre opérations", "Le calcul mental", "La résolution de problèmes"]],
-    ["Grandeurs et mesures", ["Les longueurs", "Les masses", "Les contenances", "La monnaie", "Le repérage dans le temps et les durées"]],
-    ["Espace et géométrie", ["Les solides", "La géométrie plane"]],
-    ["Organisation et gestion de données", ["Organisation et gestion de données"]],
-  ],
-  CM1: [
+  Primaire: [
     ["Nombres, calcul et résolution de problèmes", ["Les nombres entiers", "Les fractions", "Les nombres décimaux", "Le calcul mental", "Les quatre opérations", "La résolution de problèmes", "Algèbre"]],
-    ["Grandeurs et mesures", ["Les longueurs", "Les masses", "Les contenances", "Les aires", "Les angles", "Le repérage dans le temps et les durées"]],
+    ["Grandeurs et mesures", ["Les longueurs", "Les masses et les contenances", "La monnaie", "Les aires", "Les angles", "Le repérage dans le temps et les durées"]],
     ["Espace et géométrie", ["La géométrie plane", "Les solides", "Le repérage dans l’espace"]],
-    ["Données et probabilités", ["Organisation et gestion de données", "Les probabilités"]],
-    ["Proportionnalité", ["La proportionnalité"]],
-    ["Pensée informatique", ["Initiation à la pensée informatique"]],
-  ],
-  CM2: [
-    ["Nombres, calcul et résolution de problèmes", ["Les nombres entiers", "Les fractions", "Les nombres décimaux", "Le calcul mental", "Les quatre opérations", "La résolution de problèmes", "Algèbre"]],
-    ["Grandeurs et mesures", ["Les aires", "Les angles", "Le repérage dans le temps et les durées"]],
-    ["Espace et géométrie", ["La géométrie plane", "Les solides", "Déplacements dans l’espace"]],
     ["Données et probabilités", ["Organisation et gestion de données", "Les probabilités"]],
     ["Proportionnalité", ["La proportionnalité"]],
     ["Pensée informatique", ["Initiation à la pensée informatique"]],
@@ -287,11 +262,11 @@ export const NOTIONS_PC = {
 
 // Matières suivies. cle(classe) = clé de programme utilisée par idNotion et les listes.
 export const MATIERES = {
-  maths: { libelle: "Maths", notions: NOTIONS, cle: (classe) => classe },
+  maths: { libelle: "Maths", notions: NOTIONS, cle: (classe) => (NIVEAUX_PRIMAIRE.includes(classe) ? "Primaire" : classe) },
   pc: { libelle: "Physique-chimie", notions: NOTIONS_PC, cle: (classe) => "PC-" + classe },
 };
 
-// Tous les programmes par clé : "CP" … "Tle" (maths), "PC-1re", "PC-Tle" (physique-chimie).
+// Tous les programmes par clé : "Primaire", "6e" … "Tle" (maths), "PC-1re", "PC-Tle" (physique-chimie).
 export const PROGRAMMES = { ...NOTIONS };
 for (const [classe, domaines] of Object.entries(NOTIONS_PC)) PROGRAMMES["PC-" + classe] = domaines;
 

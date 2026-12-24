@@ -1,0 +1,47 @@
+// Banque d'exercices interactifs : Primaire, Les longueurs.
+import { entier, choix, qcm } from "../outils.js";
+import { q, exo, niv, val, cours, meth, regle, rectangle, prenoms, distincts, R } from "../primaire.js";
+import { schema } from "../college-maths.js";
+
+const competences = { mesurer: meth("Mesurer un segment"), unites: cours("2. Du millimètre au kilomètre"), estimer: cours("3. Choisir l'unité et estimer"), convertir: meth("Convertir une longueur"), perimetre: meth("Calculer un périmètre") };
+const conv = (t, r, u, x) => q(`Convertis : ${t} = … ${u}.`, val(r, u), "convertir", x);
+const mesure = (a, b, mm) => q(`Combien mesure le segment rouge ?${regle(a, b, 12, mm)}`, mm ? val(Math.round((b - a) * 10), "mm") : val(b - a, "cm"), "mesurer", mm ? `Le segment va de 0 à $${b}$ cm : $${Math.floor(b)}$ cm et $${Math.round((b % 1) * 10)}$ mm, c'est $${Math.round(b * 10)}$ mm.` : a ? `Il commence à $${a}$ et finit à $${b}$ : $${b} - ${a} = ${b - a}$.` : `Il commence à 0 et finit à $${b}$.`);
+const OBJETS = [["un crayon", "cm"], ["une salle de classe", "m"], ["la hauteur d'une porte", "m"], ["ta main", "cm"], ["un cahier", "cm"], ["un arbre", "m"]], LOIN = [["la distance entre deux villes", "km"], ["l'épaisseur d'une pièce de monnaie", "mm"], ["la longueur d'une fourmi", "mm"], ["la longueur d'une rivière", "km"]];
+const unite = (t, o) => { const [n, u] = choix(t); return q(`Quelle unité choisis-tu pour mesurer ${n} ?`, qcm(o, o.indexOf(u)), "estimer", `On mesure ${n} en ${u}.`); };
+const tri = (a, b, c, u = "cm") => q(`Un triangle a des côtés de $${a}$ ${u}, $${b}$ ${u} et $${c}$ ${u}. Quel est son périmètre ?`, val(R(a + b + c), u), "perimetre", `$${a} + ${b} + ${c} = ${R(a + b + c)}$.`);
+
+const automatismes = [
+  niv("CP", () => mesure(0, entier(2, 12))),
+  niv("CP", () => { const a = entier(3, 9), b = entier(3, 9) + 10; return q(`Un ruban mesure $${a}$ cm, un autre $${b}$ cm. On les met bout à bout. Quelle longueur obtient-on ?`, val(a + b, "cm"), "mesurer", `$${a} + ${b} = ${a + b}$.`); }),
+  niv("CP", () => { const [a, b] = distincts(2, 5, 40); return q(`Quel est le plus long ?`, qcm([`un fil de $${a}$ cm`, `un fil de $${b}$ cm`], a > b ? 0 : 1), "mesurer", `$${Math.max(a, b)}$ est plus grand que $${Math.min(a, b)}$.`); }),
+  niv("CP", () => unite(OBJETS, ["cm", "m"])),
+  niv("CE1", () => { const a = entier(1, 4); return mesure(a, a + entier(3, 8)); }),
+  niv("CE1", () => { const m = entier(1, 9); return conv(`$${m}$ m`, 100 * m, "cm", `1 m = $100$ cm, donc $${m}$ m = $${100 * m}$ cm.`); }),
+  niv("CE1", () => { const m = entier(1, 5), c = entier(5, 95); return conv(`$${m}$ m $${c}$ cm`, 100 * m + c, "cm", `$${100 * m} + ${c} = ${100 * m + c}$.`); }),
+  niv("CE1", () => unite([...OBJETS, LOIN[0], LOIN[3]], ["cm", "m", "km"])),
+  niv("CE2", () => mesure(0, entier(21, 118) / 10, true)),
+  niv("CE2", () => { const k = entier(1, 9), m = choix([50, 75, 200, 350, 480, 900]); return conv(`$${k}$ km $${m}$ m`, 1000 * k + m, "m", `1 km = $1000$ m : $${1000 * k} + ${m} = ${1000 * k + m}$.`); }),
+  niv("CE2", () => { const c = entier(2, 20), m = entier(1, 9); return conv(`$${c}$ cm $${m}$ mm`, 10 * c + m, "mm", `1 cm = 10 mm : $${10 * c} + ${m} = ${10 * c + m}$.`); }),
+  niv("CE2", () => { const c = entier(3, 9); return tri(c + entier(0, 3), c + 1, c + 2); }),
+  niv("CE2", () => { const c = entier(3, 25); return q(`Quel est le périmètre d'un carré de côté $${c}$ cm ?`, val(4 * c, "cm"), "perimetre", `4 côtés égaux : $4 * ${c} = ${4 * c}$.`); }),
+  niv("CE2", () => unite([...OBJETS, ...LOIN], ["mm", "cm", "m", "km"])),
+  niv("CM1", () => { const [l, L] = [entier(3, 12), entier(13, 25)]; return q(`Quel est le périmètre de ce rectangle ?${rectangle(`${L} cm`, `${l} cm`)}`, val(2 * (l + L), "cm"), "perimetre", `$2 * (${L} + ${l}) = ${2 * (L + l)}$.`); }),
+  niv("CM1", () => { const x = entier(105, 980) / 100; return conv(`$${x}$ m`, R(100 * x), "cm", `1 m = $100$ cm : $${x} * 100 = ${R(100 * x)}$.`); }),
+  niv("CM1", () => { const d = entier(3, 90); return choix([true, false]) ? conv(`$${d}$ dm`, 10 * d, "cm", `1 dm = 10 cm : $${10 * d}$.`) : conv(`$${d}$ dm`, 100 * d, "mm", `1 dm = $100$ mm : $${100 * d}$.`); }),
+  niv("CM2", () => { const m = entier(105, 9800); return conv(`$${m}$ m`, m / 1000, "km", `On divise par $1000$ : $${m / 1000}$.`); }),
+  niv("CM2", () => { const x = entier(12, 95) / 10; return choix([true, false]) ? conv(`$${x}$ cm`, R(x / 100), "m", `On divise par $100$ : $${R(x / 100)}$.`) : conv(`$${x}$ hm`, R(100 * x), "m", `1 hm = $100$ m : $${R(100 * x)}$.`); }),
+  niv("CM2", () => { const c = entier(3, 20), L = c + entier(2, 15); return q(`Un rectangle a un périmètre de $${2 * (c + L)}$ cm et une longueur de $${L}$ cm. Quelle est sa largeur ?`, val(c, "cm"), "perimetre", `La moitié du périmètre : $${c + L}$. Puis $${c + L} - ${L} = ${c}$.`); }),
+];
+
+const exercices = [
+  exo("CP", 1, "Avec la règle", () => { const [a, b] = [entier(3, 6), entier(7, 12)]; return [`Voici un segment rouge.${regle(0, b)}`, [q("Combien mesure-t-il ?", val(b, "cm"), "mesurer", `Il va de 0 à $${b}$.`), q(`Un autre segment mesure $${a}$ cm. Combien a-t-il de moins ?`, val(b - a, "cm"), "mesurer", `$${b} - ${a} = ${b - a}$.`)]]; }),
+  exo("CP", 2, "Les trois rubans", () => { const a = entier(8, 20), d = entier(3, 9), e = entier(2, 6); return [`Le ruban rouge mesure $${a}$ cm. Le ruban bleu mesure $${d}$ cm de plus. Le ruban vert mesure $${e}$ cm de moins que le rouge.`, [q("Combien mesure le ruban bleu ?", val(a + d, "cm"), "mesurer", `$${a} + ${d} = ${a + d}$.`), q("Combien mesure le ruban vert ?", val(a - e, "cm"), "mesurer", `$${a} - ${e} = ${a - e}$.`), q("Quel est le plus court ?", qcm(["le rouge", "le bleu", "le vert"], 2), "mesurer", "Le vert.")]]; }),
+  exo("CE1", 2, "Le saut", () => { const a = entier(105, 160), b = a + entier(5, 39), [p, r] = prenoms(2); return [`${p} saute $${a}$ cm et ${r} saute $${b}$ cm.`, [q(`${p} a sauté 1 m et combien de centimètres ?`, val(a - 100, "cm"), "convertir", `$${a} = 100 + ${a - 100}$.`), q("Quel est l'écart entre les deux sauts ?", val(b - a, "cm"), "unites", `$${b} - ${a} = ${b - a}$.`)]]; }),
+  exo("CE1", 3, "Le mètre partagé", () => { const c = entier(12, 45), k = choix([2, 5]); return ["On a un ruban de 1 m.", [q("Combien de centimètres mesure-t-il ?", val(100, "cm"), "convertir", "1 m = 100 cm."), q(`On coupe $${c}$ cm. Combien reste-t-il ?`, val(100 - c, "cm"), "convertir", `$100 - ${c} = ${100 - c}$.`), q(`Avec un autre ruban de 1 m, on fait $${k}$ morceaux égaux. Combien mesure un morceau ?`, val(100 / k, "cm"), "convertir", `$${k} * ${100 / k} = 100$.`)]]; }),
+  exo("CE2", 2, "Le tour du champ", () => { const [a, b, c, d] = [entier(120, 290), entier(90, 200), entier(120, 290), entier(90, 200)], P = a + b + c + d; return [`Un champ a quatre côtés : $${a}$ m, $${b}$ m, $${c}$ m et $${d}$ m.`, [q("Quel est son périmètre ?", val(P, "m"), "perimetre", `$${a} + ${b} + ${c} + ${d} = ${P}$.`), q("On en fait deux fois le tour. Quelle distance parcourt-on ?", val(2 * P, "m"), "perimetre", `$2 * ${P} = ${2 * P}$.`)]]; }),
+  exo("CE2", 3, "La randonnée", () => { const [a, b] = [entier(2, 5), entier(1, 9) * 100], c = entier(11, 19) * 100; return [`Le matin, on marche $${a}$ km $${b}$ m. L'après-midi, on marche $${c}$ m.`, [q("Combien de mètres marche-t-on le matin ?", val(1000 * a + b, "m"), "convertir", `$${1000 * a} + ${b} = ${1000 * a + b}$.`), q("Combien de mètres marche-t-on dans la journée ?", val(1000 * a + b + c, "m"), "convertir", `$${1000 * a + b} + ${c} = ${1000 * a + b + c}$.`)]]; }),
+  exo("CM1", 3, "La clôture", () => { const L = entier(21, 40), l = entier(10, 20), p = entier(2, 4), P = 2 * (L + l); return [`On entoure un jardin rectangulaire d'une clôture, en laissant un portail de $${p}$ m.${rectangle(`${L} m`, `${l} m`)}`, [q("Quel est le périmètre du jardin ?", val(P, "m"), "perimetre", `$2 * (${L} + ${l}) = ${P}$.`), q("Quelle longueur de clôture faut-il ?", val(P - p, "m"), "perimetre", `$${P} - ${p} = ${P - p}$.`)]]; }),
+  exo("CM2", 4, "La figure en L", () => { const [a, b, c, d] = [entier(8, 14), entier(7, 12), entier(2, 5), entier(2, 5)]; return [`Tous les angles sont droits.${schema({ points: { A: [0, 0], B: [80, 0], C: [80, 60], D: [190, 60], E: [190, 130], F: [0, 130] }, segments: ["AB", "BC", "CD", "DE", "EF", "FA"], noms: false, textes: [[40, -8, `${a - c} cm`], [55, 35, `${b - d} cm`], [135, 52, `${c} cm`], [165, 100, `${d} cm`]], alt: "Figure en forme de L" })}`, [q("Combien mesure le côté du bas ?", val(a, "cm"), "perimetre", `$${a - c} + ${c} = ${a}$.`), q("Combien mesure le côté de gauche ?", val(b, "cm"), "perimetre", `$${b - d} + ${d} = ${b}$.`), q("Quel est le périmètre ?", val(2 * (a + b), "cm"), "perimetre", `$${a - c} + ${b - d} + ${c} + ${d} + ${a} + ${b} = ${2 * (a + b)}$.`)]]; }),
+  exo("CM2", 5, "Les tours de stade", () => { const L = entier(80, 120), l = entier(45, 75), n = entier(4, 8), P = 2 * (L + l); return [`Un terrain rectangulaire mesure $${L}$ m sur $${l}$ m. On en fait $${n}$ fois le tour.`, [q("Quel est le périmètre du terrain, en mètres ?", val(P, "m"), "perimetre", `$2 * (${L} + ${l}) = ${P}$.`), q("Quelle distance parcourt-on, en kilomètres ?", val(R(P * n / 1000), "km"), "convertir", `$${n} * ${P} = ${n * P}$ m, soit $${R(n * P / 1000)}$ km.`), q("Combien manque-t-il de mètres pour faire 5 km ?", val(5000 - n * P, "m"), "convertir", `$5000 - ${n * P} = ${5000 - n * P}$.`)]]; }),
+];
+export default { simple: true, competences, automatismes, exercices };

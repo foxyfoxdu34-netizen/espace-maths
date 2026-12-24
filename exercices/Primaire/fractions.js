@@ -1,0 +1,56 @@
+// Banque d'exercices interactifs : Primaire, Les fractions.
+import { entier, choix, qcm, melanger } from "../outils.js";
+import { partage, droiteGraduee } from "../college-maths.js";
+import { q, exo, niv, val, fra, signes, cours, meth, prenoms, s } from "../primaire.js";
+
+const competences = {
+  dessin: meth("Écrire une fraction à partir d'un dessin"), lire: cours("1. Partager en parts égales"), egales: cours("2. Fractions égales"), comparer: cours("3. Comparer des fractions"),
+  entier: meth("Écrire une fraction avec un entier"), droite: cours("4. Fractions plus grandes que 1"), ajouter: cours("5. Additionner et soustraire des fractions"),
+  denominateur: meth("Mettre deux fractions au même dénominateur"), quantite: meth("Calculer la fraction d'une quantité"),
+};
+const NOMS = { 2: "demi", 3: "tiers", 4: "quart", 5: "cinquième", 6: "sixième", 8: "huitième", 10: "dixième" };
+const enMots = (a, b) => `${["", "un", "deux", "trois", "quatre", "cinq", "six", "sept", "huit", "neuf"][a]} ${NOMS[b]}${a > 1 && b !== 3 ? "s" : ""}`;
+const petite = (bs) => { const b = choix(bs); return [entier(1, b - 1), b]; };
+
+const automatismes = [
+  niv("CE1", () => { const [a, b] = petite([2, 3, 4, 5, 6, 8, 10]); return q(`Quelle fraction est coloriée ?${partage(a, b, choix([true, false]))}`, fra(a, b), "dessin", `$${b}$ parts égales en tout, $${a}$ part${s(a)} coloriée${s(a)} : $${a}/${b}$.`); }),
+  niv("CE1", () => { const [a, b] = petite([2, 3, 4, 5, 6, 8, 10]); return q(`Écris avec des chiffres : **${enMots(a, b)}**.`, fra(a, b), "lire", `${enMots(a, b)} : $${a}/${b}$.`); }),
+  niv("CE1", () => { const b = choix([5, 6, 8, 10]), a = entier(1, b - 2), c = entier(1, b - 1 - a); return q(`Calcule $${a}/${b} + ${c}/${b}$.`, fra(a + c, b), "ajouter", `$${a}$ part${s(a)} plus $${c}$ part${s(c)} : $${a + c}/${b}$.`); }),
+  niv("CE1", () => { const b = choix([4, 5, 6, 8, 10]), [a, c] = melanger(Array.from({ length: b }, (_, i) => i + 1)); return choix([true, false]) ? q(`Quel signe : $${a}/${b}$ … $${c}/${b}$ ?`, signes(a, c), "comparer", `Les parts ont la même taille. On compare $${a}$ et $${c}$.`) : (([x, y]) => q(`Quel signe : $1/${x}$ … $1/${y}$ ?`, signes(y, x), "comparer", "Plus on partage, plus les parts sont petites."))(melanger([2, 3, 4, 5, 6, 8, 10])); }),
+  niv("CE1", () => { const [a, b] = petite([4, 5, 6, 8, 10]), [p] = prenoms(); return q(`${p} a colorié $${a}/${b}$ d'une figure en bleu et le reste en rouge. Quelle fraction est en rouge ?`, fra(b - a, b), "ajouter", `$${b}/${b} - ${a}/${b} = ${b - a}/${b}$.`); }),
+  niv("CE2", () => { const [a, b] = choix([[1, 2], [1, 3], [2, 3], [1, 4], [3, 4], [1, 5], [2, 5]]), k = entier(2, Math.floor(12 / b)); return q(`Quel nombre manque : $${a}/${b} = .../${b * k}$ ?`, val(a * k), "egales", `On multiplie en haut et en bas par $${k}$ : $${a}/${b} = ${a * k}/${b * k}$.`); }),
+  niv("CE2", () => { const [b, k] = choix([[2, 2], [2, 3], [2, 4], [3, 2], [3, 3], [4, 2], [5, 2], [4, 3]]), a = entier(1, b - 1); const c = entier(1, b * k - 1); return q(`Quel signe : $${a}/${b}$ … $${c}/${b * k}$ ?`, signes(a * k, c), "denominateur", `$${a}/${b} = ${a * k}/${b * k}$. On compare $${a * k}$ et $${c}$.`); }),
+  niv("CE2", () => { const [b, k] = choix([[2, 2], [2, 4], [3, 2], [3, 3], [4, 2], [5, 2], [4, 3], [6, 2]]), c = entier(1, b * k - k - 1 || 1); return q(`Calcule $1/${b} + ${c}/${b * k}$.`, fra(k + c, b * k), "ajouter", `$1/${b} = ${k}/${b * k}$, donc $${k}/${b * k} + ${c}/${b * k} = ${k + c}/${b * k}$.`); }),
+  niv("CE2", () => { const b = choix([7, 9, 11, 12]), a = entier(4, b), c = entier(1, a - 1); return q(`Calcule $${a}/${b} - ${c}/${b}$.`, fra(a - c, b), "ajouter", `$${a}$ parts moins $${c}$ : $${a - c}/${b}$.`); }),
+  niv("CM1", () => { const b = choix([2, 3, 4, 5, 6, 8]), a = b * entier(1, 2) + entier(1, b - 1); return q(`Une bande entière représente 1. Quelle fraction est coloriée ?${partage(a, b)}`, fra(a, b), "dessin", `Chaque bande a $${b}$ parts et $${a}$ parts sont coloriées : $${a}/${b}$.`); }),
+  niv("CM1", () => { const b = entier(2, 9), e = entier(1, 6), r = entier(1, b - 1), n = b * e + r; return q(`Complète : $${n}/${b} = ... + ${r}/${b}$`, val(e), "entier", `Dans $${n}$, il y a $${e}$ fois $${b}$ et il reste $${r}$.`); }),
+  niv("CM1", () => { const b = entier(2, 9), e = entier(1, 5), r = entier(1, b - 1); return q(`Écris $${e} + ${r}/${b}$ avec une seule fraction.`, fra(b * e + r, b), "entier", `$${e} = ${b * e}/${b}$, donc $${b * e}/${b} + ${r}/${b} = ${b * e + r}/${b}$.`); }),
+  niv("CM1", () => { const b = choix([2, 3, 4, 5, 8, 10]), n = b * entier(3, 12), o = choix(["billes", "mètres", "images"]); return q(`Combien font $1/${b}$ de $${n}$ ${o} ?`, val(n / b), "quantite", `$${n} : ${b} = ${n / b}$.`); }),
+  niv("CM1", () => { const b = choix([3, 4, 5]), n = choix([1, 2, 4, 5, 7, 8].filter((x) => x % b && x < 2 * b + 1)); return q(`Quelle fraction correspond au point $A$ ?${droiteGraduee({ a: 0, b: 2 + 1 / b + 0.05, pas: 1 / b, etiquettes: [0, 1, 2], points: [["A", n / b]] })}`, fra(n, b), "droite", `Chaque unité est partagée en $${b}$. On compte $${n}$ part${s(n)} : $${n}/${b}$.`); }),
+  niv("CM2", () => { const [a, b] = choix([[2, 3], [3, 4], [2, 5], [3, 5], [5, 6], [3, 8], [5, 8], [7, 10]]), n = b * entier(2, 11); return q(`Combien font $${a}/${b}$ de $${n}$ € ?`, val((a * n) / b, "€"), "quantite", `$${n} : ${b} = ${n / b}$, puis $${a} * ${n / b} = ${(a * n) / b}$.`); }),
+  niv("CM2", () => { const [a, b] = petite([5, 7, 8, 9, 11]), k = entier(2, 7); return q(`Calcule $${k} * ${a}/${b}$.`, fra(k * a, b), "ajouter", `$${k}$ fois $${a}$ parts : $${k * a}/${b}$.`); }),
+  niv("CM2", () => { const [b, k] = choix([[4, 3], [5, 4], [6, 4], [8, 3], [10, 3], [12, 5], [15, 4]]), a = entier(1, b - 1), c = entier(1, b * k - 1), p = a * k > c && choix([true, false]); return q(`Calcule $${a}/${b} ${p ? "-" : "+"} ${c}/${b * k}$.`, fra(p ? a * k - c : a * k + c, b * k), "denominateur", `$${a}/${b} = ${a * k}/${b * k}$, donc on trouve $${p ? a * k - c : a * k + c}/${b * k}$.`); }),
+  niv("CM2", () => { const b = entier(3, 9), n = entier(2 * b, 9 * b), m = n % b ? n : n + 1, k = Math.floor(m / b); return q(`$${m}/${b}$ est entre deux entiers qui se suivent. Quel est le plus petit des deux ?`, val(k), "entier", `$${m} = ${k} * ${b} + ${m % b}$, donc $${k} < ${m}/${b} < ${k + 1}$.`); }),
+];
+
+const exercices = [
+  exo("CE1", 1, "La tarte", () => { const b = choix([4, 6, 8, 10]), a = entier(1, b - 1), [p] = prenoms(); return [`Une tarte est coupée en $${b}$ parts égales. ${p} mange $${a}$ part${s(a)}.${partage(a, b, true)}`, [
+    q("Quelle fraction de la tarte est mangée ?", fra(a, b), "dessin", `$${a}$ part${s(a)} sur $${b}$ : $${a}/${b}$.`), q("Quelle fraction de la tarte reste-t-il ?", fra(b - a, b), "ajouter", `$${b}/${b} - ${a}/${b} = ${b - a}/${b}$.`), q("Quel est le dénominateur de ces deux fractions ?", val(b), "lire", `C'est le nombre de parts égales en tout : $${b}$.`)]]; }),
+  exo("CE1", 2, "Range les fractions", () => { const b = choix([6, 8, 10]), t = melanger(Array.from({ length: b }, (_, i) => i + 1)).slice(0, 3), o = [...t].sort((x, y) => x - y), op = t.map((x) => `$${x}/${b}$`); return [`On compare ${op.join(" ; ")}.`, [
+    q("Quelle est la plus petite ?", qcm(op, t.indexOf(o[0])), "comparer", `Même dénominateur : on compare les numérateurs. C'est $${o[0]}/${b}$.`), q("Quelle est la plus grande ?", qcm(op, t.indexOf(o[2])), "comparer", `C'est $${o[2]}/${b}$.`)]]; }),
+  exo("CE2", 2, "Le même coloriage", () => { const [a, b] = choix([[1, 2], [1, 3], [2, 3], [3, 4]]), k = choix(b === 4 ? [2, 3] : [2, 3, 4]); return [`Les deux bandes sont coloriées pareil.${partage(a, b)}${partage(a * k, b * k)}`, [
+    q("Quelle fraction est coloriée sur la première bande ?", fra(a, b), "dessin", `$${a}/${b}$.`), q("Par combien a-t-on multiplié le nombre de parts pour la deuxième bande ?", val(k), "egales", `$${b} * ${k} = ${b * k}$.`), q(`Complète : $${a}/${b} = .../${b * k}$`, val(a * k), "egales", `$${a} * ${k} = ${a * k}$.`)]]; }),
+  exo("CE2", 3, "Le jardin", () => { const [b, k] = choix([[2, 4], [2, 5], [3, 3], [3, 4], [4, 2], [4, 3], [5, 2]]), d = b * k, c = entier(1, d - k - 1), [p] = prenoms(); return [`${p} plante des carottes sur $1/${b}$ du jardin et des salades sur $${c}/${d}$ du jardin.`, [
+    q(`Complète : $1/${b} = .../${d}$`, val(k), "egales", `On multiplie par $${k}$ en haut et en bas.`), q("Quelle fraction du jardin est plantée ?", fra(k + c, d), "ajouter", `$${k}/${d} + ${c}/${d} = ${k + c}/${d}$.`), q("Quelle fraction du jardin est libre ?", fra(d - k - c, d), "ajouter", `$${d}/${d} - ${k + c}/${d} = ${d - k - c}/${d}$.`)]]; }),
+  exo("CM1", 2, "Entre deux entiers", () => { const b = entier(3, 9), e = entier(1, 5), r = entier(1, b - 1), n = b * e + r; return [`On étudie la fraction $${n}/${b}$.`, [
+    q("Quel est l'entier juste avant ?", val(e), "entier", `$${n} = ${e} * ${b} + ${r}$, donc $${n}/${b} = ${e} + ${r}/${b}$.`), q("Quel est l'entier juste après ?", val(e + 1), "entier", `$${e} < ${n}/${b} < ${e + 1}$.`), q(`Quelle fraction faut-il ajouter pour arriver à $${e + 1}$ ?`, fra(b - r, b), "entier", `$${b * (e + 1)}/${b} - ${n}/${b} = ${b - r}/${b}$.`)]]; }),
+  exo("CM1", 3, "Un tiers, un quart, un dixième", () => { const n = 60 * entier(1, 5), [p] = prenoms(); return [`${p} a $${n}$ images.`, [3, 4, 10].map((b) => q(`Combien font $1/${b}$ de ses images ?`, val(n / b), "quantite", `$${n} : ${b} = ${n / b}$.`))]; }),
+  exo("CM2", 3, "La randonnée", () => { const [a, b] = choix([[5, 8], [2, 3], [3, 4], [3, 5], [5, 6]]), n = b * choix([4, 5, 6]), r = n - (a * n) / b; return [`Une randonnée mesure $${n}$ km. Le matin, le groupe fait les $${a}/${b}$ du chemin.`, [
+    q("Combien de kilomètres fait-il le matin ?", val((a * n) / b, "km"), "quantite", `$${n} : ${b} * ${a} = ${(a * n) / b}$.`), q("Quelle fraction du chemin reste-t-il ?", fra(b - a, b), "ajouter", `$${b}/${b} - ${a}/${b} = ${b - a}/${b}$.`), q("Combien de kilomètres reste-t-il ?", val(r, "km"), "quantite", `$${n} - ${(a * n) / b} = ${r}$.`)]]; }),
+  exo("CM2", 4, "Trois fractions à ajouter", () => { const d = choix([12, 20, 24]), [x, y] = d === 12 ? [3, 4] : d === 20 ? [4, 5] : [6, 8], c = entier(1, 3); return [`Dans un verre à mesurer, on verse $1/${x}$ L de lait, $1/${y}$ L de sirop et $${c}/${d}$ L d'eau.`, [
+    q(`Complète : $1/${x} = .../${d}$`, val(d / x), "denominateur", `$${x} * ${d / x} = ${d}$.`), q(`Complète : $1/${y} = .../${d}$`, val(d / y), "denominateur", `$${y} * ${d / y} = ${d}$.`), q("Quelle fraction de litre y a-t-il en tout ?", fra(d / x + d / y + c, d), "ajouter", `$${d / x}/${d} + ${d / y}/${d} + ${c}/${d} = ${d / x + d / y + c}/${d}$.`)]]; }),
+  exo("CM2", 5, "Retrouver le tout", () => { const [a, b] = choix([[3, 5], [2, 3], [3, 4], [2, 7], [5, 6], [4, 9]]), u = entier(3, 9); return [`Les $${a}/${b}$ d'un sac de billes font $${a * u}$ billes.`, [
+    q(`Combien de billes font $1/${b}$ du sac ?`, val(u), "quantite", `$${a}$ parts font $${a * u}$ billes : $${a * u} : ${a} = ${u}$.`), q("Combien de billes y a-t-il dans le sac ?", val(u * b), "quantite", `Il y a $${b}$ parts : $${b} * ${u} = ${u * b}$.`)]]; }),
+];
+
+export default { simple: true, competences, automatismes, exercices };

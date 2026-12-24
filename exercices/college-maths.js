@@ -23,12 +23,12 @@ export const X = ["x"];
 const BLEU = "#27489b", ROUGE = "#b3261e", VERT = "#2e7d54", TRAIT = "#1e2333", GRILLE = "#e1ddd3";
 export const COULEURS = { bleu: BLEU, rouge: ROUGE, vert: VERT, noir: TRAIT };
 const r1 = (x) => Math.round(x * 10) / 10;
-const fr = (x) => String(Math.round(x * 1000) / 1000).replace(".", ",").replace("-", "−");
+const fr = (x) => String(Math.round(x * 1000) / 1000).replace(".", ",").replace("-", "−").replace(/^(−?\d{2,3})(\d{3})/, "$1\u202f$2");
 const bloc = (html) => `\n\n<div class="ent-figure" style="margin:10px 0;max-width:100%;overflow-x:auto">${html}</div>\n\n`;
-const svg = (l, h, contenu, alt) => bloc(`<svg viewBox="0 0 ${r1(l)} ${r1(h)}" width="${r1(l)}" height="${r1(h)}" role="img" aria-label="${alt}" style="max-width:100%;min-width:${Math.min(Math.round(l), 430)}px;height:auto;background:#fff;border:1px solid #e6dfd2;border-radius:10px" font-family="sans-serif" font-size="13">${contenu}</svg>`);
-const ligne = (x1, y1, x2, y2, c = TRAIT, e = 1.5, plus = "") => `<line x1="${r1(x1)}" y1="${r1(y1)}" x2="${r1(x2)}" y2="${r1(y2)}" stroke="${c}" stroke-width="${e}" ${plus}/>`;
-const texte = (x, y, t, c = TRAIT, ancre = "middle", plus = "") => `<text x="${r1(x)}" y="${r1(y)}" fill="${c}" text-anchor="${ancre}" ${plus}>${t}</text>`;
-function fleche(x1, y1, x2, y2, c) {
+export const svg = (l, h, contenu, alt) => bloc(`<svg viewBox="0 0 ${r1(l)} ${r1(h)}" width="${r1(l)}" height="${r1(h)}" role="img" aria-label="${alt}" style="max-width:100%;min-width:${Math.min(Math.round(l), 430)}px;height:auto;background:#fff;border:1px solid #e6dfd2;border-radius:10px" font-family="sans-serif" font-size="13">${contenu}</svg>`);
+export const ligne = (x1, y1, x2, y2, c = TRAIT, e = 1.5, plus = "") => `<line x1="${r1(x1)}" y1="${r1(y1)}" x2="${r1(x2)}" y2="${r1(y2)}" stroke="${c}" stroke-width="${e}" ${plus}/>`;
+export const texte = (x, y, t, c = TRAIT, ancre = "middle", plus = "") => `<text x="${r1(x)}" y="${r1(y)}" fill="${c}" text-anchor="${ancre}" ${plus}>${t}</text>`;
+export function fleche(x1, y1, x2, y2, c) {
   const a = Math.atan2(y2 - y1, x2 - x1), p = (d) => `${r1(x2 - 11 * Math.cos(a + d))},${r1(y2 - 11 * Math.sin(a + d))}`;
   return ligne(x1, y1, x2 - 6 * Math.cos(a), y2 - 6 * Math.sin(a), c, 2.4) + `<polygon points="${r1(x2)},${r1(y2)} ${p(0.42)} ${p(-0.42)}" fill="${c}"/>`;
 }
@@ -170,21 +170,21 @@ export function schema({ points, segments, droits = [], textes = [], codes = [],
 }
 
 // Solides en perspective cavalière. genre : pave, prisme, cylindre, pyramide, cone.
-// t = textes à placer : { h: hauteur, a: côté avant de la base ou rayon, b: côté fuyant, g: génératrice }
+// t.nu : true → sans hauteur, rayon ni angle droit ; t = textes à placer : { h: hauteur, a: côté avant de la base ou rayon, b: côté fuyant, g: génératrice }
 export function solide(genre, t = {}) {
   const tiret = 'stroke-dasharray="5 4"', L = (p, q, cache) => ligne(...p, ...q, cache ? "#676b78" : TRAIT, cache ? 1.3 : 2, cache ? tiret : "");
   const mot = (x, y, v, ancre) => (v ? texte(x, y, v, BLEU, ancre, 'stroke="#fff" stroke-width="4" paint-order="stroke"') : "");
   const demi = (y, bas) => `<path d="M 30 ${y} A 75 20 0 0 ${bas ? 0 : 1} 180 ${y}" fill="none" stroke="${bas ? TRAIT : "#676b78"}" stroke-width="${bas ? 2 : 1.3}" ${bas ? "" : tiret}/>`;
-  const droit = (x, y) => `<polyline points="${x},${y - 10} ${x + 10},${y - 10} ${x + 10},${y}" fill="none" stroke="${ROUGE}" stroke-width="1.4"/>`;
+  const droit = (x, y) => t.nu ? "" : `<polyline points="${x},${y - 10} ${x + 10},${y - 10} ${x + 10},${y}" fill="none" stroke="${ROUGE}" stroke-width="1.4"/>`;
   let s = "";
   if (genre === "pyramide") {
     const [A, B, C, D, S, H] = [[25, 185], [145, 185], [195, 140], [75, 140], [110, 20], [110, 162]];
-    s = L(A, B) + L(B, C) + L(C, D, 1) + L(D, A, 1) + L(S, A) + L(S, B) + L(S, C) + L(S, D, 1) + L(S, H, 1) + droit(...H) + mot(104, 110, t.h, "end") + mot(85, 203, t.a) + mot(178, 172, t.b, "start") + texte(110, 14, "S", TRAIT, "middle", 'font-weight="bold"');
+    s = L(A, B) + L(B, C) + L(C, D, 1) + L(D, A, 1) + L(S, A) + L(S, B) + L(S, C) + L(S, D, 1) + (t.nu ? "" : L(S, H, 1)) + droit(...H) + mot(104, 110, t.h, "end") + mot(85, 203, t.a) + mot(178, 172, t.b, "start") + (t.nu ? "" : texte(110, 14, "S", TRAIT, "middle", 'font-weight="bold"'));
   } else if (genre === "cone") {
     const S = [105, 20], H = [105, 165];
-    s = demi(165, true) + demi(165, false) + L(S, [30, 165]) + L(S, [180, 165]) + L(S, H, 1) + L(H, [180, 165], 1) + droit(...H) + mot(99, 115, t.h, "end") + mot(142, 160, t.a) + mot(154, 90, t.g, "start") + texte(105, 14, "S", TRAIT, "middle", 'font-weight="bold"');
+    s = demi(165, true) + demi(165, false) + L(S, [30, 165]) + L(S, [180, 165]) + (t.nu ? "" : L(S, H, 1) + L(H, [180, 165], 1)) + droit(...H) + mot(99, 115, t.h, "end") + mot(142, 160, t.a) + mot(154, 90, t.g, "start") + (t.nu ? "" : texte(105, 14, "S", TRAIT, "middle", 'font-weight="bold"'));
   } else if (genre === "cylindre") {
-    s = `<ellipse cx="105" cy="40" rx="75" ry="20" fill="none" stroke="${TRAIT}" stroke-width="2"/>` + demi(165, true) + demi(165, false) + L([30, 40], [30, 165]) + L([180, 40], [180, 165]) + L([105, 40], [180, 40], 1) + mot(142, 35, t.a) + mot(188, 107, t.h, "start");
+    s = `<ellipse cx="105" cy="40" rx="75" ry="20" fill="none" stroke="${TRAIT}" stroke-width="2"/>` + demi(165, true) + demi(165, false) + L([30, 40], [30, 165]) + L([180, 40], [180, 165]) + (t.nu ? "" : L([105, 40], [180, 40], 1)) + mot(142, 35, t.a) + mot(188, 107, t.h, "start");
   } else if (genre === "pave") {
     const [A, B, C, D] = [[25, 185], [145, 185], [190, 145], [70, 145]], H = ([x, y]) => [x, y - 95];
     s = L(A, B) + L(B, C) + L(C, D, 1) + L(D, A, 1) + L(H(A), H(B)) + L(H(B), H(C)) + L(H(C), H(D)) + L(H(D), H(A)) + L(A, H(A)) + L(B, H(B)) + L(C, H(C)) + L(D, H(D), 1) + mot(85, 203, t.a) + mot(174, 176, t.b, "start") + mot(196, 100, t.h, "start");
@@ -193,7 +193,7 @@ export function solide(genre, t = {}) {
     const [A, B, C] = [[25, 175], [25, 85], [85, 175]], F = ([x, y]) => [x + 105, y - 45];
     s = L(A, B) + L(B, C) + L(C, A) + L(F(B), F(C)) + L(F(A), F(B), 1) + L(F(A), F(C), 1) + L(A, F(A), 1) + L(B, F(B)) + L(C, F(C)) + droit(...A) + mot(20, 134, t.b, "end") + mot(55, 193, t.a) + mot(145, 166, t.h, "start");
   }
-  const NOMS = { pyramide: "Pyramide de sommet S", cone: "Cône de révolution de sommet S", cylindre: "Cylindre de révolution", pave: "Pavé droit", prisme: "Prisme droit à base triangulaire" };
+  const NOMS = { pyramide: t.nu ? "Pyramide" : "Pyramide de sommet S", cone: t.nu ? "Cône" : "Cône de révolution de sommet S", cylindre: "Cylindre de révolution", pave: "Pavé droit", prisme: "Prisme droit à base triangulaire" };
   return svg(260, 212, `<g transform="translate(20 0)">${s}</g>`, NOMS[genre] + " en perspective cavalière");
 }
 
