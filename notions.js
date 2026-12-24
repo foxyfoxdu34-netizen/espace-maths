@@ -130,6 +130,31 @@ export const NOTIONS = {
 // Clé de classe dans les listes de contenus et d'exercices : "PC-" + classe (ex. "PC-Tle", "PC-1re", "PC-2nde"),
 // dossiers contenus/PC-Tle/, exercices/PC-Tle/, contenus/PC-1re/, exercices/PC-1re/. Mêmes règles : ne pas renommer une notion.
 export const NOTIONS_PC = {
+  // Fichiers des notions de 5e : contenus/PC-5e/<slug>.md et exercices/PC-5e/<slug>.js
+  // Répartition du cycle 4 : notions abordées dès la 5e, sans masse volumique, équations de réaction, forces ni lois de l’électricité (4e et 3e).
+  //   Les états de la matière → etats-matiere
+  //   Les changements d’état → changements-etat
+  //   Mesurer une masse et un volume → masse-volume
+  //   Corps purs et mélanges → corps-purs-melanges
+  //   Séparer les constituants d’un mélange → separer-melange
+  //   Dissolution et solubilité → dissolution-solubilite
+  //   Premières transformations chimiques → premieres-transformations
+  //   Le système solaire → systeme-solaire
+  //   Décrire un mouvement → decrire-mouvement
+  //   Actions et interactions → actions-interactions
+  //   Sources et formes d’énergie → sources-energie
+  //   Le circuit électrique → circuit-electrique
+  //   Circuits en série et en dérivation → serie-derivation
+  //   Premières mesures : intensité et tension → mesures-electriques
+  //   Sources et propagation de la lumière → lumiere-propagation
+  //   Ombres, phases de la Lune et éclipses → ombres-eclipses
+  //   Produire et entendre un son → son
+  "5e": [
+    ["Organisation et transformations de la matière", ["Les états de la matière", "Les changements d’état", "Mesurer une masse et un volume", "Corps purs et mélanges", "Séparer les constituants d’un mélange", "Dissolution et solubilité", "Premières transformations chimiques", "Le système solaire"]],
+    ["Mouvement et interactions", ["Décrire un mouvement", "Actions et interactions"]],
+    ["L’énergie, ses transferts et ses conversions", ["Sources et formes d’énergie", "Le circuit électrique", "Circuits en série et en dérivation", "Premières mesures : intensité et tension"]],
+    ["Des signaux pour observer et communiquer", ["Sources et propagation de la lumière", "Ombres, phases de la Lune et éclipses", "Produire et entendre un son"]],
+  ],
   // Fichiers des notions de 4e : contenus/PC-4e/<slug>.md et exercices/PC-4e/<slug>.js
   // Répartition du cycle 4 : notions étudiées dès la 4e ; l’atome, le pH, l’énergie cinétique et la puissance électrique restent en 3e.
   //   États de la matière et modèle particulaire → etats-particules
