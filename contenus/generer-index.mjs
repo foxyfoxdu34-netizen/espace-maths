@@ -5,6 +5,22 @@ import { idNotion, PROGRAMMES } from "../notions.js";
 
 const LISTE = [
   // Quatrième
+  ["5e", "Nombres et calculs", "Opérations", "5e/operations.md"],
+  ["5e", "Nombres et calculs", "Nombres relatifs", "5e/nombres-relatifs.md"],
+  ["5e", "Nombres et calculs", "Nombres rationnels", "5e/nombres-rationnels.md"],
+  ["5e", "Nombres et calculs", "Puissances", "5e/puissances.md"],
+  ["5e", "Nombres et calculs", "Calcul littéral et algébrique", "5e/calcul-litteral.md"],
+  ["5e", "Espace et géométrie", "Repérage sur une droite et dans le plan", "5e/reperage.md"],
+  ["5e", "Espace et géométrie", "Représentation de l’espace", "5e/representation-espace.md"],
+  ["5e", "Espace et géométrie", "Transformations", "5e/transformations.md"],
+  ["5e", "Espace et géométrie", "Angles", "5e/angles.md"],
+  ["5e", "Espace et géométrie", "Triangles", "5e/triangles.md"],
+  ["5e", "Espace et géométrie", "Parallélogrammes", "5e/parallelogrammes.md"],
+  ["5e", "Données et probabilités", "Statistiques", "5e/statistiques.md"],
+  ["5e", "Données et probabilités", "Probabilités", "5e/probabilites.md"],
+  ["5e", "Proportionnalité, fonctions", "Proportionnalité", "5e/proportionnalite.md"],
+  ["5e", "Proportionnalité, fonctions", "Fonctions", "5e/fonctions.md"],
+  ["5e", "Pensée informatique", "La pensée informatique", "5e/pensee-informatique.md"],
   ["4e", "Nombres et calculs", "Opérations sur les nombres relatifs", "4e/operations-relatifs.md"],
   ["4e", "Nombres et calculs", "Nombres rationnels", "4e/nombres-rationnels.md"],
   ["4e", "Nombres et calculs", "Puissances", "4e/puissances.md"],
