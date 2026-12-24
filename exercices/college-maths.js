@@ -201,9 +201,9 @@ export function solide(genre, t = {}) {
 export function camembert(parts, legende = (n) => n) {
   const total = parts.reduce((s, [, e]) => s + e, 0), C = [BLEU, "#c98a1b", VERT, ROUGE, "#6b46a8", "#1d6a86"];
   let a = -Math.PI / 2, s = "";
-  parts.forEach(([n, e, c = C[i]], i) => {
+  parts.forEach(([n, e, c], i) => {
     const b = a + (2 * Math.PI * e) / total, P = (x) => `${r1(95 + 80 * Math.cos(x))} ${r1(95 + 80 * Math.sin(x))}`;
-    s += `<path d="M 95 95 L ${P(a)} A 80 80 0 ${b - a > Math.PI ? 1 : 0} 1 ${P(b)} Z" fill="${c}" stroke="#fff" stroke-width="2"/><rect x="200" y="${24 + i * 26}" width="14" height="14" fill="${c}"/>` + texte(222, 36 + i * 26, legende(n, e), TRAIT, "start");
+    s += `<path d="M 95 95 L ${P(a)} A 80 80 0 ${b - a > Math.PI ? 1 : 0} 1 ${P(b)} Z" fill="${c || C[i]}" stroke="#fff" stroke-width="2"/><rect x="200" y="${24 + i * 26}" width="14" height="14" fill="${c || C[i]}"/>` + texte(222, 36 + i * 26, legende(n, e), TRAIT, "start");
     a = b;
   });
   return svg(360, 190, s, "Diagramme circulaire");

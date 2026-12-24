@@ -46,6 +46,8 @@ La **hauteur** d'une barre donne l'effectif, lu sur l'axe vertical.
 
 Un **diagramme circulaire** montre comment un total se répartit. Plus un secteur est grand, plus l'effectif est grand. Un demi-disque représente la moitié du total, un quart de disque en représente le quart.
 
+<div class="ent-figure" style="margin:10px 0;max-width:100%;overflow-x:auto"><svg viewBox="0 0 360 190" width="360" height="190" role="img" aria-label="Diagramme circulaire" style="max-width:100%;min-width:360px;height:auto;background:#fff;border:1px solid #e6dfd2;border-radius:10px" font-family="sans-serif" font-size="13"><path d="M 95 95 L 95 15 A 80 80 0 0 1 95 175 Z" fill="#27489b" stroke="#fff" stroke-width="2"/><rect x="200" y="24" width="14" height="14" fill="#27489b"/><text x="222" y="36" fill="#1e2333" text-anchor="start" >Football</text><path d="M 95 95 L 95 175 A 80 80 0 0 1 15 95 Z" fill="#c98a1b" stroke="#fff" stroke-width="2"/><rect x="200" y="50" width="14" height="14" fill="#c98a1b"/><text x="222" y="62" fill="#1e2333" text-anchor="start" >Danse</text><path d="M 95 95 L 15 95 A 80 80 0 0 1 95 15 Z" fill="#2e7d54" stroke="#fff" stroke-width="2"/><rect x="200" y="76" width="14" height="14" fill="#2e7d54"/><text x="222" y="88" fill="#1e2333" text-anchor="start" >Natation</text></svg></div>
+
 *La moitié des élèves font du football. S'il y a $24$ élèves en tout, $12$ font du football et $6$ de la danse.*
 
 ## 5. Lire une courbe
@@ -157,6 +159,8 @@ La courbe donne la hauteur d'une plante.
 </details>
 
 ### Exercice 5 · ★★☆☆☆ — Un diagramme circulaire
+
+<div class="ent-figure" style="margin:10px 0;max-width:100%;overflow-x:auto"><svg viewBox="0 0 360 190" width="360" height="190" role="img" aria-label="Diagramme circulaire" style="max-width:100%;min-width:360px;height:auto;background:#fff;border:1px solid #e6dfd2;border-radius:10px" font-family="sans-serif" font-size="13"><path d="M 95 95 L 95 15 A 80 80 0 0 1 95 175 Z" fill="#27489b" stroke="#fff" stroke-width="2"/><rect x="200" y="24" width="14" height="14" fill="#27489b"/><text x="222" y="36" fill="#1e2333" text-anchor="start" >Chocolat</text><path d="M 95 95 L 95 175 A 80 80 0 0 1 15 95 Z" fill="#c98a1b" stroke="#fff" stroke-width="2"/><rect x="200" y="50" width="14" height="14" fill="#c98a1b"/><text x="222" y="62" fill="#1e2333" text-anchor="start" >Vanille</text><path d="M 95 95 L 15 95 A 80 80 0 0 1 95 15 Z" fill="#2e7d54" stroke="#fff" stroke-width="2"/><rect x="200" y="76" width="14" height="14" fill="#2e7d54"/><text x="222" y="88" fill="#1e2333" text-anchor="start" >Fraise</text></svg></div>
 
 $40$ personnes ont choisi un parfum de glace.
 
