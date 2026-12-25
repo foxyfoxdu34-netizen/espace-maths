@@ -1,8 +1,8 @@
 // Tableau de valeurs (grille libre) et tableau de signes et de variations.
-import { el } from "../champs.js";
+import { el, ICONES } from "../champs.js";
 
 export const tableauValeurs = {
-  id: "tableau", type: "bloc", menu: "tableaux", libelle: "Tableau", icone: "▦", aide: "Tableau à remplir (valeurs, effectifs…)",
+  id: "tableau", type: "bloc", menu: "tableaux", libelle: "Tableau", icone: ICONES.grille, aide: "Tableau à remplir (valeurs, effectifs…)",
   nouveau: () => ({ cases: [["", "", "", ""], ["", "", "", ""]] }),
   monter(zone, etat, ctx) {
     let cases = etat.cases, champs = [];
@@ -28,8 +28,8 @@ export const tableauValeurs = {
     if (!ctx.lectureSeule) {
       const b = el("div", "esp-actions");
       b.append(
-        ctx.bouton("Colonne", changer((c) => c.map((l) => [...l, ""])), { icone: "+" }), ctx.bouton("Colonne", changer((c) => (c[0].length > 1 ? c.map((l) => l.slice(0, -1)) : c)), { icone: "−", aide: "Retirer la dernière colonne" }),
-        ctx.bouton("Ligne", changer((c) => [...c, c[0].map(() => "")]), { icone: "+" }), ctx.bouton("Ligne", changer((c) => (c.length > 1 ? c.slice(0, -1) : c)), { icone: "−", aide: "Retirer la dernière ligne" }),
+        ctx.bouton("Colonne", changer((c) => c.map((l) => [...l, ""])), { icone: ICONES.plus }), ctx.bouton("Colonne", changer((c) => (c[0].length > 1 ? c.map((l) => l.slice(0, -1)) : c)), { icone: ICONES.moins, aide: "Retirer la dernière colonne" }),
+        ctx.bouton("Ligne", changer((c) => [...c, c[0].map(() => "")]), { icone: ICONES.plus }), ctx.bouton("Ligne", changer((c) => (c.length > 1 ? c.slice(0, -1) : c)), { icone: ICONES.moins, aide: "Retirer la dernière ligne" }),
       );
       zone.append(b);
     }
@@ -46,7 +46,7 @@ const suivant = (liste, v) => liste[(liste.indexOf(v) + 1) % liste.length];
 const FLECHES = { m: "M4 36L92 6", d: "M4 6L92 36", c: "M4 21L92 21" };
 
 export const tableauVariations = {
-  id: "variations", type: "bloc", menu: "tableaux", libelle: "Signes et variations", icone: "↗", aide: "Tableau de signes, de variations, ou les deux",
+  id: "variations", type: "bloc", menu: "tableaux", libelle: "Signes et variations", icone: ICONES.variations, aide: "Tableau de signes, de variations, ou les deux",
   cles: ["Tle", "PC-Tle"],
   nouveau: () => ({ n: 3, x: { nom: "x", v: ["", "", ""] }, lignes: [signeVide(3), variationVide(3)] }),
   monter(zone, etat, ctx) {
@@ -90,7 +90,7 @@ export const tableauVariations = {
         fond(r);
         const nom = el("div", "esp-tv-nom");
         nom.append(saisie(l, "nom", "Nom de la ligne"));
-        if (!ctx.lectureSeule && e.lignes.length > 1) nom.append(ctx.bouton("", () => { e.lignes.splice(k, 1); dessiner(); ctx.signaler(); }, { icone: "×", aide: "Retirer cette ligne", cls: "esp-moins" }));
+        if (!ctx.lectureSeule && e.lignes.length > 1) nom.append(ctx.bouton("", () => { e.lignes.splice(k, 1); dessiner(); ctx.signaler(); }, { icone: ICONES.fermer, aide: "Retirer cette ligne", cls: "esp-moins" }));
         poser(nom, r, 1);
         if (l.type === "signe") {
           for (let i = 0; i < e.n; i++) {
@@ -122,14 +122,14 @@ export const tableauVariations = {
         ctx.bouton("Valeur", agir(() => {
           e.n++; e.x.v.push("");
           for (const l of e.lignes) l.type === "signe" ? (l.s.push(""), l.z.push("")) : (l.f.push(""), l.g.push(""), l.d.push(""), l.b.push(false));
-        }), { icone: "+", aide: "Ajouter une colonne" }),
+        }), { icone: ICONES.plus, aide: "Ajouter une colonne" }),
         ctx.bouton("Valeur", agir(() => {
           if (e.n <= 2) return;
           e.n--; e.x.v.pop();
           for (const l of e.lignes) l.type === "signe" ? (l.s.pop(), l.z.pop()) : (l.f.pop(), l.g.pop(), l.d.pop(), l.b.pop());
-        }), { icone: "−", aide: "Retirer la dernière colonne" }),
-        ctx.bouton("Ligne de signes", agir(() => e.lignes.push(signeVide(e.n))), { icone: "+" }),
-        ctx.bouton("Ligne de variations", agir(() => e.lignes.push(variationVide(e.n))), { icone: "+" }),
+        }), { icone: ICONES.moins, aide: "Retirer la dernière colonne" }),
+        ctx.bouton("Ligne de signes", agir(() => e.lignes.push(signeVide(e.n))), { icone: ICONES.plus }),
+        ctx.bouton("Ligne de variations", agir(() => e.lignes.push(variationVide(e.n))), { icone: ICONES.plus }),
       );
       zone.append(b);
     }

@@ -1,9 +1,9 @@
 // Dessin libre : main levée, segment, flèche, cercle, point nommé, texte ; sur fond blanc, quadrillé, repère ou figure de l'énoncé.
 // État : { fond: "blanc" | "quadrille" | "repere" | "figure:0"…, h, objets: [{ t, c, … }] }, dans un cadre de 600 × h unités.
-import { el } from "../champs.js";
+import { el, ICONES } from "../champs.js";
 
 const L = 600, PAS = 30, COULEURS = [["#1e2333", "Noir"], ["#27489b", "Bleu"], ["#b3261e", "Rouge"], ["#2e7d54", "Vert"]];
-const OUTILS = [["main", "✎", "Main levée"], ["seg", "╱", "Segment"], ["fleche", "→", "Flèche"], ["cercle", "◯", "Cercle : du centre vers le bord"], ["point", "•", "Point nommé"], ["texte", "A", "Texte"]];
+const OUTILS = [["main", ICONES.crayon, "Main levée"], ["seg", ICONES.segment, "Segment"], ["fleche", ICONES.fleche, "Flèche"], ["cercle", ICONES.cercle, "Cercle : du centre vers le bord"], ["point", ICONES.point, "Point nommé"], ["texte", ICONES.lettre, "Texte"]];
 const ech = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const n1 = (x) => Math.round(x * 10) / 10;
 
@@ -29,7 +29,7 @@ function distance(o, [x, y]) {
 }
 
 export const dessin = {
-  id: "dessin", type: "bloc", menu: "figures", libelle: "Dessin", icone: "✎", aide: "Figure, courbe ou schéma à la main",
+  id: "dessin", type: "bloc", menu: "figures", libelle: "Dessin", icone: ICONES.crayon, aide: "Figure, courbe ou schéma à la main",
   nouveau: () => ({ fond: "blanc", h: 330, objets: [] }),
   monter(zone, etat, ctx) {
     const e = etat;

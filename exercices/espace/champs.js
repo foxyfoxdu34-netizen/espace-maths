@@ -1,6 +1,21 @@
 // Champs de saisie de l'espace de travail : formule (MathLive), texte mêlé de formules, petits boutons.
 import { chargerMathLive, clavier } from "../moteur.js";
 
+const svg = (d) => `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+export const ICONES = {
+  gomme: svg('<path d="M8 20h12M5.5 13.5l8-8a2 2 0 0 1 2.8 0l3.2 3.2a2 2 0 0 1 0 2.8L11 20H8l-2.5-2.5a2.8 2.8 0 0 1 0-4zM10 9l6 6"/>'),
+  annuler: svg('<path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/>'),
+  retablir: svg('<path d="M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3"/>'),
+  clavier: svg('<rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8"/>'),
+  haut: svg('<path d="M6 15l6-6 6 6"/>'), bas: svg('<path d="M6 9l6 6 6-6"/>'), fermer: svg('<path d="M6 6l12 12M18 6L6 18"/>'),
+  copier: svg('<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>'),
+  plus: svg('<path d="M12 5v14M5 12h14"/>'), moins: svg('<path d="M5 12h14"/>'),
+  crayon: svg('<path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/>'), segment: svg('<path d="M5 19L19 5"/>'), fleche: svg('<path d="M4 20L19 5M11 5h8v8"/>'),
+  cercle: svg('<circle cx="12" cy="12" r="8"/>'), point: svg('<path d="M8 12l8 8m0-8l-8 8M15 4l2 5M15 4l-2 5m.6-1.7h2.8"/>'), lettre: svg('<path d="M5 6V4h14v2M12 4v16M9 20h6"/>'),
+  arbre: svg('<path d="M4 12L12 6M4 12l8 6M15 6l5-2M15 6l5 3M15 18l5-3M15 18l5 2"/>'), grille: svg('<rect x="3" y="5" width="18" height="14" rx="1"/><path d="M3 12h18M9 5v14M15 5v14"/>'),
+  variations: svg('<rect x="3" y="4" width="18" height="16" rx="1"/><path d="M3 9h18M7 17l5-5 5 5"/>'), systeme: svg('<path d="M9 3C6 3 7 8 6.500 10.500Q6 12 4 12Q6 12 6.500 13.500C7 16 6 21 9 21M12 8h8M12 16h8"/>'), texte: svg('<path d="M4 6h16M4 11h16M4 16h10"/>'),
+};
+
 const ZW = "\u200B"; // caractère invisible : permet au curseur de se placer à côté d'une formule
 
 export const el = (tag, cls, texte) => {
@@ -43,7 +58,7 @@ export function bouton(libelle, action, { aide, icone, cls = "" } = {}) {
 // options : { latex, aide, lectureSeule, change(), entree(ev), vide() : retour arrière dans une formule vide }
 export function champ({ latex = "", aide = "", lectureSeule = false, change, entree, vide } = {}) {
   const mf = document.createElement("math-field");
-  mf.className = "esp-champ";
+  mf.className = lectureSeule ? "esp-champ fige" : "esp-champ";
   mf.setAttribute("math-virtual-keyboard-policy", "manual");
   mf.setAttribute("smart-fence", "");
   mf.setAttribute("math-mode-space", "\\:");
@@ -63,8 +78,8 @@ export function champ({ latex = "", aide = "", lectureSeule = false, change, ent
   });
   mf.addEventListener("input", () => change?.());
   mf.addEventListener("keydown", (ev) => {
-    if (ev.key === "Enter" && entree) { ev.preventDefault(); ev.stopPropagation(); entree(ev); }
-    else if (ev.key === "Backspace" && vide && !mf.value) { ev.preventDefault(); ev.stopPropagation(); vide(); }
+    if (ev.key === "Enter" && entree) { ev.preventDefault(); ev.stopPropagation(); setTimeout(() => entree(ev)); } // après MathLive, sinon la frappe suivante lui échappe
+    else if (ev.key === "Backspace" && vide && !mf.value) { ev.preventDefault(); ev.stopPropagation(); setTimeout(vide); }
   }, { capture: true });
   return mf;
 }
@@ -198,39 +213,54 @@ export function texte({ contenu = [], aide = "", lectureSeule = false, change, u
   return api;
 }
 
-// ---------- Gomme : efface le caractère ou le symbole sous le pointeur ----------
+// ---------- Gomme ----------
+// Pendant le geste, on marque ce qui est touché sans rien déplacer ; on efface quand le pointeur se lève.
+const marques = { textes: [], formules: new Map() };
+const surligne = globalThis.CSS?.highlights && globalThis.Highlight ? new Highlight() : null;
+if (surligne) CSS.highlights.set("esp-gomme", surligne);
+
 export function gommerSaisie(cible, x, y) {
+  const dedans = (b) => b && x >= b.left - 2 && x <= b.right + 2 && y >= b.top - 3 && y <= b.bottom + 3;
   const mf = cible.closest?.("math-field");
-  if (mf && !mf.hasAttribute("read-only")) {
-    if (!mf.value) return false;
+  if (mf) {
+    if (mf.classList.contains("fige") || !mf.value) return false;
     const o = mf.getOffsetFromPoint(x, y, { bias: 0 });
-    // Symbole dont le cadre contient le point, sinon rien
-    const touche = [o, o + 1, o - 1].find((k) => {
-      const b = k > 0 && k <= mf.lastOffset && mf.getElementInfo(k)?.bounds;
-      return b && x >= b.left - 2 && x <= b.right + 2 && y >= b.top - 3 && y <= b.bottom + 3;
-    });
-    if (touche === undefined) return false;
-    const avant = mf.value;
-    mf.selection = { ranges: [[touche - 1, touche]] };
-    mf.executeCommand("deleteBackward");
-    return mf.value !== avant;
+    const k = [o, o + 1, o - 1].find((n) => n > 0 && n <= mf.lastOffset && dedans(mf.getElementInfo(n)?.bounds));
+    if (k === undefined) return false;
+    if (!marques.formules.has(mf)) marques.formules.set(mf, new Set());
+    marques.formules.get(mf).add(k);
+    const id = mf.getElementInfo(k).id;
+    if (id) mf.shadowRoot.querySelectorAll(`[data-atom-id="${id}"]`).forEach((e) => { e.style.opacity = ".2"; });
+    return true;
   }
   const zone = cible.closest?.(".esp-texte");
-  if (!zone) return false;
+  if (!zone || zone.contentEditable !== "true") return false;
   let n, i;
   if (document.caretPositionFromPoint) { const p = document.caretPositionFromPoint(x, y); n = p?.offsetNode; i = p?.offset; }
   else { const r = document.caretRangeFromPoint?.(x, y); n = r?.startContainer; i = r?.startOffset; }
   if (n?.nodeType !== 3 || !zone.contains(n)) return false;
-  const r = document.createRange();
   for (const k of [i, i - 1]) {
     if (k < 0 || k >= n.length || n.data[k] === ZW) continue;
+    const r = document.createRange();
     r.setStart(n, k); r.setEnd(n, k + 1);
-    const b = r.getBoundingClientRect();
-    if (x >= b.left - 2 && x <= b.right + 2 && y >= b.top - 3 && y <= b.bottom + 3) {
-      r.deleteContents();
-      zone.dispatchEvent(new Event("input"));
-      return true;
-    }
+    if (!dedans(r.getBoundingClientRect())) continue;
+    if (!marques.textes.some((m) => m.n === n && m.k === k)) { marques.textes.push({ n, k, zone }); surligne?.add(r); }
+    return true;
   }
   return false;
+}
+export function finirGommage() {
+  // De droite à gauche, pour que les positions relevées restent justes
+  for (const { n, k, zone } of marques.textes.sort((a, b) => b.k - a.k)) { n.deleteData(k, 1); zone.dispatchEvent(new Event("input")); }
+  for (const [mf, positions] of marques.formules) {
+    let limite = Infinity;
+    for (const k of [...positions].sort((a, b) => b - a)) {
+      if (k > limite) continue; // déjà parti avec la fraction ou la racine qui le contenait
+      mf.selection = { ranges: [[k - 1, k]] };
+      limite = Math.min(...mf.selection.ranges.flat());
+      mf.executeCommand("deleteBackward");
+    }
+    mf.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+  marques.textes = []; marques.formules.clear(); surligne?.clear();
 }

@@ -1,43 +1,39 @@
 // Espace de travail d'une épreuve : la copie de l'élève, question par question.
 // Structure commune ; les outils viennent de maths.js, pc.js et ecriture.js (format : FORMAT.md).
-import { el, bouton, champ, texte, curseur, preparer, clavierEcran, gommerSaisie } from "./champs.js";
+import { el, bouton, champ, texte, curseur, preparer, clavierEcran, gommerSaisie, finirGommage, ICONES } from "./champs.js";
 
 const MENUS = [
   { id: "ecrire", libelle: "Écrire", ordre: 10 }, { id: "calculs", libelle: "Calculs", ordre: 20 },
   { id: "raisonnement", libelle: "Raisonnement", ordre: 30 }, { id: "tableaux", libelle: "Tableaux", ordre: 40 },
   { id: "figures", libelle: "Figures", ordre: 50 }, { id: "symboles", libelle: "Symboles", ordre: 90 },
 ];
-const svg = (d) => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
-const ICONES = {
-  gomme: svg('<path d="M8 20h12M5.5 13.5l8-8a2 2 0 0 1 2.8 0l3.2 3.2a2 2 0 0 1 0 2.8L11 20H8l-2.5-2.5a2.8 2.8 0 0 1 0-4zM10 9l6 6"/>'),
-  annuler: svg('<path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/>'),
-  retablir: svg('<path d="M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3"/>'),
-  clavier: svg('<rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8"/>'),
-  haut: svg('<path d="M6 15l6-6 6 6"/>'), bas: svg('<path d="M6 9l6 6 6-6"/>'), fermer: svg('<path d="M6 6l12 12M18 6L6 18"/>'),
-  copier: svg('<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>'),
-};
+
+const ETROIT = matchMedia("(max-width: 700px)"); // téléphone : le bandeau se referme après chaque symbole
 
 let outilsCharges = null;
 function chargerOutils() {
-  return (outilsCharges ??= Promise.all(["./maths.js", "./pc.js", "./ecriture.js"].map((f) =>
-    import(new URL(f, import.meta.url).href).then((m) => m.default).catch((err) => { console.error("Outils non chargés :", f, err); return null; })))
+  return (outilsCharges ??= Promise.all([import("./maths.js"), import("./pc.js"), import("./ecriture.js")].map((m) =>
+    m.then((x) => x.default).catch((err) => { console.error("Outils non chargés :", err); return null; })))
     .then((ms) => ms.filter(Boolean)));
 }
 
 // Questions d'un énoncé affiché : paragraphes qui commencent par « 1. », « 2. a. », « b. », « Q3. » ou « Affirmation 2. »
 export function questionsDe(noeuds) {
   const liste = [];
-  let partie = "", numero = "";
+  let partie = "", numero = "", intro = [];
   for (const n of noeuds) {
     if (/^H[34]$/.test(n.nodeName)) { partie = n.textContent.trim(); numero = ""; continue; }
     const s = n.nodeName === "P" && n.firstChild?.nodeName === "STRONG" ? n.firstChild.textContent.trim() : "";
     const m = /^(?:(Q?\d+|Affirmation \d+)\.)?\s*(?:([a-h])\.)?$/.exec(s);
     if (s && m && (m[1] || m[2])) {
+      // « 4. On pose… » suivi de « a. » : une simple introduction, pas une question
+      if (m[2] === "a" && !m[1] && liste.at(-1)?.nom === numero + ".") intro = liste.pop().noeuds;
       if (m[1]) numero = m[1];
       const nom = [numero && numero + ".", m[2] && m[2] + "."].filter(Boolean).join(" ");
       let cle = [partie, nom].filter(Boolean).join(" ");
       while (liste.some((q) => q.cle === cle)) cle += "'";
-      liste.push({ cle, nom, partie, noeuds: [n] });
+      liste.push({ cle, nom, partie, noeuds: [...intro, n] });
+      intro = [];
     } else liste.at(-1)?.noeuds.push(n);
   }
   return liste.length ? liste : [{ cle: "tout", nom: "Ma réponse", partie: "", noeuds: [] }];
@@ -52,11 +48,15 @@ export async function monterEspace({ cle, cleBrouillon, exercices }) {
   const menus = [...new Map([...MENUS, ...modules.flatMap((m) => m.menus ?? [])].map((m) => [m.id, m])).values()].sort((a, b) => a.ordre - b.ordre);
   const parId = new Map(modules.flatMap((m) => m.outils ?? []).map((o) => [o.id, o]));
   if (!document.getElementById("esp-styles")) {
-    const lien = el("link"), style = el("style");
-    lien.rel = "stylesheet"; lien.href = new URL("./espace.css", import.meta.url).href;
+    const style = el("style");
     style.id = "esp-styles";
     style.textContent = modules.map((m) => m.css ?? "").join("\n");
-    document.head.append(lien, style);
+    document.head.append(style);
+  }
+  if (!document.getElementById("esp-css")) {
+    const lien = el("link");
+    lien.id = "esp-css"; lien.rel = "stylesheet"; lien.href = new URL("./espace.css", import.meta.url).href;
+    document.head.append(lien);
   }
 
   const contexte = { cle, classe: cle.replace("PC-", ""), matiere: cle.startsWith("PC-") ? "pc" : "maths" };
@@ -73,8 +73,9 @@ export async function monterEspace({ cle, cleBrouillon, exercices }) {
     try { localStorage.setItem(cleBrouillon, `{"v":1,"maj":${Date.now()},"q":${p}}`); etatSauve.textContent = "Brouillon enregistré sur cet appareil"; etatSauve.classList.remove("esp-echec"); }
     catch { etatSauve.textContent = "Brouillon non enregistré : la mémoire du navigateur est pleine ou bloquée"; etatSauve.classList.add("esp-echec"); }
   }
-  let passe = [], futur = [], actuel = "{}", attente = null;
+  let passe = [], futur = [], actuel = "{}", attente = null, groupe = false;
   function valider() {
+    if (groupe) return;
     clearTimeout(attente); attente = null;
     const p = photo();
     if (p === actuel) return;
@@ -210,10 +211,14 @@ export async function monterEspace({ cle, cleBrouillon, exercices }) {
     setTimeout(() => { b.vue?.focus?.(); b.element.scrollIntoView({ block: "nearest", behavior: "smooth" }); }, 30);
     return b;
   }
+  // Un squelette s'annule d'un seul coup ; le curseur va dans son premier texte
   function ajouterModele(blocs) {
-    let premier = null;
-    for (const x of blocs) { const b = ajouterBloc(x.id, structuredClone(x.etat)); premier ??= b; }
-    setTimeout(() => premier?.element.scrollIntoView({ block: "nearest" }), 60);
+    if (attente) valider();
+    groupe = true;
+    const ajoutes = blocs.map((x) => ajouterBloc(x.id, structuredClone(x.etat)));
+    groupe = false; valider();
+    const b = ajoutes.find((x) => x?.id !== "titre") ?? ajoutes[0];
+    setTimeout(() => { b?.vue?.focus?.(); ajoutes[0]?.element.scrollIntoView({ block: "center", behavior: "smooth" }); }, 60);
   }
   // Écrit à la position du curseur : formule active, texte actif, sinon nouveau texte
   function inserer(latex) {
@@ -288,7 +293,7 @@ export async function monterEspace({ cle, cleBrouillon, exercices }) {
       const boite = el("div", "esp-groupe"), touches = el("div", "esp-touches");
       if (g.titre) boite.append(el("span", "esp-groupe-titre", g.titre));
       for (const t of g.touches) {
-        const b = bouton("", () => { finGomme(); inserer(t.inserer ?? t.latex); }, { aide: t.aide ?? t.latex, cls: "esp-touche" });
+        const b = bouton("", () => { finGomme(); if (ETROIT.matches) fermerBandeau(); inserer(t.inserer ?? t.latex); if (clavierEcran.voulu) window.mathVirtualKeyboard.show(); }, { aide: t.aide ?? t.latex, cls: "esp-touche" });
         b.append(rendu(t.latex));
         touches.append(b);
       }
@@ -331,6 +336,7 @@ export async function monterEspace({ cle, cleBrouillon, exercices }) {
     const b = bouton(m.libelle, () => {
       if (ouvert === b) { fermerBandeau(); return; }
       fermerBandeau();
+      if (ETROIT.matches) window.mathVirtualKeyboard?.hide();
       remplirBandeau(m);
       bandeau.hidden = false; ouvert = b;
       b.setAttribute("aria-expanded", "true");
@@ -378,10 +384,12 @@ export async function monterEspace({ cle, cleBrouillon, exercices }) {
   function debutGomme() { gomme = true; fermerBandeau(); window.mathVirtualKeyboard?.hide(); document.activeElement?.blur?.(); bGomme.setAttribute("aria-pressed", "true"); copies.forEach((c) => c.classList.add("esp-gomme")); }
   function finGomme() { gomme = false; bGomme.setAttribute("aria-pressed", "false"); copies.forEach((c) => c.classList.remove("esp-gomme")); }
   let trait = null;
+  const touches = new Set(); // blocs dont une saisie est marquée pendant le geste
   function gommerEn(x, y) {
     const cible = document.elementFromPoint(x, y), b = cible?.closest(".esp-bloc")?.bloc;
     if (!b || cible.closest(".esp-poignee")) return;
-    if (b.vue?.gommer?.(cible, x, y) || gommerSaisie(cible, x, y)) modifie(b);
+    if (b.vue?.gommer?.(cible, x, y)) modifie(b);
+    else if (gommerSaisie(cible, x, y)) touches.add(b);
   }
   for (const c of copies) {
     c.addEventListener("pointerdown", (ev) => {
@@ -394,7 +402,7 @@ export async function monterEspace({ cle, cleBrouillon, exercices }) {
       if (!gomme || !trait) return;
       ev.preventDefault(); ev.stopPropagation();
       // Points intermédiaires : un geste rapide n'oublie rien
-      const [x0, y0] = trait, d = Math.hypot(ev.clientX - x0, ev.clientY - y0), n = Math.floor(d / 6);
+      const [x0, y0] = trait, d = Math.hypot(ev.clientX - x0, ev.clientY - y0), n = Math.floor(d / 3);
       for (let k = 1; k <= n; k++) gommerEn(x0 + (ev.clientX - x0) * k / n, y0 + (ev.clientY - y0) * k / n);
       if (n) trait = [ev.clientX, ev.clientY];
     }, { capture: true });
@@ -410,7 +418,12 @@ export async function monterEspace({ cle, cleBrouillon, exercices }) {
     const k = ev.key.toLowerCase();
     if (k === "z" || k === "y") { ev.preventDefault(); ev.stopPropagation(); remonterDans(k === "y" || ev.shiftKey ? 1 : -1); }
   };
-  const lacher = () => { trait = null; };
+  const lacher = () => {
+    if (!trait) return;
+    trait = null;
+    finirGommage();
+    touches.forEach(modifie); touches.clear();
+  };
   const partir = () => { if (attente) valider(); };
   function nettoyer() {
     partir();
@@ -436,6 +449,7 @@ export async function monterEspace({ cle, cleBrouillon, exercices }) {
       if (attente) valider();
       finGomme(); fermerBandeau(); fermerPanneau(); window.mathVirtualKeyboard?.hide();
       seule = oui;
+      if (oui) for (const q of questions) q.section.classList.toggle("vide", q.blocs.every((b) => b.id === "texte" && !b.etat.contenu.length));
       barre.hidden = oui;
       copies.forEach((c) => c.classList.toggle("esp-rendue", oui));
       for (const q of questions) q.blocs.forEach(monterBloc);
