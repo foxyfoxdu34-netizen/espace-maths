@@ -1,6 +1,6 @@
 // Écriture à la main : l'élève écrit au stylet, au doigt ou à la souris, relit la formule obtenue, la corrige
 // si besoin, puis l'insère dans sa copie. Tout se passe dans le navigateur, aucun tracé n'est envoyé.
-import { el, ICONES } from "./champs.js";
+import { el, ICONES, curseur } from "./champs.js";
 import { versLatex } from "./ecriture/latex.js";
 import { demarrer, oublier, lire } from "./ecriture/service.js";
 
@@ -41,7 +41,7 @@ function ouvrir(zone, ctx) {
     toile.setAttribute("aria-label", "Zone d'écriture à la main");
     toile.setAttribute("role", "img");
     let traits = [], passe = [], cours = null, touches = [], minuterie = 0, tour = 0, corrige = false;
-    const attente = el("span", "esp-ecr-attente", "Écrivez une formule ici"), choix = el("div", "esp-ecr-choix");
+    const attente = el("span", "esp-ecr-attente", "Écris une formule ici"), choix = el("div", "esp-ecr-choix");
     const saisie = ctx.champ({ latex: "", aide: "Formule lue", change: () => { corrige = true; choix.replaceChildren(...(traits.length ? [bRelire] : [])); maj(); } });
     const bRelire = ctx.bouton("Relire le tracé", () => { corrige = false; reconnaitre(); }, { aide: "Remplacer la correction par la lecture du tracé" });
     const bHaut = ctx.bouton("", () => { const g = element.classList.toggle("haute"); bHaut.setAttribute("aria-pressed", String(g)); }, { icone: ICONES.bas, aide: "Agrandir la zone d'écriture", cls: "esp-ecr-haut" });
@@ -70,6 +70,18 @@ function ouvrir(zone, ctx) {
     const taille = () => { dpr = Math.max(1, devicePixelRatio || 1); toile.width = Math.round(toile.clientWidth * dpr); toile.height = Math.round(toile.clientHeight * dpr); dessiner(); };
     const ro = new ResizeObserver(taille);
     ro.observe(toile);
+    // Quand la lecture de cette ligne change de hauteur, la ligne en cours d'écriture, plus bas, ne doit pas bouger
+    let hauteur = 0;
+    const roResultat = new ResizeObserver(() => {
+      const h = resultat.offsetHeight, ecartH = h - hauteur;
+      if (hauteur && h && ecartH && active && lignes.indexOf(active) > lignes.indexOf(api)) {
+        let d = element.parentElement;
+        while (d && !(/auto|scroll/.test(getComputedStyle(d).overflowY) && d.scrollHeight > d.clientHeight)) d = d.parentElement;
+        if (d) d.scrollTop += ecartH;
+      }
+      hauteur = h;
+    });
+    roResultat.observe(resultat);
 
     // Lecture
     const montrer = (latex) => { saisie.value = latex; corrige = false; maj(); };
@@ -143,7 +155,7 @@ function ouvrir(zone, ctx) {
       peutAnnuler: () => passe.length > 0,
       annuler() { if (passe.length) { traits = passe.pop(); corrige = false; change(); } },
       vider() { if (traits.length) retenir(); traits = []; corrige = false; change(); },
-      retirer() { clearTimeout(minuterie); tour++; ro.disconnect(); element.remove(); lignes.splice(lignes.indexOf(api), 1); maj(); },
+      retirer() { clearTimeout(minuterie); tour++; ro.disconnect(); roResultat.disconnect(); element.remove(); lignes.splice(lignes.indexOf(api), 1); maj(); },
       relire: reconnaitre,
     };
     if (lignes.length) feuille.append(ctx.bouton("", () => api.retirer(), { icone: ICONES.fermer, aide: "Retirer cette ligne", cls: "esp-ecr-retirer" }));
@@ -154,10 +166,23 @@ function ouvrir(zone, ctx) {
 
   function inserer() {
     const L = lignes.map((l) => l.latex()).filter(Boolean);
-    if (L.length === 1) ctx.inserer(L[0]);
+    if (L.length === 1) {
+      const dedans = curseur.champ?.isConnected; // l'élève était au milieu d'une formule : on y reste
+      ctx.inserer(L[0]);
+      if (!dedans) setTimeout(sortir, 300);
+    }
     else if (L.length) ctx.ajouterBloc("calcul", { lignes: L.map((m) => { const l = /^\\(Leftrightarrow|Rightarrow)\s*/.exec(m); return { lien: l ? "\\" + l[1] : "", m: l ? m.slice(l[0].length) : m, note: "" }; }) });
     while (lignes.length > 1) lignes.at(-1).retirer();
     lignes[0].vider();
+    choisir(false);
+  }
+  // Après l'insertion, la suite s'écrira à côté de la formule et non dedans
+  function sortir() {
+    const f = curseur.champ?.closest(".esp-f"), t = f?.closest(".esp-texte")?.espTexte;
+    if (!t) return;
+    const r = document.createRange();
+    r.setStartAfter(f); r.collapse(true);
+    curseur.champ = null; curseur.texte = t; curseur.plage = r;
   }
 
   const suivi = (e) => {
@@ -175,6 +200,7 @@ function ouvrir(zone, ctx) {
 export default {
   menus: [],
   css: `
+.esp-ecr, .esp-ecr * { overflow-anchor:none; }
 .esp-ecr { display:flex; flex-direction:column; gap:8px; }
 .esp-ecr-outils { position:sticky; top:-8px; z-index:2; display:flex; flex-wrap:wrap; gap:6px; align-items:center; padding:6px 0; background:var(--carte); }
 .esp-ecr .esp-ecr-outils .esp-bouton[aria-pressed="true"] { background:var(--accent); color:#fff; border-color:var(--accent); }
