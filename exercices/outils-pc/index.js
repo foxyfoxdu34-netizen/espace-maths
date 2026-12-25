@@ -11,5 +11,5 @@ export const OUTILS_PC = [
   { id: "pc-equation", menu: "chimie", nom: "Équation chimique ou nucléaire", aide: "Écrire des équations de réaction", icone: "⇄", cles: ["PC-Tle", "PC-3e"], ...equation },
   { id: "pc-avancement", menu: "chimie", nom: "Tableau d'avancement", aide: "Poser un tableau vide", icone: "▦", cles: ["PC-Tle"], ...avancement },
   { id: "pc-axe", menu: "chimie", nom: "Axe à zones", aide: "Partager un axe en zones, par exemple un diagramme de prédominance", icone: "⟶", cles: ["PC-Tle", "PC-3e"], ...axe },
-  { id: "pc-schema", menu: "physique", nom: "Schéma ou graphique", aide: "Dessiner un schéma, un circuit, des forces, un graphique", icone: "✎", cles: ["PC-Tle", "PC-3e"], ...schema },
+  { id: "pc-schema", menu: "physique", nom: "Schéma de physique-chimie", aide: "Circuit, forces, optique, verrerie, graphique, avec leurs symboles", icone: "✎", cles: ["PC-Tle", "PC-3e"], ...schema },
 ];

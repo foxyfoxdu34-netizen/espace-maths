@@ -40,7 +40,7 @@ const CSS = `
 .opc *, .opc-apercu * { box-sizing:border-box; }
 .opc button { font:inherit; font-weight:500; min-height:38px; min-width:38px; padding:5px 10px; border-radius:9px; border:1px solid transparent; background:transparent; color:var(--texte,#1e2333); cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px; white-space:nowrap; touch-action:manipulation; }
 .opc button:hover:not(:disabled) { background:var(--accent-clair,#e8edf8); }
-.opc button[aria-pressed="true"] { background:var(--accent,#27489b); color:#fff; }
+.opc button[aria-pressed="true"], .opc button[aria-pressed="true"]:hover:not(:disabled) { background:var(--accent,#27489b); color:#fff; }
 .opc button:disabled { opacity:.35; cursor:default; }
 .opc button:focus-visible, .opc input:focus-visible { outline:3px solid rgba(39,72,155,.35); outline-offset:1px; }
 .opc-barre { display:flex; flex-wrap:wrap; gap:3px; align-items:center; padding:6px; background:#f4f0e7; border-bottom:1px solid var(--ligne,#e6dfd2); border-radius:13px 13px 0 0; }
@@ -68,7 +68,7 @@ const CSS = `
 .opc input.opc-court { width:72px; }
 .opc-pastille { width:22px; height:22px; border-radius:50%; display:block; }
 .opc button.opc-couleur { min-width:32px; min-height:32px; padding:3px; border-radius:50%; }
-.opc button.opc-couleur[aria-pressed="true"] { background:#fff; box-shadow:0 0 0 2px var(--accent,#27489b); }
+.opc button.opc-couleur[aria-pressed="true"], .opc button.opc-couleur[aria-pressed="true"]:hover:not(:disabled) { background:#fff; box-shadow:0 0 0 2px var(--accent,#27489b); }
 .opc-corps { padding:12px; }
 
 .opc-ligne { position:relative; display:inline-flex; align-items:center; min-height:44px; min-width:90px; padding:4px 10px; border:1px solid var(--ligne-forte,#d3cab9); border-radius:9px; background:#fff; font-size:1.15rem; cursor:text; }
@@ -93,7 +93,8 @@ const CSS = `
 .opc-clavier button[aria-pressed="true"], .opc .opc-clavier > span > button[aria-pressed="true"] { background:var(--accent,#27489b); color:#fff; }
 .opc-clavier .opc-volet { top:auto; bottom:calc(100% + 5px); }
 .opc-eq { display:flex; align-items:center; gap:8px; margin-bottom:8px; }
-.opc-eq > span:first-child { flex:0 0 auto; min-width:22px; color:var(--doux,#676b78); font-size:.86rem; font-weight:500; }
+.opc-apercu .opc-rendu { font-size:1.25rem; }
+.opc-eq > span:first-child:not(.opc-rendu) { flex:0 0 auto; min-width:22px; color:var(--doux,#676b78); font-size:.86rem; font-weight:500; }
 .opc-eq .opc-ligne { flex:1; min-width:0; overflow-x:auto; }
 .opc-defile { overflow-x:auto; padding-bottom:4px; }
 .opc table.opc-tab, .opc-apercu table.opc-tab { border-collapse:collapse; display:table; width:auto; border:0; margin:0; background:#fff; position:static; border-radius:0; }
@@ -121,11 +122,12 @@ export function styles() {
 }
 
 // Atelier : état JSON, historique, barre d'outils. Un outil lit et modifie a.e, puis appelle a.valider().
+// options.ui : réglages en cours (outil choisi, couleur…), gardés quand l'espace de travail recrée le bloc pour annuler.
 // options.commune : l'espace de travail fournit déjà la gomme, Annuler et Rétablir ; l'outil n'affiche pas les siens.
-export function atelier(zone, etat, defaut, nom, { changer, commune = false, lignes = [] } = {}) {
+export function atelier(zone, etat, defaut, nom, { changer, commune = false, ui = {} } = {}) {
   styles();
   const fin = new AbortController();
-  const a = { e: structuredClone({ ...defaut, ...(etat ?? {}) }), signal: fin.signal, commune, lignes, redessiner() {} };
+  const a = { e: structuredClone({ ...defaut, ...(etat ?? {}) }), signal: fin.signal, commune, ui, lignes: [], redessiner() {} };
   let dernier = JSON.stringify(a.e), passe = [], futur = [], cle = null, quand = 0;
   a.boite = el("section", { class: "opc", "aria-label": nom });
   a.barre = el("div", { class: "opc-barre", role: "toolbar", "aria-label": `Outils : ${nom}` });

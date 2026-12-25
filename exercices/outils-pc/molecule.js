@@ -187,7 +187,8 @@ const AIDES = {
 // options : { changer, commune }
 export function creer(zone, etat, options = {}) {
   const a = atelier(zone, etat, VIDE, "Molécule", options);
-  let outil = "liaison", ordre = 1, courant = FORMES[a.e.forme].defaut, taille = 6, charge = "+", texte = "", actif = null;
+  const ui = a.ui;
+  let outil = ui.outil ?? "liaison", ordre = ui.ordre ?? 1, courant = ui.forme === a.e.forme ? ui.courant : FORMES[a.e.forme].defaut, taille = ui.taille ?? 6, charge = ui.charge ?? "+", texte = ui.texte ?? "", actif = null;
   let geste = null; // tracé en cours
   const forme = () => FORMES[a.e.forme];
 
@@ -258,6 +259,9 @@ export function creer(zone, etat, options = {}) {
         e.entourages = e.entourages.filter((y) => y !== g);
       }
     }
+    nettoyer(e);
+    // un sommet sans lettre qui n'a plus de liaison ne se voit pas : il disparaît avec elle
+    e.atomes = e.atomes.filter((x) => x.t || x.q || x.dnl || x.lac || voisins(e, x).length);
     nettoyer(e);
     if (!parId(a.e.entourages, actif)) actif = null;
     return true;
@@ -371,6 +375,7 @@ export function creer(zone, etat, options = {}) {
   a.finBarre.append(boutonVider(a, () => { const { forme: f, h } = a.e; a.e = { ...structuredClone(VIDE), forme: f, h }; actif = null; }));
 
   function maj() {
+    Object.assign(ui, { outil, ordre, courant, taille, charge, forme: a.e.forme });
     mForme.bouton.textContent = forme().nom;
     mAtome.bouton.innerHTML = "<span>Atome : <b>" + (courant ? chimique(courant) : "sommet") + "</b></span>";
     for (const b of ordres) b.setAttribute("aria-pressed", String(outil === "liaison" && ordre === b.ordre));
@@ -383,7 +388,7 @@ export function creer(zone, etat, options = {}) {
   function panneau() {
     bas.replaceChildren();
     if (outil === "texte") {
-      const c = el("input", { type: "text", maxlength: 60, value: texte, placeholder: "δ+, →, 2, acide…", oninput: () => { texte = c.value; } });
+      const c = el("input", { type: "text", maxlength: 60, value: texte, placeholder: "δ+, →, 2, acide…", oninput: () => { ui.texte = texte = c.value; } });
       bas.append(el("label", {}, "Texte à poser", c));
     }
     const g = outil === "entourer" && parId(a.e.entourages, actif);
@@ -399,6 +404,8 @@ export function creer(zone, etat, options = {}) {
   a.redessiner = () => { if (!parId(a.e.entourages, actif)) actif = null; maj(); panneau(); t.dessiner(); };
   a.boite.append(aide, t.svg, bas, t.poignee);
   a.redessiner();
+  // Les étiquettes sont mesurées : on recommence quand la police du site est chargée
+  document.fonts?.load(`500 ${TAILLE}px Inter`).then(() => { memoire.clear(); if (!a.signal.aborted && !geste) t.dessiner(); }).catch(() => {});
   a.outil.gommer = (x, y) => { const r = t.svg.getBoundingClientRect(); if (x < r.left || x > r.right || y < r.top || y > r.bottom) return false; const ok = gommer(t.point({ clientX: x, clientY: y })); if (ok) { t.dessiner(); panneau(); } return ok; };
   return a.outil;
 }

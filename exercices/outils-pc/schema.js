@@ -164,7 +164,8 @@ export function apercu(etat, { figures } = {}) {
 // options : { changer, commune, figures: [chaînes SVG de l'énoncé] }
 export function creer(zone, etat, options = {}) {
   const a = atelier(zone, etat, VIDE, "Schéma", options), figures = options.figures ?? [];
-  let outil = a.e.objets.length ? "selection" : "segment", couleur = 0, aimant = true, choisi = null, geste = null;
+  const ui = a.ui;
+  let outil = ui.outil ?? (a.e.objets.length ? "selection" : "segment"), couleur = ui.couleur ?? 0, aimant = ui.aimant ?? true, choisi = null, geste = null;
   const objet = () => a.e.objets.find((o) => o.id === choisi) ?? null;
 
   const bouts = () => a.e.objets.flatMap((o) => (o === geste?.neuf || o === geste?.o || o.type === "crayon" || o.type === "texte" ? [] : o.x2 === undefined ? [[o.x1, o.y1]] : [[o.x1, o.y1], [o.x2, o.y2]]));
@@ -304,6 +305,7 @@ export function creer(zone, etat, options = {}) {
   a.finBarre.append(boutonVider(a, () => { a.e = { ...structuredClone(VIDE), h: a.e.h }; choisi = null; }));
 
   function maj() {
+    Object.assign(ui, { outil, aimant });
     for (const [k, b] of Object.entries(boutons)) b.setAttribute("aria-pressed", String(outil === k));
     let vu = false;
     for (const m of menus) { const oui = !vu && m.types.includes(outil); vu ||= oui; m.bouton.setAttribute("aria-pressed", String(oui)); }
@@ -320,9 +322,9 @@ export function creer(zone, etat, options = {}) {
     a.lignes.length = 0;
     touches.hidden = true;
     const o = objet();
-    if (!o) { if (!["selection", "gomme"].includes(outil)) bas.append(choixCouleur(couleur, (i) => { couleur = i; panneau(); })); return; }
+    if (!o) { if (!["selection", "gomme"].includes(outil)) bas.append(choixCouleur(couleur, (i) => { ui.couleur = couleur = i; panneau(); })); return; }
     const champ = (nom, cle, indication) => { const l = creerLigne({ valeur: o[cle], mode: "maths", nom, indication, surChange: (v) => { o[cle] = v; a.valider(cle + o.id); t.dessiner(); }, surActif: (k) => { touches.hidden = false; touches.activer(k, "maths"); } }); a.lignes.push(l); return l; };
-    const couleurs = choixCouleur(o.c, (i) => { o.c = couleur = i; a.valider(); panneau(); t.dessiner(); });
+    const couleurs = choixCouleur(o.c, (i) => { o.c = ui.couleur = couleur = i; a.valider(); panneau(); t.dessiner(); });
     if (o.type === "repere") {
       const bornes = (cle, nom) => ["de", "à", "pas"].map((mot, i) => { const c = el("input", { type: "text", inputmode: "decimal", class: "opc-court", value: fr(o[cle][i]).replace("−", "-"), "aria-label": `${nom}, ${mot}`, onchange: () => { const v = Number(c.value.replace(",", ".").replace("−", "-")); if (c.value.trim() && Number.isFinite(v) && (i < 2 || v > 0)) { o[cle][i] = v; a.valider(); t.dessiner(); } else c.value = fr(o[cle][i]); } }); return el("label", {}, mot, c); });
       bas.append(el("label", {}, "Horizontal", champ("Nom de l'axe horizontal", "nx", "grandeur (unité)").noeud), ...bornes("X", "Axe horizontal"), el("span", { style: "flex-basis:100%" }), el("label", {}, "Vertical", champ("Nom de l'axe vertical", "ny", "grandeur (unité)").noeud), ...bornes("Y", "Axe vertical"));
