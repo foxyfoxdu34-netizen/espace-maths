@@ -8,7 +8,8 @@ body.esp-large :is(.ep-quitter, .ep-titre, .ep-plein) { display:inline-block; }
 .ep-quitter { text-decoration:none; font-weight:500; font-size:.92rem; } .ep-titre { font:600 1.05rem/1.2 var(--titres); margin:0 8px; }
 body.esp-large .ep-gauche { overflow-y:auto; padding:18px 26px 60px; background:var(--carte); border-right:1px solid var(--ligne-forte); }
 body.esp-large .ep-droite { display:flex; flex-direction:column; min-height:0; background:#fff; }
-body.esp-large .ep-droite:has(> .ep-notes) { display:block; overflow-y:auto; padding:18px 26px 60px; }
+body.esp-large .ep-droite:has(> :is(.ep-notes, .ent-bilan)) { display:block; overflow-y:auto; padding:18px 26px 60px; }
+.ep-droite > .ent-bilan { border-top:0; padding-top:0; margin:0 0 20px; }
 .ep-droite > .ent-attente, .ep-droite > .erreur { padding:24px; }
 
 /* Questions dans le sujet */
@@ -194,7 +195,7 @@ p.esp-titre { font:600 1.02rem/1.3 var(--titres); margin:6px 2px; }
   body.esp-large .ep-gauche { display:block !important; overflow:visible; padding:0; border:0; }
   .ep-droite, .esp-ouvrir, .ep-bascule, .ep-corrige { display:none !important; }
   .esp-q { box-shadow:none !important; }
-  body:not(.impression-copie) .esp-pied { display:none; }
+  body:not(.impression-copie, .impression-tout) .esp-pied, .ent-indice, .ent-hors-ecran { display:none !important; }
   body.impression-copie :is(.ep-gauche > :not(.ep-enonce), .ep-enonce > :not(h2, h3, .esp-pied)) { display:none; }
   .ep-enonce { break-inside:auto; } h2, h3 { break-after:avoid; }
   .esp-reponse { background:none; padding:0; overflow:visible; }
