@@ -27,13 +27,20 @@ const operation = {
     const caseDe = (g, l, j) => boite.querySelector(`[data-p="${grilles().indexOf(g)}.${g.lignes.indexOf(l)}.${j}"]`);
     function viser(g, i, j) { const c = g.lignes[i] && caseDe(g, g.lignes[i], j); if (c) { c.focus(); c.select(); } return !!c; }
 
+    // Dans la copie relue, une ligne de retenues restée vide ne s'affiche pas
+    const vide = (l) => ctx.lectureSeule && l.k === "r" && !l.c.some(Boolean);
+
     function dessiner() {
       boite.replaceChildren(...grilles().map((g, rang) => {
         const table = el("div", "esp-op-grille");
-        table.style.gridTemplateColumns = `${rang || e.op === ":" ? "" : "1.6em "}repeat(${g.n}, var(--esp-op-case))`;
+        // Première colonne : le signe, ou le mot « Retenues » devant les petites cases
+        const marge = !rang && (e.op !== ":" || g.lignes.some((l) => l.k === "r"));
+        if (rang && e.lignes[0].k === "r" && !vide(e.lignes[0])) table.classList.add("esp-op-decale");
+        table.style.gridTemplateColumns = `${marge ? "3em " : ""}repeat(${g.n}, var(--esp-op-case))`;
         g.lignes.forEach((l, i) => {
+          if (vide(l)) return;
           const petit = l.k === "r" ? " petit" : "", trait = l.t ? " trait" : "";
-          if (!rang && e.op !== ":") table.append(el("span", `esp-op-signe${petit}${trait}`, l.s ?? ""));
+          if (marge) table.append(el("span", `esp-op-signe${petit}${trait}`, l.k === "r" ? "Retenues" : l.s ?? ""));
           l.c.forEach((v, j) => {
             const cls = `esp-op-case${petit}${trait}${l.b?.includes(j) ? " barre" : ""}`;
             if (ctx.lectureSeule) { table.append(el("span", cls, v)); return; }
@@ -68,6 +75,19 @@ const operation = {
       poser(g, l, j, neuf + (virgule ? "," : ""));
       if (chiffres && neuf && l.k !== "r") viser(g, i, j + sens(l));
     }
+    // Bouton « Retenue » : va à la petite case au-dessus du chiffre choisi, et ajoute la ligne de petites cases si elle manque
+    function retenue() {
+      const l = active?.g === e ? active.l : null, j = l ? Math.min(active.j, e.n - 1) : e.n - 1;
+      let i = 0;
+      if (l?.k === "r") i = e.lignes.indexOf(l);
+      else if (e.op === ":" || (e.op === "-" && l?.k === "o")) i = l ? e.lignes.indexOf(l) : 0;
+      else if (e.op === "x" && (l?.k === "i" || l?.k === "s")) i = Math.max(0, e.lignes.findIndex((x) => x.k === "i"));
+      if (e.lignes[i].k !== "r") {
+        if (e.lignes[i - 1]?.k === "r") i--;
+        else { e.lignes.splice(i, 0, ligne("r", e.n)); dessiner(); ctx.signaler(); }
+      }
+      viser(e, i, j);
+    }
     const changer = (f) => () => { f(); dessiner(); ctx.signaler(); if (active && active.g.lignes.includes(active.l)) viser(active.g, active.g.lignes.indexOf(active.l), Math.min(active.j, active.g.n - 1)); };
 
     dessiner();
@@ -82,6 +102,7 @@ const operation = {
       }), { ...plus, aide: "Ajouter une ligne de calcul avant le résultat" }));
       if (e.op === ":") b.append(ctx.bouton("Ligne", changer(() => e.lignes.push(ligne("d", e.n))), { ...plus, aide: "Ajouter une ligne en bas" }));
       b.append(
+        ctx.bouton("Retenue", retenue, { icone: ICONES.plus, aide: "Écrire une retenue dans la petite case au-dessus du chiffre choisi" }),
         // Division : le dividende part de la gauche, on élargit à droite ; sinon à gauche
         ctx.bouton("Colonne", changer(() => {
           for (const l of e.lignes) { droite ? l.c.push("") : l.c.unshift(""); if (!droite && l.b) l.b = l.b.map((j) => j + 1); }
