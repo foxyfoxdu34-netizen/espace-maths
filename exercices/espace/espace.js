@@ -20,9 +20,9 @@ function chargerOutils() {
 // Questions d'un énoncé affiché : paragraphes qui commencent par « 1. », « 2. a. », « b. », « Q3. » ou « Affirmation 2. »
 export function questionsDe(noeuds) {
   const liste = [];
-  let partie = "", numero = "", intro = [];
+  let partie = null, rang = 0, numero = "", intro = [];
   for (const n of noeuds) {
-    if (/^H[34]$/.test(n.nodeName)) { partie = n.textContent.trim(); numero = ""; continue; }
+    if (/^H[34]$/.test(n.nodeName)) { partie = n; rang++; numero = ""; continue; }
     const s = n.nodeName === "P" && n.firstChild?.nodeName === "STRONG" ? n.firstChild.textContent.trim() : "";
     const m = /^(?:(Q?\d+|Affirmation \d+)\.)?\s*(?:([a-h])\.)?$/.exec(s);
     if (s && m && (m[1] || m[2])) {
@@ -30,13 +30,13 @@ export function questionsDe(noeuds) {
       if (m[2] === "a" && !m[1] && liste.at(-1)?.nom === numero + ".") intro = liste.pop().noeuds;
       if (m[1]) numero = m[1];
       const nom = [numero && numero + ".", m[2] && m[2] + "."].filter(Boolean).join(" ");
-      let cle = [partie, nom].filter(Boolean).join(" ");
+      let cle = [rang && `P${rang}`, nom].filter(Boolean).join(" ");
       while (liste.some((q) => q.cle === cle)) cle += "'";
       liste.push({ cle, nom, partie, noeuds: [...intro, n] });
       intro = [];
     } else liste.at(-1)?.noeuds.push(n);
   }
-  return liste.length ? liste : [{ cle: "tout", nom: "Ma réponse", partie: "", noeuds: [] }];
+  return liste.length ? liste : [{ cle: "tout", nom: "Ma réponse", partie: null, noeuds: [] }];
 }
 
 // options : { cle : "Tle", "PC-3e"…, cleBrouillon, exercices: [{ zone (où poser la copie), noeuds (énoncé affiché) }] }
@@ -241,9 +241,9 @@ export async function monterEspace({ cle, cleBrouillon, exercices }) {
     copie.setAttribute("aria-label", "Ma copie");
     ex.zone.append(copie);
     const figures = ex.noeuds.flatMap((n) => [...(n.matches?.("svg") ? [n] : []), ...(n.querySelectorAll?.("svg[role=img]") ?? [])]).map((s) => s.outerHTML);
-    let partie = "";
+    let partie = null;
     for (const d of questionsDe(ex.noeuds)) {
-      if (d.partie !== partie) { partie = d.partie; copie.append(el("p", "esp-partie", partie)); }
+      if (d.partie !== partie) { partie = d.partie; const t = el("p", "esp-partie"); t.append(...[...partie.childNodes].filter((n) => !n.matches?.("button")).map((n) => n.cloneNode(true))); copie.append(t); }
       const q = { cle: `${i + 1}|${d.cle}`, blocs: [], figures, section: el("div", "esp-question vide"), liste: el("div", "esp-liste") };
       const tete = el("div", "esp-tete"), suite = el("button", "esp-suite", "Écrire ici");
       suite.type = "button";
@@ -370,8 +370,8 @@ export async function monterEspace({ cle, cleBrouillon, exercices }) {
     ctx.signaler = () => {};
     ctx.champ = (x = {}) => { const m = champ(x), garde = curseur.champ, t = curseur.texte; m.addEventListener("focusin", () => { curseur.champ = garde?.isConnected ? garde : null; curseur.texte = t; }); return m; };
     panneau = { id: o.id, boite, vue: o.ouvrir(corps, ctx) };
-    const place = () => { document.body.style.paddingBottom = boite.offsetHeight + "px"; };
-    panneau.ro = new ResizeObserver(place); panneau.ro.observe(boite);
+    const place = () => { if (boite.isConnected) document.body.style.paddingBottom = boite.offsetHeight + "px"; };
+    panneau.ro = new ResizeObserver(() => requestAnimationFrame(place)); panneau.ro.observe(boite);
   }
   function fermerPanneau() {
     if (!panneau) return;

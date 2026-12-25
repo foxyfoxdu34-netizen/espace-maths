@@ -48,7 +48,7 @@ export const arbre = {
     }
     traits.setAttribute("aria-hidden", "true");
     dessiner();
-    const ro = new ResizeObserver(tracer);
+    const ro = new ResizeObserver(() => requestAnimationFrame(tracer));
     ro.observe(boite);
     return { lire: () => ({ racine: structuredClone(racine) }), focus: () => boite.querySelector("math-field").focus(), demonter: () => ro.disconnect() };
   },

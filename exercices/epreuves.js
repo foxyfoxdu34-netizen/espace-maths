@@ -79,7 +79,7 @@ export function monterEpreuve(zone, ep, { rendre, quarts, cleChrono, enregistrer
       affichage.before(t.etatSauve);
       barre.after(t.barre);
       // La barre d'outils se colle juste sous les commandes
-      new ResizeObserver(() => zone.style.setProperty("--ep-haut", barre.offsetHeight + "px")).observe(barre);
+      new ResizeObserver(() => requestAnimationFrame(() => zone.style.setProperty("--ep-haut", barre.offsetHeight + "px"))).observe(barre);
       ouvrir(lireChoix());
       if (rendue) t.rendre();
       bEcran.addEventListener("click", () => ouvrir(!document.body.classList.contains("esp-large")));
