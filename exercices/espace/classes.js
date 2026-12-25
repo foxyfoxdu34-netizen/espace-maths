@@ -7,7 +7,7 @@ const CLASSES = ["Primaire", "6e", "5e", "4e", "3e", "2nde", "1re", "Tle"];
 // Au primaire, la barre montre directement les outils, sans menu.
 const OUTILS = {
   "op-addition": ["Primaire", "6e"], "op-soustraction": ["Primaire", "6e"], "op-multiplication": ["Primaire", "6e"], "op-division": ["Primaire", "6e"], "s-primaire": ["Primaire", "Primaire"],
-  titre: ["6e"], calcul: ["6e"], "s-base": ["6e"],
+  ecriture: ["6e"], titre: ["6e"], calcul: ["6e"], "s-base": ["6e"],
   programme: ["5e"], systeme: ["3e"], variations: ["2nde"], arbre: ["4e"],
   "m-deduction": ["5e"], "m-contre-exemple": ["5e"], "m-absurde": ["3e"], "m-cas": ["3e"], "m-equivalence": ["2nde"], "m-contraposee": ["1re"], "m-recurrence": ["Tle"],
   "s-geo3": ["6e", "3e"], "s-fct3": ["5e", "3e"], "s-analyse": ["2nde"], "s-ensembles": ["2nde"], "s-geo": ["2nde"], "s-proba": ["2nde"], "s-grec": ["2nde"], "s-expertes": ["Tle"],
