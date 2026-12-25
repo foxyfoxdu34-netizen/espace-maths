@@ -42,11 +42,14 @@ export function questionsDe(noeuds) {
 
 // Une question à la fois : un clic sur la question, dans le sujet, ouvre sa page dans l'éditeur. « Enregistrer » pose
 // la réponse sous la question, dans le sujet. Le travail en cours est gardé en brouillon même sans enregistrer.
-// options : { cle : "Tle", "PC-3e"…, cleBrouillon, zone (où poser l'éditeur), exercices: [{ titre, noeuds (énoncé affiché) }],
+// options : { cle : "Tle", "PC-3e"…, cleBrouillon, zone (où poser l'éditeur), exercices: [{ titre, noeuds (énoncé affiché), questions facultatif }],
+//             touches : touches du clavier propres à la page,
 //             surPage(ouverte) : une page vient de s'ouvrir ou de se fermer (petits écrans) }
-// Renvoie { rendre() : enregistre tout et ferme l'éditeur, fermer() }
-export async function monterEspace({ cle, cleBrouillon, zone: moitie, exercices, surPage }) {
-  const [modules] = await Promise.all([chargerOutils(), preparer([])]);
+// questions : [{ cle, nom, noeuds, demarche (la question a aussi une case résultat), ailleurs() : répondu hors de l'éditeur }] ;
+// sans elles, les questions sont lues dans l'énoncé.
+// Renvoie { rendre() : enregistre tout et ferme l'éditeur, fermer(), clavierVoulu() }
+export async function monterEspace({ cle, cleBrouillon, zone: moitie, exercices, surPage, touches: propres = [] }) {
+  const [modules] = await Promise.all([chargerOutils(), preparer(propres)]);
   const pour = (o) => !o.cles || o.cles.includes(cle);
   const outils = modules.flatMap((m) => m.outils ?? []).filter(pour);
   const menus = [...new Map([...MENUS, ...modules.flatMap((m) => m.menus ?? [])].map((m) => [m.id, m])).values()].sort((a, b) => a.ordre - b.ordre);
@@ -249,9 +252,9 @@ export async function monterEspace({ cle, cleBrouillon, zone: moitie, exercices,
   page.append(accueil);
   for (const [i, ex] of exercices.entries()) {
     const figures = ex.noeuds.flatMap((n) => [...(n.matches?.("svg") ? [n] : []), ...(n.querySelectorAll?.("svg[role=img]") ?? [])]).map((s) => s.outerHTML);
-    for (const d of questionsDe(ex.noeuds)) {
+    for (const d of ex.questions ?? questionsDe(ex.noeuds)) {
       const q = {
-        cle: `${i + 1}|${d.cle}`, nom: d.nom, titre: ex.titre, partie: d.partie, noeuds: d.noeuds, figures,
+        cle: `${i + 1}|${d.cle}`, nom: d.nom, titre: ex.titre, partie: d.partie, noeuds: d.noeuds, demarche: d.demarche, ailleurs: d.ailleurs, figures,
         blocs: [], enregistre: [], passe: [], futur: [], actuel: "[]", vues: [],
         section: el("div", "esp-question vide"), liste: el("div", "esp-liste"), reponse: el("div", "esp-reponse"),
       };
@@ -306,9 +309,10 @@ export async function monterEspace({ cle, cleBrouillon, zone: moitie, exercices,
     activer(q, b);
     setTimeout(() => { if (qActive === q) b.vue?.focus?.(); }, 40);
   }
+  const mot = (q) => (q.demarche ? "démarche" : "réponse");
   function majEtat(q) {
     const enCours = aEnregistrer(q), a = q.enregistre.length > 0;
-    q.ouvrir.textContent = enCours ? "Brouillon non enregistré : reprendre" : a ? "Modifier ma réponse" : "Répondre";
+    q.ouvrir.textContent = enCours ? "Brouillon non enregistré : reprendre" : a ? `Modifier ma ${mot(q)}` : q.demarche ? "Rédiger ma démarche" : "Répondre";
     q.ouvrir.classList.toggle("en-cours", enCours);
     if (q !== qActive) return;
     bEnregistrer.disabled = !enCours;
@@ -320,7 +324,7 @@ export async function monterEspace({ cle, cleBrouillon, zone: moitie, exercices,
     q.reponse.replaceChildren();
     q.reponse.hidden = !q.enregistre.length;
     if (!q.enregistre.length) return;
-    q.reponse.append(el("p", "esp-reponse-nom", `Ma réponse${d1(q)}`));
+    q.reponse.append(el("p", "esp-reponse-nom", `Ma ${mot(q)}${d1(q)}`));
     for (const x of q.enregistre) {
       const b = { id: x.id, etat: x.etat, q, corps: el("div") };
       q.reponse.append(b.corps);
@@ -539,6 +543,7 @@ export async function monterEspace({ cle, cleBrouillon, zone: moitie, exercices,
   bActif = null; majBoutons();
 
   return {
+    clavierVoulu: () => clavierEcran.voulu,
     fermer() { valider(); finGomme(); fermerBandeau(); fermerPanneau(); window.mathVirtualKeyboard?.hide(); },
     // Épreuve terminée : tout est enregistré, l'éditeur laisse la place aux corrigés
     rendre() {
@@ -547,7 +552,7 @@ export async function monterEspace({ cle, cleBrouillon, zone: moitie, exercices,
         if (aEnregistrer(q)) enregistrer(q, false);
         q.ouvrir.remove();
         q.bouts.forEach((x) => x.classList?.remove("ouverte", "survol", "esp-q"));
-        if (!q.enregistre.length) { q.reponse.hidden = false; q.reponse.replaceChildren(el("p", "esp-reponse-nom", `Pas de réponse${d1(q)}`)); }
+        if (!q.enregistre.length && !q.demarche && !q.ailleurs?.()) { q.reponse.hidden = false; q.reponse.replaceChildren(el("p", "esp-reponse-nom", `Pas de réponse${d1(q)}`)); }
       }
       seule = true;
       for (const n of [tete, rappel, barre, page, pied]) n.remove();

@@ -235,6 +235,9 @@
   .ent-hors-programme { background:#fdf3dc; border-left:4px solid #d99a00; border-radius:0 10px 10px 0; padding:8px 14px; margin:0 0 12px; font-size:.95rem; }
   .ent-redaction { width:100%; font:inherit; min-height:96px; }
   .ent-questions > li.redigee { background:#f2f5fc; }
+  body.esp-large .ent-hors-ecran { display:none; }
+  .ent-probleme .ent-saisie { display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; } .ent-probleme .ent-champ { flex:0 1 240px; min-height:42px; font-size:1.15rem; }
+  .ent-resultat { font-size:.88rem; font-weight:600; color:var(--doux); }
   .ent-attendus { list-style:none; padding:0; margin:6px 0; }
   .ent-attendus label { display:flex; gap:10px; align-items:baseline; font-weight:400; color:var(--texte); margin:4px 0; }
   .ent-attendus input, .ep-notes input[type=checkbox] { width:18px; height:18px; flex:none; }
@@ -500,7 +503,7 @@ const ESSAI = new URLSearchParams(location.search).has("essai") || !SUPABASE_URL
 
 // Version des listes : à changer à chaque modification de notions.js, contenus/index.js
 // ou exercices/index.js, pour que les navigateurs ne gardent pas une ancienne copie en cache.
-const V = "2026-12-25c";
+const V = "2026-12-25d";
 const { MATIERES, PROGRAMMES, NIVEAUX_PRIMAIRE, niveauxDePastille, idNotion, STATUTS } = await import(`./notions.js?v=${V}`);
 const { CONTENUS, NIVEAUX } = await import(`./contenus/index.js?v=${V}`);
 const { BANQUES } = await import(`./exercices/index.js?v=${V}`);
@@ -1300,10 +1303,10 @@ async function afficherSection(type, cle, slug) {
   // Un élève n'ouvre que les pages de sa classe et de ses matières
   const permis = estProf || (moiEleve && moiEleve.classe === classe && matieresDe(moiEleve).includes(matiere));
   const fiche = type === "epreuves" && slug ? EPREUVES[cle]?.find((x) => x.slug === slug) : null;
-  if (!permis || !(type === "epreuves" ? EPREUVES[cle]?.length : APPROFONDISSEMENT[cle]) || (slug && !fiche)) { location.hash = ""; return; }
+  if (!permis || !(type === "epreuves" ? EPREUVES[cle]?.length : APPROFONDISSEMENT[cle]) || (slug && !fiche && type === "epreuves")) { location.hash = ""; return; }
   if (moiEleve) matiereCourante = matiere;
-  $("retour-notion").href = fiche ? "#epreuves-" + cle : retourNotion;
-  $("retour-notion").textContent = fiche ? "← Toutes les épreuves" : moiEleve ? "← Mon espace" : "← Retour à la fiche";
+  $("retour-notion").href = slug ? `#${type}-${cle}` : retourNotion;
+  $("retour-notion").textContent = fiche ? "← Toutes les épreuves" : slug ? "← Tous les problèmes" : moiEleve ? "← Mon espace" : "← Retour à la fiche";
   $("notion-titre").textContent = fiche ? fiche.titre : type === "epreuves" ? nomEpreuves(cle) : "Approfondissement";
   $("notion-classe").textContent = classe;
   $("notion-domaine").textContent = MATIERES[matiere].libelle;
@@ -1331,6 +1334,7 @@ async function afficherSection(type, cle, slug) {
         lienNotion: (nom) => { const d = trouver(nom); return d && CONTENUS[idNotion(cle, d, nom)] ? "#notion-" + encodeURIComponent(idNotion(cle, d, nom)) : null; },
         enregistrer: enregistrer(idSection(type, cle)),
         revoir: () => {},
+        atelier: { cle, page: zone, id: slug, adresse: "#approfondissement-" + cle, cleStock: `problemes:${utilisateur?.id ?? "anonyme"}:${cle}`, cleCopie: (id) => `copie:${utilisateur?.id ?? "anonyme"}:approfondissement-${cle}:${id}` },
       });
       return;
     }
@@ -1339,7 +1343,7 @@ async function afficherSection(type, cle, slug) {
     const epreuve = (await import(`./exercices/epreuves/${cle}/${slug}.js?v=${V}`)).default;
     if (location.hash !== adresse) return;
     monterEpreuve(zone, epreuve, { rendre, quarts: QUARTS, cleChrono: `chrono:${utilisateur?.id ?? "anonyme"}:${cle}:${slug}`, enregistrer: enregistrer(idSection(type, cle, slug)), espace: { cle, cleBrouillon: `copie:${utilisateur?.id ?? "anonyme"}:${cle}:${slug}`, retour: "#epreuves-" + cle } });
-  } catch (err) { zone.textContent = "Impossible d'afficher cette page : " + err.message; }
+  } catch (err) { document.body.classList.remove("esp-large"); zone.textContent = "Impossible d'afficher cette page : " + err.message; }
 }
 
 // ---- Flèches du ruban ----
