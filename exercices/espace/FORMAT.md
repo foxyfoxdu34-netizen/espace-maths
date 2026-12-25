@@ -38,7 +38,7 @@ Menus existants (utilisables par tous) : `ecrire` (10), `calculs` (20), `raisonn
 ```js
 {
   id: "molecule",            // unique et DÉFINITIF : enregistré dans les brouillons
-  type: "bloc",              // "bloc" | "palette" | "panneau"
+  type: "bloc",              // "bloc" | "palette" | "modele" | "panneau"
   menu: "chimie",            // ou barre: true pour un bouton direct dans la barre
   libelle: "Molécule",       // neutre : ce que c'est, pas à quoi ça sert dans l'exercice
   icone: "⌬",                // un caractère ou une chaîne <svg …> (24 × 24, currentColor)
@@ -83,7 +83,15 @@ Menus existants (utilisables par tous) : `ecrire` (10), `calculs` (20), `raisonn
 
 L'insertion va dans la formule active ; si le curseur est dans du texte, une formule y est créée.
 
-## type "panneau" : fenêtre ouverte sous la barre
+## type "modele" : suite de blocs préremplis (squelettes)
+
+```js
+{ …, type: "modele", blocs: [{ id: "titre", etat: { t: "Initialisation" } }, { id: "texte", etat: { contenu: ["…"] } }] }
+```
+
+Une case à compléter dans une formule s'écrit `\\placeholder{}`.
+
+## type "panneau" : fenêtre ancrée en bas de l'écran
 
 ```js
 { …, type: "panneau", ouvrir(zone, ctx) { …; return { fermer: () => {} }; } }
@@ -97,6 +105,7 @@ Le panneau n'est pas enregistré. Il écrit dans la copie avec `ctx.inserer(late
 |---|---|
 | `cle`, `classe`, `matiere` | `"PC-Tle"`, `"Tle"`, `"pc"` ou `"maths"` |
 | `lectureSeule` | booléen |
+| `figures` | figures de l'énoncé de l'exercice (chaînes `<svg …>`), à annoter |
 | `signaler()` | à appeler après une modification (blocs) |
 | `champ({ latex, aide, change, entree })` | champ mathématique MathLive déjà réglé ; renvoie l'élément, lire `.value` ; signale tout seul |
 | `texte({ contenu, aide, change })` | zone de texte mêlant phrases et formules ; renvoie `{ element, lire(), focus() }` ; signale tout seul |
@@ -120,6 +129,7 @@ Pas besoin d'appeler `signaler()` dans `gommer` : renvoyer `true` suffit.
 
 - `texte` : `{ contenu: ["Soit ", { m: "f(x)=x^2" }, " la fonction…\n"] }`
 - `calcul` : `{ lignes: [{ lien: "", m: "2x+1=5", note: "" }, { lien: "\\Leftrightarrow", m: "x=2", note: "" }] }`
+- `titre` : `{ t: "Initialisation" }`
 
 ## Essayer
 

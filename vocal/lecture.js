@@ -343,11 +343,11 @@ function decorer(zone) {
     h.append(creerBouton("Écouter tout l'exercice", () => [h, ...h.parentElement.querySelectorAll(":scope > .ent-hors-programme, :scope > .ent-enonce, :scope > .ent-questions")]));
   for (const li of neufs(".ent-questions > li")) (li.querySelector(".ent-texte > p") ?? li.querySelector(".ent-texte")).append(creerBouton("Écouter la question", () => [li]));
   // Cours, fiches méthodes et exercices rédigés : par titre
-  for (const h of neufs(":scope > h2:not(.separateur-statique), :scope > h3")) h.append(creerBouton("Écouter cette partie", () => sectionDe(h)));
+  for (const h of neufs(":scope > h2:not(.separateur-statique), :scope > h3, .ep-enonce > :is(h2, h3)")) h.append(creerBouton("Écouter cette partie", () => sectionDe(h)));
   // Automatismes : question par question
   for (const d of neufs(":scope > ol > li > details, :scope > ol > li > p > details")) d.before(creerBouton("Écouter la question", () => [d.closest("li")]));
   // Corrigés
-  for (const d of neufs(":scope > details, .ent-correction")) d.querySelector("summary")?.after(creerBouton("Écouter le corrigé", () => [d]));
+  for (const d of neufs(":scope > details, .ep-enonce > details, .ent-correction")) d.querySelector("summary")?.after(creerBouton("Écouter le corrigé", () => [d]));
 }
 
 export function installer(zone) {
