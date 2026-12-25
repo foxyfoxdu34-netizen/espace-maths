@@ -1,7 +1,8 @@
 # Espace de travail des épreuves : format d'un outil
 
-L'espace de travail est la copie de l'élève, à côté de l'énoncé d'une épreuve type. Une copie contient,
-pour chaque question, une suite de **blocs** (texte, calcul, système, tableau, molécule…). Chaque bloc est
+L'espace de travail est l'éditeur ouvert à droite du sujet d'une épreuve type. Un clic sur une question ouvre sa page ;
+« Enregistrer » pose la réponse sous la question, dans le sujet, à gauche (blocs remontés avec `ctx.lectureSeule`).
+La page d'une question défile dans `.esp-page`. Une réponse contient une suite de **blocs** (texte, calcul, système, tableau, molécule…). Chaque bloc est
 créé par un **outil**. L'espace (`espace.js`) s'occupe de la barre, des menus déroulants, de la gomme,
 de l'annulation, de l'enregistrement, de la lecture seule et de l'impression.
 

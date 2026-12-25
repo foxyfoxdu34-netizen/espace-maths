@@ -20,9 +20,9 @@ function chargerOutils() {
 // Questions d'un énoncé affiché : paragraphes qui commencent par « 1. », « 2. a. », « b. », « Q3. » ou « Affirmation 2. »
 export function questionsDe(noeuds) {
   const liste = [];
-  let partie = null, rang = 0, numero = "", intro = [];
+  let partie = null, courante = null, rang = 0, numero = "", intro = [];
   for (const n of noeuds) {
-    if (/^H[34]$/.test(n.nodeName)) { partie = n; rang++; numero = ""; continue; }
+    if (/^H[34]$/.test(n.nodeName)) { partie = n; rang++; numero = ""; courante = null; continue; }
     const s = n.nodeName === "P" && n.firstChild?.nodeName === "STRONG" ? n.firstChild.textContent.trim() : "";
     const m = /^(?:(Q?\d+|Affirmation \d+)\.)?\s*(?:([a-h])\.)?$/.exec(s);
     if (s && m && (m[1] || m[2])) {
@@ -32,16 +32,20 @@ export function questionsDe(noeuds) {
       const nom = [numero && numero + ".", m[2] && m[2] + "."].filter(Boolean).join(" ");
       let cle = [rang && `P${rang}`, nom].filter(Boolean).join(" ");
       while (liste.some((q) => q.cle === cle)) cle += "'";
-      liste.push({ cle, nom, partie, noeuds: [...intro, n] });
+      courante = { cle, nom, partie, noeuds: [...intro, n] };
+      liste.push(courante);
       intro = [];
-    } else liste.at(-1)?.noeuds.push(n);
+    } else courante?.noeuds.push(n); // l'introduction d'une partie n'appartient à aucune question
   }
   return liste.length ? liste : [{ cle: "tout", nom: "Ma réponse", partie: null, noeuds: [] }];
 }
 
-// options : { cle : "Tle", "PC-3e"…, cleBrouillon, exercices: [{ zone (où poser la copie), noeuds (énoncé affiché) }] }
-// Renvoie { barre, rendre(oui) : passe la copie en lecture seule, estVide() }
-export async function monterEspace({ cle, cleBrouillon, exercices }) {
+// Une question à la fois : un clic sur la question, dans le sujet, ouvre sa page dans l'éditeur. « Enregistrer » pose
+// la réponse sous la question, dans le sujet. Le travail en cours est gardé en brouillon même sans enregistrer.
+// options : { cle : "Tle", "PC-3e"…, cleBrouillon, zone (où poser l'éditeur), exercices: [{ titre, noeuds (énoncé affiché) }],
+//             surPage(ouverte) : une page vient de s'ouvrir ou de se fermer (petits écrans) }
+// Renvoie { rendre() : enregistre tout et ferme l'éditeur, fermer() }
+export async function monterEspace({ cle, cleBrouillon, zone: moitie, exercices, surPage }) {
   const [modules] = await Promise.all([chargerOutils(), preparer([])]);
   const pour = (o) => !o.cles || o.cles.includes(cle);
   const outils = modules.flatMap((m) => m.outils ?? []).filter(pour);
@@ -61,73 +65,83 @@ export async function monterEspace({ cle, cleBrouillon, exercices }) {
 
   const contexte = { cle, classe: cle.replace("PC-", ""), matiere: cle.startsWith("PC-") ? "pc" : "maths" };
   let seule = false, gomme = false, uid = 0;
-  const questions = []; // { cle, zone, blocs: [{ uid, id, etat, element, corps, vue }], figures }
+  const questions = []; // { cle, blocs: [{ uid, id, etat, element, corps, vue }], enregistre (blocs posés dans le sujet), passe, futur, actuel, figures }
   let qActive = null, bActif = null;
 
   // ---------- Brouillon ----------
   const etatSauve = el("span", "esp-sauve");
   etatSauve.setAttribute("role", "status");
-  const photo = () => JSON.stringify(Object.fromEntries(questions.filter((q) => q.blocs.length).map((q) => [q.cle, q.blocs.map((b) => ({ uid: b.uid, id: b.id, etat: b.etat }))])));
-  function lireBrouillon() { try { return JSON.parse(localStorage.getItem(cleBrouillon))?.q ?? {}; } catch { return {}; } }
-  function sauver(p) {
-    try { localStorage.setItem(cleBrouillon, `{"v":1,"maj":${Date.now()},"q":${p}}`); etatSauve.textContent = "Brouillon enregistré sur cet appareil"; etatSauve.classList.remove("esp-echec"); }
-    catch { etatSauve.textContent = "Brouillon non enregistré : la mémoire du navigateur est pleine ou bloquée"; etatSauve.classList.add("esp-echec"); }
+  const vide = (blocs) => blocs.every((b) => b.id === "texte" && !b.etat.contenu?.length);
+  const photo = (q) => JSON.stringify(q.blocs.map((b) => ({ uid: b.uid, id: b.id, etat: b.etat })));
+  const contenu = (blocs) => JSON.stringify(vide(blocs) ? [] : blocs.map((b) => [b.id, b.etat]));
+  const aEnregistrer = (q) => contenu(q.blocs) !== contenu(q.enregistre);
+  // q : travail en cours ; s : réponses enregistrées, montrées dans le sujet
+  function lireBrouillon() { try { const d = JSON.parse(localStorage.getItem(cleBrouillon)); return { q: d?.q ?? {}, s: d?.s ?? {} }; } catch { return { q: {}, s: {} }; } }
+  function sauver() {
+    const d = { v: 2, maj: Date.now(), q: {}, s: {} };
+    for (const q of questions) {
+      if (q.blocs.length) d.q[q.cle] = q.blocs.map((b) => ({ uid: b.uid, id: b.id, etat: b.etat }));
+      if (q.enregistre.length) d.s[q.cle] = q.enregistre;
+    }
+    try { localStorage.setItem(cleBrouillon, JSON.stringify(d)); etatSauve.classList.remove("esp-echec"); return true; }
+    catch { etatSauve.textContent = "Rien n'est gardé : la mémoire du navigateur est pleine ou bloquée"; etatSauve.classList.add("esp-echec"); return false; }
   }
-  let passe = [], futur = [], actuel = "{}", attente = null, groupe = false;
+  // Annuler et Rétablir agissent sur la question ouverte
+  let attente = null, enAttente = null, groupe = false;
   function valider() {
     if (groupe) return;
     clearTimeout(attente); attente = null;
-    const p = photo();
-    if (p === actuel) return;
-    passe.push(actuel); if (passe.length > 200) passe.shift();
-    futur = []; actuel = p;
-    sauver(p); majBoutons();
+    const q = enAttente ?? qActive;
+    enAttente = null;
+    if (!q) return;
+    const p = photo(q);
+    if (p === q.actuel) return;
+    q.passe.push(q.actuel); if (q.passe.length > 200) q.passe.shift();
+    q.futur = []; q.actuel = p;
+    sauver(); majBoutons(); majEtat(q);
   }
   function modifie(b) {
     if (b?.vue) b.etat = b.vue.lire();
+    enAttente = b?.q ?? qActive;
     // Une première frappe ouvre un cran d'annulation, une pause de 0,7 s le ferme
     clearTimeout(attente);
     attente = setTimeout(valider, 700);
   }
   function remonterDans(sens) {
-    if (seule) return;
+    if (seule || !qActive) return;
     valider();
-    const [de, vers] = sens < 0 ? [passe, futur] : [futur, passe];
+    const q = qActive, [de, vers] = sens < 0 ? [q.passe, q.futur] : [q.futur, q.passe];
     if (!de.length) return;
-    vers.push(actuel); actuel = de.pop();
-    appliquer(JSON.parse(actuel));
-    sauver(actuel); majBoutons();
+    vers.push(q.actuel); q.actuel = de.pop();
+    appliquer(q, JSON.parse(q.actuel));
+    sauver(); majBoutons(); majEtat(q);
   }
-  function appliquer(donnees) {
+  function appliquer(q, voulu) {
     let change = null;
-    for (const q of questions) {
-      const voulu = donnees[q.cle] ?? [], anciens = new Map(q.blocs.map((b) => [b.uid, b]));
-      q.blocs = voulu.map((v) => {
-        uid = Math.max(uid, v.uid ?? 0);
-        const a = anciens.get(v.uid);
-        if (a) {
-          anciens.delete(v.uid);
-          if (JSON.stringify(a.etat) !== JSON.stringify(v.etat)) { a.etat = v.etat; monterBloc(a); change = a; }
-          return a;
-        }
-        const b = creerBloc(q, v.id, v.etat, v.uid);
-        change = b;
-        return b;
-      });
-      for (const a of anciens.values()) { a.vue?.demonter?.(); a.element.remove(); }
-      q.blocs.forEach((b, i) => { if (q.liste.children[i] !== b.element) q.liste.insertBefore(b.element, q.liste.children[i] ?? null); });
-      majQuestion(q);
-    }
-    if (change) { activer(change.q, change); change.element.scrollIntoView({ block: "nearest" }); }
+    const anciens = new Map(q.blocs.map((b) => [b.uid, b]));
+    q.blocs = voulu.map((v) => {
+      uid = Math.max(uid, v.uid ?? 0);
+      const a = anciens.get(v.uid);
+      if (a) {
+        anciens.delete(v.uid);
+        if (JSON.stringify(a.etat) !== JSON.stringify(v.etat)) { a.etat = v.etat; monterBloc(a); change = a; }
+        return a;
+      }
+      return (change = creerBloc(q, v.id, v.etat, v.uid));
+    });
+    for (const a of anciens.values()) { a.vue?.demonter?.(); a.element.remove(); }
+    q.blocs.forEach((b, i) => { if (q.liste.children[i] !== b.element) q.liste.insertBefore(b.element, q.liste.children[i] ?? null); });
+    majQuestion(q);
+    if (change && qActive === q) { activer(q, change); change.element.scrollIntoView({ block: "nearest" }); }
   }
 
   // ---------- Blocs ----------
-  function ctxPour(b) {
-    const signaler = () => { if (!seule) modifie(b); };
+  function ctxPour(b, fige = false) {
+    const signaler = () => { if (!fige) modifie(b); };
     return {
-      ...contexte, lectureSeule: seule, figures: b?.q.figures ?? qActive?.figures ?? [], signaler, bouton: seule ? () => el("span", "esp-rien") : bouton,
-      champ: (o = {}) => champ({ ...o, lectureSeule: seule, change: () => { o.change?.(); signaler(); } }),
-      texte: (o = {}) => texte({ ...o, lectureSeule: seule, change: () => { o.change?.(); signaler(); } }),
+      ...contexte, lectureSeule: fige, figures: b?.q.figures ?? qActive?.figures ?? [], signaler, bouton: fige ? () => el("span", "esp-rien") : bouton,
+      champ: (o = {}) => champ({ ...o, lectureSeule: fige, change: () => { o.change?.(); signaler(); } }),
+      texte: (o = {}) => texte({ ...o, lectureSeule: fige, change: () => { o.change?.(); signaler(); } }),
       inserer, ajouterBloc, rendu,
     };
   }
@@ -136,14 +150,14 @@ export async function monterEspace({ cle, cleBrouillon, exercices }) {
     s.innerHTML = window.katex.renderToString(latex, { throwOnError: false });
     return s;
   }
-  function monterBloc(b) {
+  function monterBloc(b, fige = false) {
     b.vue?.demonter?.();
     b.vue = null;
     const zone = el("div", `esp-corps esp-type-${b.id}`);
     b.corps.replaceChildren(zone);
     const o = parId.get(b.id);
     if (!o?.monter) { zone.append(el("p", "esp-manque", "Ce bloc ne peut pas être affiché pour le moment. Son contenu est conservé.")); return; }
-    try { b.vue = o.monter(zone, structuredClone(b.etat), ctxPour(b)); }
+    try { b.vue = o.monter(zone, structuredClone(b.etat), ctxPour(b, fige)); }
     catch (err) { console.error(err); zone.replaceChildren(el("p", "esp-manque", "Ce bloc ne peut pas être affiché pour le moment. Son contenu est conservé.")); }
   }
   function creerBloc(q, id, etat, u = ++uid) {
@@ -188,25 +202,19 @@ export async function monterEspace({ cle, cleBrouillon, exercices }) {
   }
   function activer(q, b) {
     if (seule) return;
-    if (qActive !== q) {
-      qActive?.section.classList.remove("active");
-      qActive = q;
-      q.section.classList.add("active");
-      q.suivre?.();
-    }
     bActif?.element.classList.remove("actif");
     bActif = b ?? null;
     bActif?.element.classList.add("actif");
   }
   function ajouterBloc(id, etat) {
     if (seule) return null;
-    const o = parId.get(id), q = qActive ?? questions[0];
-    if (!o) return null;
+    const o = parId.get(id), q = qActive;
+    if (!o || !q) return null;
     const b = creerBloc(q, id, etat ?? o.nouveau());
     // Un texte resté vide laisse sa place
-    const vide = bActif?.id === "texte" && !bActif.etat.contenu?.length ? bActif : null;
+    const libre = bActif?.id === "texte" && !bActif.etat.contenu?.length ? bActif : null;
     placerApres(bActif?.q === q ? bActif : null, b);
-    if (vide) retirer(vide);
+    if (libre) retirer(libre);
     activer(q, b);
     setTimeout(() => { b.vue?.focus?.(); b.element.scrollIntoView({ block: "nearest", behavior: "smooth" }); }, 30);
     return b;
@@ -222,7 +230,7 @@ export async function monterEspace({ cle, cleBrouillon, exercices }) {
   }
   // Écrit à la position du curseur : formule active, texte actif, sinon nouveau texte
   function inserer(latex) {
-    if (seule) return;
+    if (seule || !qActive) return;
     let mf = curseur.champ?.isConnected ? curseur.champ : null;
     if (!mf) {
       let t = curseur.texte?.element.isConnected ? curseur.texte : null;
@@ -235,45 +243,124 @@ export async function monterEspace({ cle, cleBrouillon, exercices }) {
   }
 
   // ---------- Questions ----------
-  function majQuestion(q) { q.section.classList.toggle("vide", !q.blocs.length); }
+  const majQuestion = (q) => q.section.classList.toggle("vide", !q.blocs.length);
+  const page = el("div", "esp-page"), accueil = el("div", "esp-accueil"), tete = el("div", "esp-tete");
+  accueil.append(el("p", "esp-accueil-titre", "Choisis une question dans le sujet"), el("p", "", "Sa page s'ouvre ici. Quand ta réponse est prête, enregistre-la : elle apparaît sous la question, dans le sujet."));
+  page.append(accueil);
   for (const [i, ex] of exercices.entries()) {
-    const copie = el("section", "esp-copie");
-    copie.setAttribute("aria-label", "Ma copie");
-    ex.zone.append(copie);
     const figures = ex.noeuds.flatMap((n) => [...(n.matches?.("svg") ? [n] : []), ...(n.querySelectorAll?.("svg[role=img]") ?? [])]).map((s) => s.outerHTML);
-    let partie = null;
     for (const d of questionsDe(ex.noeuds)) {
-      if (d.partie !== partie) { partie = d.partie; const t = el("p", "esp-partie"); t.append(...[...partie.childNodes].filter((n) => !n.matches?.("button")).map((n) => n.cloneNode(true))); copie.append(t); }
-      const q = { cle: `${i + 1}|${d.cle}`, blocs: [], figures, section: el("div", "esp-question vide"), liste: el("div", "esp-liste") };
-      const tete = el("div", "esp-tete"), suite = el("button", "esp-suite", "Écrire ici");
-      suite.type = "button";
-      tete.append(el("span", "esp-numero", d.nom));
-      if (d.noeuds.length) {
-        const rappel = el("div", "esp-rappel"), b = bouton("Relire la question", () => {
-          if (rappel.hidden) rappel.replaceChildren(...d.noeuds.map((n) => { const c = n.cloneNode(true); c.querySelectorAll(".ecouter").forEach((x) => x.remove()); return c; }));
-          rappel.hidden = !rappel.hidden;
-          b.setAttribute("aria-expanded", String(!rappel.hidden));
-        }, { cls: "esp-relire" });
-        rappel.hidden = true;
-        tete.append(b, rappel);
-        // Écran large : l'énoncé, à gauche, suit la question travaillée
-        q.suivre = () => {
-          const boite = d.noeuds[0].closest(".ep-enonce");
-          if (!boite || boite.scrollHeight <= boite.clientHeight + 4) return;
-          const y = d.noeuds[0].getBoundingClientRect().top - boite.getBoundingClientRect().top;
-          if (y < 0 || y > boite.clientHeight * 0.6) boite.scrollBy({ top: y - 40, behavior: "smooth" });
-        };
-      }
+      const q = {
+        cle: `${i + 1}|${d.cle}`, nom: d.nom, titre: ex.titre, partie: d.partie, noeuds: d.noeuds, figures,
+        blocs: [], enregistre: [], passe: [], futur: [], actuel: "[]", vues: [],
+        section: el("div", "esp-question vide"), liste: el("div", "esp-liste"), reponse: el("div", "esp-reponse"),
+      };
+      const suite = el("div", "esp-suite");
       suite.addEventListener("click", () => {
         const dernier = q.blocs.at(-1);
         activer(q, dernier);
         if (dernier?.id === "texte") dernier.vue?.focus(); else { curseur.champ = curseur.texte = null; ajouterBloc("texte"); }
       });
-      q.section.append(tete, q.liste, suite);
-      copie.append(q.section);
+      q.section.hidden = true;
+      q.section.append(q.liste, suite);
+      page.append(q.section);
       questions.push(q);
+      // Dans le sujet : la question s'ouvre d'un clic, la réponse enregistrée se pose dessous
+      const bouts = d.noeuds.length ? d.noeuds : ex.noeuds;
+      q.ouvrir = el("button", "esp-ouvrir");
+      q.ouvrir.type = "button";
+      q.ouvrir.addEventListener("click", () => ouvrirQuestion(q));
+      const pied = el("div", "esp-pied");
+      pied.append(q.reponse, q.ouvrir);
+      bouts.at(-1).after(pied);
+      q.bouts = [...bouts, pied];
+      for (const n of q.bouts) {
+        n.classList?.add("esp-q");
+        n.addEventListener("pointerenter", () => { if (!seule) q.bouts.forEach((x) => x.classList?.add("survol")); });
+        n.addEventListener("pointerleave", () => q.bouts.forEach((x) => x.classList?.remove("survol")));
+        n.addEventListener("click", (ev) => {
+          if (seule || !document.body.classList.contains("esp-large") || ev.target.closest("button, a, summary") || String(getSelection())) return;
+          ouvrirQuestion(q);
+        });
+      }
     }
   }
+  function ouvrirQuestion(q) {
+    if (seule) return;
+    surPage?.(true);
+    if (qActive !== q) {
+      valider(); finGomme(); fermerBandeau();
+      if (qActive) { qActive.section.hidden = true; qActive.bouts.forEach((x) => x.classList?.remove("ouverte")); bActif?.element.classList.remove("actif"); }
+      curseur.champ = curseur.texte = null; bActif = null;
+      qActive = q;
+      accueil.hidden = true; q.section.hidden = false; barre.hidden = tete.hidden = false;
+      q.bouts.forEach((x) => x.classList?.add("ouverte"));
+      page.scrollTop = 0;
+      majTete(); majBoutons(); majEtat(q);
+    }
+    if (!q.blocs.length) { // page blanche : prête à écrire, sans compter comme une modification
+      const b = creerBloc(q, "texte", { contenu: [] });
+      q.blocs.push(b); q.liste.append(b.element); majQuestion(q); q.actuel = photo(q);
+    }
+    const b = q.blocs.at(-1);
+    activer(q, b);
+    setTimeout(() => { if (qActive === q) b.vue?.focus?.(); }, 40);
+  }
+  function majEtat(q) {
+    const enCours = aEnregistrer(q), a = q.enregistre.length > 0;
+    q.ouvrir.textContent = enCours ? "Brouillon non enregistré : reprendre" : a ? "Modifier ma réponse" : "Répondre";
+    q.ouvrir.classList.toggle("en-cours", enCours);
+    if (q !== qActive) return;
+    bEnregistrer.disabled = !enCours;
+    if (!etatSauve.classList.contains("esp-echec")) etatSauve.textContent = enCours ? "Pas encore enregistré" : a ? "Enregistré" : "";
+  }
+  function poserReponse(q) {
+    q.vues.forEach((v) => v?.demonter?.());
+    q.vues = [];
+    q.reponse.replaceChildren();
+    q.reponse.hidden = !q.enregistre.length;
+    if (!q.enregistre.length) return;
+    q.reponse.append(el("p", "esp-reponse-nom", `Ma réponse${d1(q)}`));
+    for (const x of q.enregistre) {
+      const b = { id: x.id, etat: x.etat, q, corps: el("div") };
+      q.reponse.append(b.corps);
+      monterBloc(b, true);
+      q.vues.push(b.vue);
+    }
+  }
+  const d1 = (q) => (q.noeuds.length ? ` (${q.nom.replace(/\.$/, "")})` : "");
+  function enregistrer(q = qActive, montrer = true) {
+    if (!q) return;
+    if (enAttente) valider();
+    q.enregistre = vide(q.blocs) ? [] : q.blocs.map((b) => structuredClone({ id: b.id, etat: b.etat }));
+    poserReponse(q); sauver(); majEtat(q);
+    if (!montrer) return;
+    if (ETROIT.matches || matchMedia("(max-width: 899px)").matches) { document.activeElement?.blur?.(); window.mathVirtualKeyboard?.hide(); }
+    surPage?.(false);
+    q.reponse.classList.remove("nouvelle"); void q.reponse.offsetWidth; q.reponse.classList.add("nouvelle");
+    (q.enregistre.length ? q.reponse : q.ouvrir).scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }
+
+  // ---------- En-tête de la page ----------
+  const nomPage = el("div", "esp-nom"), bEnregistrer = el("button", "esp-enregistrer", "Enregistrer");
+  bEnregistrer.type = "button"; bEnregistrer.title = "Mettre ma réponse dans le sujet (Ctrl+S)";
+  bEnregistrer.addEventListener("click", () => enregistrer());
+  const voisine = (sens) => { const v = questions[questions.indexOf(qActive) + sens]; if (v) { ouvrirQuestion(v); v.bouts[0].scrollIntoView?.({ block: "center", behavior: "smooth" }); } };
+  const bPrec = bouton("", () => voisine(-1), { icone: ICONES.haut, aide: "Question précédente", cls: "esp-prec" }), bSuiv = bouton("", () => voisine(1), { icone: ICONES.bas, aide: "Question suivante", cls: "esp-suiv" });
+  const bSujet = bouton("Sujet", () => { valider(); window.mathVirtualKeyboard?.hide(); surPage?.(false); }, { aide: "Revenir au sujet", cls: "esp-vers-sujet" });
+  const rappel = el("div", "esp-rappel"), bRelire = bouton("Relire la question", () => {
+    if (rappel.hidden) rappel.replaceChildren(...qActive.noeuds.map((n) => { const c = n.cloneNode(true); c.classList?.remove("esp-q", "ouverte", "survol"); c.querySelectorAll(".ecouter").forEach((x) => x.remove()); return c; }));
+    rappel.hidden = !rappel.hidden;
+  }, { cls: "esp-relire" });
+  function majTete() {
+    const i = questions.indexOf(qActive), sans = (n) => [...n.childNodes].filter((x) => !x.matches?.("button")).map((x) => x.cloneNode(true));
+    const t = el("b", "", qActive.nom), p = el("span");
+    p.append(qActive.titre, ...(qActive.partie ? [" · ", ...sans(qActive.partie)] : []));
+    nomPage.replaceChildren(t, p);
+    bPrec.disabled = !i; bSuiv.disabled = i === questions.length - 1;
+    rappel.hidden = true; bRelire.hidden = !qActive.noeuds.length;
+  }
+  tete.append(bSujet, nomPage, bRelire, bPrec, bSuiv, etatSauve, bEnregistrer);
 
   // ---------- Barre d'outils ----------
   const barre = el("div", "esp-barre"), ligne = el("div", "esp-ligne"), bandeau = el("div", "esp-bandeau");
@@ -354,7 +441,11 @@ export async function monterEspace({ cle, cleBrouillon, exercices }) {
   fin.append(bGomme, bAnnuler, bRetablir, bClavier);
   ligne.append(fin);
   barre.append(ligne, bandeau);
-  const majBoutons = () => { bAnnuler.disabled = !passe.length; bRetablir.disabled = !futur.length; };
+  barre.hidden = tete.hidden = true;
+  const pied = el("div", "esp-bas");
+  moitie.append(tete, rappel, barre, page, pied);
+  rappel.hidden = true;
+  const majBoutons = () => { bAnnuler.disabled = !qActive?.passe.length; bRetablir.disabled = !qActive?.futur.length; };
 
   // ---------- Panneau ancré en bas (écriture à la main…) ----------
   let panneau = null;
@@ -365,22 +456,19 @@ export async function monterEspace({ cle, cleBrouillon, exercices }) {
     boite.setAttribute("aria-label", o.libelle);
     tete.append(el("b", "", o.libelle), bouton("", fermerPanneau, { icone: ICONES.fermer, aide: "Fermer" }));
     boite.append(tete, corps);
-    document.body.append(boite);
+    pied.append(boite);
     const ctx = ctxPour(null);
     ctx.signaler = () => {};
     ctx.champ = (x = {}) => { const m = champ(x), garde = curseur.champ, t = curseur.texte; m.addEventListener("focusin", () => { curseur.champ = garde?.isConnected ? garde : null; curseur.texte = t; }); return m; };
     panneau = { id: o.id, boite, vue: o.ouvrir(corps, ctx) };
-    const place = () => { if (boite.isConnected) document.body.style.paddingBottom = boite.offsetHeight + "px"; };
-    panneau.ro = new ResizeObserver(() => requestAnimationFrame(place)); panneau.ro.observe(boite);
   }
   function fermerPanneau() {
     if (!panneau) return;
-    panneau.vue?.fermer?.(); panneau.ro.disconnect(); panneau.boite.remove(); panneau = null;
-    document.body.style.paddingBottom = "";
+    panneau.vue?.fermer?.(); panneau.boite.remove(); panneau = null;
   }
 
   // ---------- Gomme ----------
-  const copies = exercices.map((x) => x.zone);
+  const copies = [page];
   function debutGomme() { gomme = true; fermerBandeau(); window.mathVirtualKeyboard?.hide(); document.activeElement?.blur?.(); bGomme.setAttribute("aria-pressed", "true"); copies.forEach((c) => c.classList.add("esp-gomme")); }
   function finGomme() { gomme = false; bGomme.setAttribute("aria-pressed", "false"); copies.forEach((c) => c.classList.remove("esp-gomme")); }
   let trait = null;
@@ -393,7 +481,7 @@ export async function monterEspace({ cle, cleBrouillon, exercices }) {
   }
   for (const c of copies) {
     c.addEventListener("pointerdown", (ev) => {
-      if (!gomme || ev.target.closest(".esp-poignee, .esp-tete, .esp-suite")) return;
+      if (!gomme || ev.target.closest(".esp-poignee")) return;
       ev.preventDefault(); ev.stopPropagation();
       trait = [ev.clientX, ev.clientY];
       gommerEn(...trait);
@@ -407,15 +495,16 @@ export async function monterEspace({ cle, cleBrouillon, exercices }) {
       if (n) trait = [ev.clientX, ev.clientY];
     }, { capture: true });
     for (const t of ["mousedown", "click", "touchstart", "dblclick"]) c.addEventListener(t, (ev) => {
-      if (gomme && !ev.target.closest(".esp-poignee, .esp-tete, .esp-suite")) { ev.preventDefault(); ev.stopPropagation(); }
+      if (gomme && !ev.target.closest(".esp-poignee")) { ev.preventDefault(); ev.stopPropagation(); }
     }, { capture: true, passive: false });
   }
   const surTouche = (ev) => {
-    if (!barre.isConnected) { nettoyer(); return; }
+    if (!moitie.isConnected) { nettoyer(); return; }
     if (ev.key === "Escape") { if (gomme) finGomme(); else if (ouvert) fermerBandeau(); return; }
     if (seule || !(ev.ctrlKey || ev.metaKey) || ev.altKey) return;
-    if (!ev.composedPath().some((n) => copies.includes(n)) && document.activeElement !== document.body) return;
     const k = ev.key.toLowerCase();
+    if (k === "s" && qActive) { ev.preventDefault(); ev.stopPropagation(); if (aEnregistrer(qActive) || enAttente) enregistrer(); return; }
+    if (!ev.composedPath().includes(page) && document.activeElement !== document.body) return;
     if (k === "z" || k === "y") { ev.preventDefault(); ev.stopPropagation(); remonterDans(k === "y" || ev.shiftKey ? 1 : -1); }
   };
   const lacher = () => {
@@ -425,35 +514,43 @@ export async function monterEspace({ cle, cleBrouillon, exercices }) {
     touches.forEach(modifie); touches.clear();
   };
   const partir = () => { if (attente) valider(); };
+  // Le clavier à l'écran ne doit rien cacher
+  const surClavier = () => document.body.style.setProperty("--esp-clavier", (window.mathVirtualKeyboard.visible ? window.mathVirtualKeyboard.boundingRect.height : 0) + "px");
+  window.mathVirtualKeyboard.addEventListener("geometrychange", surClavier);
   function nettoyer() {
     partir();
     fermerPanneau(); window.mathVirtualKeyboard?.hide();
+    window.mathVirtualKeyboard.removeEventListener("geometrychange", surClavier);
     window.removeEventListener("keydown", surTouche, true); window.removeEventListener("pointerup", lacher); window.removeEventListener("pointercancel", lacher);
     window.removeEventListener("pagehide", partir); window.removeEventListener("hashchange", nettoyer);
-    for (const q of questions) for (const b of q.blocs) b.vue?.demonter?.();
+    for (const q of questions) { for (const b of q.blocs) b.vue?.demonter?.(); q.vues.forEach((v) => v?.demonter?.()); }
     curseur.champ = curseur.texte = null;
   }
   window.addEventListener("keydown", surTouche, true); window.addEventListener("pointerup", lacher); window.addEventListener("pointercancel", lacher);
   window.addEventListener("pagehide", partir); window.addEventListener("hashchange", nettoyer);
 
-  appliquer(lireBrouillon());
-  actuel = photo(); majBoutons();
-  bActif?.element.classList.remove("actif"); bActif = null;
-  qActive?.section.classList.remove("active"); qActive = null;
+  const garde = lireBrouillon();
+  for (const q of questions) {
+    appliquer(q, garde.q[q.cle] ?? []);
+    q.actuel = photo(q);
+    q.enregistre = garde.s[q.cle] ?? [];
+    poserReponse(q); majEtat(q);
+  }
+  bActif = null; majBoutons();
 
   return {
-    barre, etatSauve, fermer: () => { finGomme(); fermerBandeau(); fermerPanneau(); },
-    estVide: () => questions.every((q) => !q.blocs.length),
-    // Copie rendue : tout devient lisible seulement
-    rendre(oui = true) {
-      if (attente) valider();
-      finGomme(); fermerBandeau(); fermerPanneau(); window.mathVirtualKeyboard?.hide();
-      seule = oui;
-      if (oui) for (const q of questions) q.section.classList.toggle("vide", q.blocs.every((b) => b.id === "texte" && !b.etat.contenu.length));
-      barre.hidden = oui;
-      copies.forEach((c) => c.classList.toggle("esp-rendue", oui));
-      for (const q of questions) q.blocs.forEach(monterBloc);
+    fermer() { valider(); finGomme(); fermerBandeau(); fermerPanneau(); window.mathVirtualKeyboard?.hide(); },
+    // Épreuve terminée : tout est enregistré, l'éditeur laisse la place aux corrigés
+    rendre() {
+      this.fermer();
+      for (const q of questions) {
+        if (aEnregistrer(q)) enregistrer(q, false);
+        q.ouvrir.remove();
+        q.bouts.forEach((x) => x.classList?.remove("ouverte", "survol", "esp-q"));
+        if (!q.enregistre.length) { q.reponse.hidden = false; q.reponse.replaceChildren(el("p", "esp-reponse-nom", `Pas de réponse${d1(q)}`)); }
+      }
+      seule = true;
+      for (const n of [tete, rappel, barre, page, pied]) n.remove();
     },
-    effacer() { if (attente) valider(); appliquer({}); valider(); },
   };
 }
