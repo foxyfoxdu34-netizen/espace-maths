@@ -213,7 +213,7 @@ export function ecritSimplement(texte, forme) {
 
 // ---------- Clavier mathématique ----------
 let mathlive = null;
-function chargerMathLive() {
+export function chargerMathLive() {
   if (!mathlive) {
     mathlive = import(MATHLIVE).then(() => customElements.whenDefined("math-field")).then(() => {
       const MF = customElements.get("math-field");
@@ -244,7 +244,7 @@ const LIGNES_SIMPLES = [
   ["[4]", "[5]", "[6]", LIGNES_BASE[3][1], { label: "effacer", command: ["deleteAll"], class: "action small" }],
   ["[1]", "[2]", "[3]", "[0]", "[left]", "[right]", { label: "fermer", command: ["hideVirtualKeyboard"], class: "action small" }],
 ];
-function clavier(touches, simple = false) {
+export function clavier(touches, simple = false) {
   if (simple) return [{ label: "Nombres", displayEditToolbar: false, rows: LIGNES_SIMPLES }];
   return [{ label: "Maths", displayEditToolbar: false, rows: touches.length ? [touches, ...LIGNES_BASE] : LIGNES_BASE }];
 }
