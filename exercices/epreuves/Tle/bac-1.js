@@ -4,7 +4,7 @@ const T = String.raw;
 
 const pave = schema({
   points: { A: [70, 200], B: [330, 200], D: [130, 160], C: [390, 160], E: [70, 80], F: [330, 80], H: [130, 40], G: [390, 40] },
-  segments: ["AB", "BC", "AE", "BF", "CG", "EF", "FG", "GH", "HE", "BE"], pointilles: ["AD", "DC", "DH", "BD", "DE"],
+  segments: ["AB", "BC", "AE", "BF", "CG", "EF", "FG", "GH", "HE", "BE"], pointilles: ["AD", "DC", "DH", "BD", "DE"], places: { F: [-14, 16], D: [16, -8] },
   alt: "Pavé droit ABCDEFGH en perspective cavalière avec le triangle BDE",
 });
 
@@ -178,7 +178,7 @@ La condition devient $5^n + 1 \geqslant 4 \times 10^6$, soit $n \geqslant \dfrac
       titre: "Une courbe et sa droite voisine", points: 5,
       notions: ["Fonction logarithme", "Limites des fonctions", "Continuité des fonctions", "Compléments sur la dérivation", "Calcul intégral"],
       enonce: T`On considère la fonction $f$ définie sur $]0\,;+\infty[$ par $f(x) = x - \dfrac{\ln x}{x}$. On note $\mathcal{C}$ sa courbe représentative et $\Delta$ la droite d'équation $y = x$, dans un repère orthonormé.
-${repere({ x: [0, 6], y: [0, 6], ux: 52, uy: 40, courbes: [{ f: (x) => x - Math.log(x) / x, couleur: COULEURS.bleu, nom: "C", en: 2.2 }, { f: (x) => x, couleur: COULEURS.rouge, nom: "Δ", en: 5.2 }], alt: "Courbe C de la fonction f et droite Δ d'équation y = x" })}
+${repere({ x: [0, 6], y: [0, 6], ux: 52, uy: 40, courbes: [{ f: (x) => x - Math.log(x) / x, couleur: COULEURS.bleu, nom: "C", en: 3, decal: [10, 14] }, { f: (x) => x, couleur: COULEURS.rouge, nom: "Δ", en: 5.2, decal: [-16, -8] }], alt: "Courbe C de la fonction f et droite Δ d'équation y = x" })}
 ### Partie A : étude d'une fonction auxiliaire
 
 On pose, pour tout $x > 0$, $g(x) = x^2 - 1 + \ln x$.

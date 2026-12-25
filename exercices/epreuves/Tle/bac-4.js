@@ -4,7 +4,7 @@ const T = String.raw;
 
 const cube = schema({
   points: { A: [60, 230], B: [220, 230], D: [130, 180], C: [290, 180], E: [60, 70], F: [220, 70], H: [130, 20], G: [290, 20] },
-  segments: ["AB", "BC", "AE", "BF", "CG", "EF", "FG", "GH", "HE"], pointilles: ["AD", "DC", "DH", "BH"],
+  segments: ["AB", "BC", "AE", "BF", "CG", "EF", "FG", "GH", "HE"], pointilles: ["AD", "DC", "DH", "BH"], places: { F: [-14, 16], D: [16, -8] },
   alt: "Cube ABCDEFGH en perspective cavalière avec la diagonale [BH]",
 });
 
@@ -163,7 +163,7 @@ On admet que le plan $\mathcal{P}$ coupe aussi les arêtes $[FG]$, $[CG]$, $[CD]
       titre: "Un logo entre deux courbes", points: 5,
       notions: ["Fonction logarithme", "Compléments sur la dérivation", "Limites des fonctions", "Calcul intégral"],
       enonce: T`Une graphiste dessine un logo à partir de deux courbes. On considère les fonctions $f$ et $g$ définies sur $]0\,;+\infty[$ par $f(x) = (\ln x)^2$ et $g(x) = \ln x$. On note $\mathcal{C}_f$ et $\mathcal{C}_g$ leurs courbes dans un repère orthonormé.
-${repere({ x: [0, 8], y: [-2, 5], ux: 44, uy: 36, courbes: [{ f: (x) => Math.log(x) ** 2, couleur: COULEURS.bleu, nom: "Cf", en: 7 }, { f: Math.log, couleur: COULEURS.rouge, nom: "Cg", en: 7 }], alt: "Courbes des fonctions f et g" })}
+${repere({ x: [0, 8], y: [-2, 5], ux: 44, uy: 36, courbes: [{ f: (x) => Math.log(x) ** 2, couleur: COULEURS.bleu, nom: "Cf", en: 7, decal: [-8, -12] }, { f: Math.log, couleur: COULEURS.rouge, nom: "Cg", en: 7 }], alt: "Courbes des fonctions f et g" })}
 ### Partie A : étude de la fonction $f$
 
 **1.** Déterminer les limites de $f$ en $0$ et en $+\infty$.

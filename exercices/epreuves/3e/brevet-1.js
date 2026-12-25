@@ -57,7 +57,7 @@ On note $x$ le nombre de trajets.
 **3.** Résoudre l'équation $f(x) = g(x)$. Que signifie la solution pour un client ?
 
 **4.** Les trois tarifs sont représentés ci-dessous. Associer chaque droite à son tarif, puis indiquer le tarif le plus avantageux selon le nombre de trajets.
-${repere({ x: [0, 20], y: [0, 120], ux: 21, uy: 2.1, px: 2, py: 20, courbes: [{ f: (x) => 8 * x, couleur: COULEURS.bleu, nom: "d1", en: 13 }, { f: (x) => 30 + 3 * x, couleur: COULEURS.rouge, nom: "d2", en: 18.4 }, { f: () => 75, couleur: COULEURS.vert, nom: "d3", en: 3 }], noms: ["trajets", "prix (€)"], alt: "Trois droites d1, d2 et d3 qui représentent les prix en fonction du nombre de trajets" })}`,
+${repere({ x: [0, 20], y: [0, 120], ux: 21, uy: 2.1, px: 2, py: 20, courbes: [{ f: (x) => 8 * x, couleur: COULEURS.bleu, nom: "d1", en: 13, decal: [-22, -4] }, { f: (x) => 30 + 3 * x, couleur: COULEURS.rouge, nom: "d2", en: 18.4 }, { f: () => 75, couleur: COULEURS.vert, nom: "d3", en: 3 }], noms: ["trajets", "prix (€)"], alt: "Trois droites d1, d2 et d3 qui représentent les prix en fonction du nombre de trajets" })}`,
     corrige: T`**1.** (0,75 point) Tarif A : $4 \times 8 = 32$ €. Tarif B : $30 + 4 \times 3 = 42$ €. Tarif C : $75$ €.
 
 **2.** (0,75 point) $f(x) = 8x$ et $g(x) = 30 + 3x$. La fonction $f$ est linéaire, car le prix est proportionnel au nombre de trajets. La fonction $g$ est affine, mais elle n'est pas linéaire.
