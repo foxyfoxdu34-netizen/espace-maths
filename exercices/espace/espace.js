@@ -20,9 +20,9 @@ function chargerOutils() {
 // Questions d'un énoncé affiché : paragraphes qui commencent par « 1. », « 2. a. », « b. », « Q3. » ou « Affirmation 2. »
 export function questionsDe(noeuds) {
   const liste = [];
-  let partie = null, rang = 0, numero = "", intro = [];
+  let partie = null, courante = null, rang = 0, numero = "", intro = [];
   for (const n of noeuds) {
-    if (/^H[34]$/.test(n.nodeName)) { partie = n; rang++; numero = ""; continue; }
+    if (/^H[34]$/.test(n.nodeName)) { partie = n; rang++; numero = ""; courante = null; continue; }
     const s = n.nodeName === "P" && n.firstChild?.nodeName === "STRONG" ? n.firstChild.textContent.trim() : "";
     const m = /^(?:(Q?\d+|Affirmation \d+)\.)?\s*(?:([a-h])\.)?$/.exec(s);
     if (s && m && (m[1] || m[2])) {
@@ -32,9 +32,10 @@ export function questionsDe(noeuds) {
       const nom = [numero && numero + ".", m[2] && m[2] + "."].filter(Boolean).join(" ");
       let cle = [rang && `P${rang}`, nom].filter(Boolean).join(" ");
       while (liste.some((q) => q.cle === cle)) cle += "'";
-      liste.push({ cle, nom, partie, noeuds: [...intro, n] });
+      courante = { cle, nom, partie, noeuds: [...intro, n] };
+      liste.push(courante);
       intro = [];
-    } else liste.at(-1)?.noeuds.push(n);
+    } else courante?.noeuds.push(n); // l'introduction d'une partie n'appartient à aucune question
   }
   return liste.length ? liste : [{ cle: "tout", nom: "Ma réponse", partie: null, noeuds: [] }];
 }
@@ -334,6 +335,7 @@ export async function monterEspace({ cle, cleBrouillon, zone: moitie, exercices,
     q.enregistre = vide(q.blocs) ? [] : q.blocs.map((b) => structuredClone({ id: b.id, etat: b.etat }));
     poserReponse(q); sauver(); majEtat(q);
     if (!montrer) return;
+    if (ETROIT.matches || matchMedia("(max-width: 899px)").matches) { document.activeElement?.blur?.(); window.mathVirtualKeyboard?.hide(); }
     surPage?.(false);
     q.reponse.classList.remove("nouvelle"); void q.reponse.offsetWidth; q.reponse.classList.add("nouvelle");
     (q.enregistre.length ? q.reponse : q.ouvrir).scrollIntoView({ block: "nearest", behavior: "smooth" });

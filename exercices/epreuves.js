@@ -44,7 +44,7 @@ export function monterEpreuve(zone, ep, { rendre, quarts, cleChrono, enregistrer
 
   const barre = el("div", "ep-commandes");
   const bChrono = el("button", "", "Démarrer le chronomètre");
-  const bImprimer = el("button", "discret", "Imprimer le sujet");
+  const bImprimer = el("button", "discret ep-impr", "Imprimer le sujet");
   const bFini = el("button", "", "J'ai terminé : voir les corrigés");
   const affichage = el("span", "ep-chrono");
   for (const b of [bChrono, bImprimer, bFini]) b.type = "button";
@@ -72,7 +72,7 @@ export function monterEpreuve(zone, ep, { rendre, quarts, cleChrono, enregistrer
   const partage = () => document.body.classList.contains("esp-large");
   if (espace) {
     const b = (texte, cls = "discret") => { const x = el("button", cls, texte); x.type = "button"; return x; };
-    const bMode = b("Travailler sur feuille"), bCopie = b("Imprimer ma copie"), bPlein = b("Plein écran", "discret ep-plein"), quitterLien = el("a", "ep-quitter", "← Quitter");
+    const bMode = b("Travailler sur feuille"), bCopie = b("Imprimer ma copie", "discret ep-impr"), bPlein = b("Plein écran", "discret ep-plein"), quitterLien = el("a", "ep-quitter", "← Quitter");
     quitterLien.href = espace.retour;
     const ouvrir = (oui, garder = true) => {
       document.body.classList.toggle("esp-large", oui);
