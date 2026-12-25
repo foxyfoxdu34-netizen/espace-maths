@@ -1,6 +1,6 @@
 // Troisième, approfondissement : géométrie, grandeurs et mesures.
-import { entier, choix, nb, texFrac, fraction, valeur, expr, arrondi, arrondie, pgcd, frac } from "../outils.js";
-import { schema, solide } from "../college-maths.js";
+import { entier, choix, nb, texFrac, fraction, valeur, expr, arrondi, arrondie } from "../outils.js";
+import { schema } from "../college-maths.js";
 import { racine } from "../geometrie.js";
 import { T, pb, calc, red } from "./aides.js";
 
@@ -76,7 +76,7 @@ On donne $A${P(A)}$, $B${P(B)}$ et $C${P(C)}$.`, [
 
   pb(4, [RC, PU, PR], null, () => {
     const n = choix([3, 4, 5, 6]), aire = 1 / 2 ** n, l = Math.sqrt(aire / Math.SQRT2) * 100, g = choix([80, 90, 100, 120]), f = choix([32, 48, 64, 100]);
-    const [nom, D, k] = choix([["la hauteur de la tour Eiffel (330 m)", 330, 0], ["l'altitude de l'Everest (8 849 m)", 8849, 0], ["la distance de la Terre à la Lune (384 400 km)", 384400000, 0]]), plis = Math.ceil(Math.log2(D / 0.0001));
+    const [nom, D] = choix([["la hauteur de la tour Eiffel (330 m)", 330], ["l'altitude de l'Everest (8 849 m)", 8849], ["la distance de la Terre à la Lune (384 400 km)", 384400000]]), plis = Math.ceil(Math.log2(D / 0.0001));
     return ["Le secret de la feuille A4", T`Les feuilles A0, A1, A2, A3, A4… ont une propriété remarquable : quand on coupe une feuille en deux, au milieu de son grand côté, on obtient exactement le format suivant, **avec la même forme**. Le quotient $\dfrac{\text{longueur}}{\text{largeur}}$ est donc le même pour tous les formats. Une feuille A0 a une aire de $1$ m².`, [
       red(T`On note $L$ la longueur et $\ell$ la largeur d'une feuille. Démontrer que $\left(\dfrac{L}{\ell}\right)^2 = 2$, donc que $\dfrac{L}{\ell} = \sqrt{2}$.`, [T`La demi-feuille a pour dimensions $\ell$ et $\dfrac{L}{2}$`, T`J'écris $\dfrac{L}{\ell} = \dfrac{\ell}{L/2}$ et je conclus`], T`Après la coupe, la longueur est $\ell$ et la largeur $\dfrac{L}{2}$. L'égalité des quotients donne $\dfrac{L}{\ell} = \ell \div \dfrac{L}{2} = \dfrac{2\ell}{L}$, donc $L^2 = 2\ell^2$ et $\left(\dfrac{L}{\ell}\right)^2 = 2$. Comme ce quotient est positif, il vaut $\sqrt{2}$.`, "Quelles sont les dimensions de la demi-feuille ? Laquelle est la plus grande ?"),
       calc(T`Calculer la largeur d'une feuille A${n}, en cm, arrondie au dixième.`, arrondie(l, 1), "racines", T`L'aire est divisée par $2$ à chaque format : celle d'une feuille A${n} est $\dfrac{1}{2^{${n}}}$ m² $= ${nb(10000 / 2 ** n)}$ cm². Or l'aire est $\ell \times \ell\sqrt{2}$, donc $\ell^2 = \dfrac{${nb(10000 / 2 ** n)}}{\sqrt{2}}$ et $\ell \approx ${arrondi(l, 1)}$ cm.`, "Calcule d'abord l'aire de la feuille en cm².", T`Remplace $L$ par $\ell\sqrt{2}$ dans la formule de l'aire.`),
@@ -88,7 +88,7 @@ On donne $A${P(A)}$, $B${P(B)}$ et $C${P(C)}$.`, [
   }),
 
   pb(4, [RE, CL, PR], null, () => {
-    const r = choix([2, 3, 4, 5]), n = entier(2, 5), Rb = choix([6, 8, 10, 12]), ri = choix([1, 2, 3].filter((x) => x < Rb)), t = Rb + choix([2, 4]);
+    const r = choix([2, 3, 4, 5]), n = entier(2, 5), Rb = choix([6, 8, 10, 12]), ri = choix([1, 2, 3].filter((x) => x < Rb));
     const rb = choix([3, 4, 5]), Rc = rb + choix([1, 2, 3]);
     return ["Le tombeau d'Archimède", T`Archimède était si fier d'une découverte qu'il a voulu la voir gravée sur sa tombe : une boule placée dans un cylindre qu'elle touche de partout. On rappelle que le volume d'une boule de rayon $r$ est $\dfrac{4}{3}\pi r^3$.
 
