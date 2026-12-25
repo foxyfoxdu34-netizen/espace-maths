@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Espace maths</title>
-<meta name="claude:search" content="Espace de suivi pour une professeure de maths et de physique-chimie en cours particuliers. Elle se connecte, ajoute ses élèves avec leur classe du CP à la terminale, ouvre la fiche de chacun pour noter ses objectifs, suivre les notions du programme (non vue, en cours, acquise) et tenir le journal des séances. Chaque élève peut aussi se connecter pour voir ses séances, son travail à faire et ses progrès. Design « cahier moderne » : fond papier chaud, titres à empattements, cartes arrondies, accent bleu encre.">
+<title>Espace maths : maths et physique-chimie, du CP à la terminale</title>
+<meta name="description" content="Cours, exercices corrigés tout de suite et sujets types de brevet et de bac, en maths et en physique-chimie, du CP à la terminale. Gratuit et sans compte.">
+<meta name="claude:search" content="Site gratuit de maths et de physique-chimie, du CP à la terminale. On entre en invité, sans compte, en choisissant sa classe : cours, exercices corrigés, automatismes, fiches méthodes, sujets types de brevet et de bac. Les élèves qui ont un compte retrouvent leur suivi, et leur professeur leurs fiches. Design « cahier moderne » : bleu encre, fond papier, titres à empattements.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap">
@@ -57,11 +58,60 @@
   .erreur { color:var(--erreur); font-size:.9rem; min-height:1.2em; margin:8px 0 0; }
   .info { color:var(--ok); font-size:.9rem; margin-left:10px; }
 
+  .lien-connexion { margin-left:auto; flex:none; padding:9px 16px; border:1px solid var(--ligne-forte); border-radius:10px; background:#fff; font-weight:500; font-size:.95rem; text-decoration:none; }
+  .lien-connexion:hover { border-color:var(--accent); }
+
+  /* Accueil : un escalier de classes, du CP à la terminale */
+  body.accueil main { max-width:none; padding:0; }
+  body.accueil .barre-site-int { max-width:1120px; }
+  body.accueil .bandeau { margin:16px 20px; }
+  .acc-bande { max-width:1120px; margin:0 auto; padding:56px 20px; }
+  .acc-haut { background:var(--accent-fonce); color:#fff; overflow:hidden; }
+  .acc-haut .acc-bande { padding-bottom:0; }
+  .acc-haut h1 { font-size:clamp(2.1rem, 5vw, 3.25rem); line-height:1.06; margin:0 0 14px; max-width:15em; text-wrap:balance; }
+  .acc-haut p { margin:0; max-width:56ch; color:#dbe4f8; font-size:1.08rem; }
+  .acc-haut a { color:#fff; }
+  .acc-haut h2 { font-size:1.4rem; margin:32px 0 4px; }
+  .acc-haut .acc-note { font-size:.95rem; }
+  .escalier { display:flex; align-items:flex-end; gap:22px; margin-top:-24px; }
+  .escalier > div { flex:var(--n) 1 0; }
+  .escalier h3 { margin:0 0 10px; font-size:1.02rem; color:#dbe4f8; }
+  .marches { display:flex; align-items:flex-end; gap:6px; }
+  .escalier .marches a { flex:1 1 0; height:calc(64px + var(--m) * 15px); padding-top:14px; text-align:center; background:var(--fond); color:var(--accent-fonce); border-radius:10px 10px 0 0; font:600 1.25rem/1.2 var(--titres); text-decoration:none; transition:background .15s, padding .15s; }
+  .escalier .marches a:hover, .escalier .marches a:focus-visible { background:#ffd977; padding-top:22px; }
+  .escalier .marches a:focus-visible { outline:3px solid #fff; outline-offset:-5px; }
+  .acc-parties { display:grid; grid-template-columns:repeat(4, 1fr); gap:28px; margin:0; }
+  .acc-parties dt { font:600 1.2rem/1.3 var(--titres); color:var(--accent-fonce); margin-bottom:6px; }
+  .acc-parties dd { margin:0; }
+  .acc-corps h2 { font-size:clamp(1.5rem, 3vw, 2rem); margin:0 0 24px; text-wrap:balance; }
+  .acc-examens { background:var(--accent-clair); }
+  .acc-examens .acc-bande { display:grid; grid-template-columns:5fr 7fr; gap:40px; align-items:center; }
+  .acc-examens h2 { margin-bottom:12px; }
+  .acc-examens img { display:block; width:100%; height:auto; border-radius:12px; border:1px solid #c4d0ea; box-shadow:var(--ombre); }
+  .acc-examens ul { list-style:none; margin:18px 0 0; padding:0; }
+  .acc-examens li { display:flex; flex-wrap:wrap; gap:0 16px; align-items:center; border-top:1px solid #c4d0ea; padding:4px 0; }
+  .acc-examens li b { flex:1 1 56px; font-weight:600; }
+  .acc-examens li a { padding:10px 0; font-weight:500; }
+  .acc-pied { max-width:1120px; margin:0 auto; padding:28px 20px 40px; color:var(--doux); font-size:.88rem; }
+  .acc-pied p { margin:0 0 6px; max-width:85ch; }
+  @media (max-width:760px) {
+    .acc-bande { padding:36px 16px; }
+    .acc-haut .acc-bande { padding-bottom:32px; }
+    .escalier { display:block; margin-top:0; }
+    .escalier h3 { margin:20px 0 8px; }
+    .marches { align-items:stretch; }
+    .escalier .marches a { height:auto; padding:15px 0; border-radius:10px; }
+    .escalier .marches a:hover, .escalier .marches a:focus-visible { padding-top:15px; }
+    .acc-parties { grid-template-columns:1fr 1fr; gap:22px; }
+    .acc-examens .acc-bande { grid-template-columns:1fr; gap:24px; }
+    .acc-pied { padding:24px 16px 36px; }
+  }
+  @media (max-width:460px) { .acc-parties { grid-template-columns:1fr; gap:16px; } }
+
   /* Connexion */
   #vue-connexion, #vue-inconnu { max-width:440px; margin:6vh auto 0; text-align:center; }
   #vue-connexion .carte, #vue-inconnu .carte { text-align:left; padding:28px; }
   #vue-connexion form button[type="submit"] { width:100%; padding:12px; margin-top:4px; }
-  .formules { font:italic 500 1.05rem/1 var(--titres); color:#b9ae98; letter-spacing:.04em; margin:0 0 18px; user-select:none; }
 
   /* Liste des élèves */
   ul.eleves, ul.seances { list-style:none; margin:0; padding:0; }
@@ -309,8 +359,9 @@
   <div class="barre-site-int">
     <a class="marque" href="#" aria-label="Espace maths, accueil">
       <span class="logo" aria-hidden="true">∑</span>
-      <span class="marque-nom">Espace maths<small>Cours particuliers · maths &amp; physique-chimie</small></span>
+      <span class="marque-nom">Espace maths<small>Maths &amp; physique-chimie, du CP à la terminale</small></span>
     </a>
+    <a class="lien-connexion" id="lien-connexion" href="#connexion" hidden>Se connecter</a>
   </div>
 </header>
 <main>
@@ -319,11 +370,55 @@
     Mode essai : les données restent dans ce navigateur, rien n'est envoyé en ligne.
   </div>
 
+  <!-- Accueil : accès invité (sans compte) -->
+  <div id="vue-accueil" hidden>
+    <section class="acc-haut">
+      <div class="acc-bande">
+        <h1>Les maths et la <span style="white-space:nowrap">physique-chimie</span>, du CP à la terminale</h1>
+        <p>Des cours, des exercices corrigés tout de suite et des sujets types de brevet et de bac. C'est gratuit.</p>
+        <h2>Entre en invité&nbsp;: choisis ta classe</h2>
+        <p class="acc-note">Sans compte, tout le site est ouvert. Tu as un compte&nbsp;? <a href="#connexion">Connecte-toi</a>.</p>
+        <nav class="escalier" aria-label="Entrer en invité, par classe">
+          <div style="--n:5"><h3>Primaire</h3><div class="marches"><a href="#invite-CP" style="--m:0">CP</a><a href="#invite-CE1" style="--m:1">CE1</a><a href="#invite-CE2" style="--m:2">CE2</a><a href="#invite-CM1" style="--m:3">CM1</a><a href="#invite-CM2" style="--m:4">CM2</a></div></div>
+          <div style="--n:4"><h3>Collège</h3><div class="marches"><a href="#invite-6e" style="--m:5">6e</a><a href="#invite-5e" style="--m:6">5e</a><a href="#invite-4e" style="--m:7">4e</a><a href="#invite-3e" style="--m:8">3e</a></div></div>
+          <div style="--n:3"><h3>Lycée</h3><div class="marches"><a href="#invite-2nde" style="--m:9">2nde</a><a href="#invite-1re" style="--m:10">1re</a><a href="#invite-Tle" style="--m:11">Tle</a></div></div>
+        </nav>
+      </div>
+    </section>
+    <section class="acc-corps">
+      <div class="acc-bande">
+        <h2>Pour chaque notion du programme</h2>
+        <dl class="acc-parties">
+          <div><dt>Cours</dt><dd>L'essentiel à retenir, avec des exemples. Un bouton le lit à voix haute.</dd></div>
+          <div><dt>Exercices</dt><dd>De nouveaux énoncés à chaque série, corrigés dès que tu valides.</dd></div>
+          <div><dt>Automatismes</dt><dd>Des questions courtes, à faire de tête.</dd></div>
+          <div><dt>Fiches méthodes</dt><dd>Les étapes à suivre, à relire avant un contrôle.</dd></div>
+        </dl>
+      </div>
+    </section>
+    <section class="acc-corps acc-examens">
+      <div class="acc-bande">
+        <div>
+          <h2>En 3e et en terminale, des sujets types à faire à l'écran</h2>
+          <p style="margin:0">L'énoncé d'un côté, ta copie de l'autre&nbsp;: calculs, figures, molécules, tableaux. À la fin, les corrigés et le barème s'affichent.</p>
+          <ul>
+            <li><b>Brevet</b><a href="#epreuves-3e">Maths</a><a href="#epreuves-PC-3e">Physique-chimie</a></li>
+            <li><b>Bac</b><a href="#epreuves-Tle">Maths</a><a href="#epreuves-PC-Tle">Physique-chimie</a></li>
+          </ul>
+        </div>
+        <img src="demo/apercu.png" width="1200" height="630" loading="lazy" alt="Un sujet de physique-chimie à gauche et, à droite, une réponse avec un calcul et une molécule dessinée">
+      </div>
+    </section>
+    <footer class="acc-pied">
+      <p>En invité, tes réponses restent dans ce navigateur : elles ne sont envoyées nulle part. Les sujets types sont originaux, ce ne sont pas des sujets officiels.</p>
+      <p>La lecture de l'écriture à la main utilise un modèle entraîné sur <a href="https://arxiv.org/abs/2404.10690" rel="noopener">MathWriting</a> (Google), sous licence <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr" rel="noopener">CC BY-NC-SA 4.0</a>.</p>
+    </footer>
+  </div>
+
   <!-- Connexion -->
   <section id="vue-connexion" hidden>
-    <p class="formules" aria-hidden="true">∫ π √x Σ ∞ Δ</p>
-    <h1>Bon retour !</h1>
-    <p class="sous">Connectez-vous pour retrouver vos séances, vos notions et vos exercices.</p>
+    <h1>Se connecter</h1>
+    <p class="sous">Pour retrouver son suivi et ses résultats.</p>
     <form id="form-connexion" class="carte">
       <div class="champ">
         <label for="email">Adresse e-mail</label>
@@ -336,6 +431,7 @@
       <button type="submit">Se connecter</button>
       <p id="erreur-connexion" class="erreur"></p>
     </form>
+    <p>Pas de compte ? <a href="#">Entrer en invité</a></p>
   </section>
 
   <!-- Compte ni prof ni relié à une fiche -->
@@ -343,7 +439,7 @@
     <h1>Espace maths</h1>
     <div class="carte">
       <p style="margin-top:0">Vous êtes connecté avec <b id="inconnu-email"></b>, mais ce compte n'est relié à aucune fiche élève.</p>
-      <p>Demandez à votre professeur de saisir cet e-mail dans votre fiche, puis reconnectez-vous.</p>
+      <p>Demandez à votre professeur de saisir cet e-mail dans votre fiche, puis reconnectez-vous. Sans compte, tout le contenu du site reste ouvert en invité : déconnectez-vous pour y accéder.</p>
       <button class="discret deconnexion" type="button">Se déconnecter</button>
     </div>
   </section>
@@ -377,11 +473,11 @@
 
   <!-- Fiche d'un élève -->
   <section id="vue-fiche" hidden>
-    <a class="retour" href="#">← Mes élèves</a>
+    <a class="retour" id="retour-fiche" href="#">← Mes élèves</a>
     <div class="entete">
       <div>
         <h1 id="fiche-nom"></h1>
-        <p class="sous"><span id="fiche-classe" class="classe"></span></p>
+        <p class="sous"><span id="fiche-classe" class="classe"></span> <span id="fiche-invite" hidden>Accès invité, sans compte</span></p>
       </div>
       <button class="discret deconnexion" type="button">Se déconnecter</button>
     </div>
@@ -404,7 +500,7 @@
     <div class="carte">
       <div class="ruban-tete">
         <h2 id="titre-notions">Notions du programme</h2>
-        <label class="option" id="option-expertes" hidden><input type="checkbox" id="expertes"> Suit les maths expertes</label>
+        <label class="option" id="option-expertes" hidden><input type="checkbox" id="expertes"> <span id="libelle-expertes">Suit les maths expertes</span></label>
       </div>
       <div class="choix-matieres" id="choix-matieres" hidden>
         <span>Matières suivies :</span>
@@ -465,7 +561,7 @@
       <p id="erreur-seance" class="erreur"></p>
     </form>
 
-    <div class="carte">
+    <div class="carte" id="carte-seances">
       <div class="ruban-tete">
         <h2 id="titre-seances">Séances</h2>
         <div class="fleches">
@@ -621,11 +717,15 @@ const donnees = await creerDonnees();
 let utilisateur = null;
 let moiEleve = null; // fiche de l'élève connecté, ou null
 let estProf = false;
+// Invité : personne n'est connecté. Tout le contenu est ouvert, rien n'est lu ni écrit dans la base.
+const enInvite = () => !utilisateur;
 
 $("classe").innerHTML = '<option value="">—</option>' + CLASSES.map((c) => `<option>${c}</option>`).join("");
 
 function montrer(vue) {
-  for (const v of ["connexion", "prof", "fiche", "inconnu", "notion"]) $("vue-" + v).hidden = v !== vue;
+  document.body.classList.toggle("accueil", vue === "accueil");
+  $("lien-connexion").hidden = !enInvite() || vue === "connexion";
+  for (const v of ["accueil", "connexion", "prof", "fiche", "inconnu", "notion"]) $("vue-" + v).hidden = v !== vue;
 }
 
 function aujourdhui() {
@@ -660,13 +760,19 @@ async function detecterRole() {
   try { estProf = !moiEleve && await donnees.estProf(); } catch { estProf = false; }
 }
 
-// ---- Routage : #eleve-<id> ouvre une fiche, sinon la liste ----
+// ---- Routage : #eleve-<id> ouvre une fiche, sinon la liste ; sans compte, #invite-<classe> ouvre une classe, sinon l'accueil ----
 async function router() {
-  if (!utilisateur) { montrer("connexion"); return; }
+  if (enInvite() && location.hash === "#connexion") { montrer("connexion"); window.scrollTo(0, 0); return; }
   const sec = decodeURIComponent(location.hash).match(/^#(approfondissement|epreuves)-((?:PC-)?[^-]+)(?:-(.+))?$/);
   if (sec) { await afficherSection(...sec.slice(1)); return; }
   const n = location.hash.match(/^#notion-(.+)$/);
   if (n) { await afficherNotion(...decodeURIComponent(n[1]).split("~")); return; }
+  if (enInvite()) {
+    const classe = location.hash.match(/^#invite-(.+)$/)?.[1];
+    if (classe && (CLASSES.includes(classe) || NIVEAUX_PRIMAIRE.includes(classe))) await afficherEspaceInvite(classe);
+    else { montrer("accueil"); window.scrollTo(0, 0); }
+    return;
+  }
   if (moiEleve) { await afficherEspaceEleve(); return; }
   if (!estProf) { $("inconnu-email").textContent = utilisateur.email; montrer("inconnu"); return; }
   const m = location.hash.match(/^#eleve-(.+)$/);
@@ -713,9 +819,34 @@ let eleveCourant = null;
 
 // Les éléments réservés à la prof sont masqués dans l'espace élève
 function modeFiche(eleve) {
+  const invite = enInvite();
   for (const id of ["form-objectifs", "form-acces", "form-seance", "option-expertes", "choix-matieres", "choix-niveaux"]) $(id).hidden = eleve;
-  document.querySelector("#vue-fiche .retour").hidden = eleve;
+  // Un invité n'a ni séances, ni statuts, ni résultats enregistrés
+  for (const id of ["carte-seances", "carte-resultats", "barre-notions", "legende-notions"]) $(id).hidden = invite;
+  document.querySelector("#vue-fiche .deconnexion").hidden = invite;
+  $("fiche-invite").hidden = !invite;
+  $("retour-fiche").hidden = eleve && !invite;
+  $("retour-fiche").textContent = invite ? "← Toutes les classes" : "← Mes élèves";
+  $("libelle-expertes").textContent = invite ? "Avec les maths expertes" : "Suit les maths expertes";
   $("carte-a-faire").hidden = true;
+}
+
+// ---- Invité : une « fiche » gardée en mémoire, avec tout le contenu de la classe choisie ----
+const NOMS_CLASSES = { "6e": "Sixième", "5e": "Cinquième", "4e": "Quatrième", "3e": "Troisième", "2nde": "Seconde", "1re": "Première", Tle: "Terminale" };
+let expertesInvite = true;
+function choisirClasseInvite(classe) {
+  if (eleveCourant?.classe !== classe) eleveCourant = { classe, matieres: Object.keys(MATIERES), maths_expertes: expertesInvite };
+}
+
+async function afficherEspaceInvite(classe) {
+  choisirClasseInvite(classe);
+  modeFiche(true);
+  $("fiche-nom").textContent = NOMS_CLASSES[classe] ?? classe;
+  $("fiche-classe").textContent = NIVEAUX_PRIMAIRE.includes(classe) ? "Primaire" : classe;
+  $("erreur-notions").textContent = "";
+  montrer("fiche");
+  window.scrollTo(0, 0);
+  await afficherNotions();
 }
 
 async function afficherEspaceEleve() {
@@ -794,7 +925,7 @@ function domainesDe(e) {
 // Côté prof : un bouton par niveau du primaire, allumé quand le niveau est débloqué pour l'élève.
 function afficherNiveaux() {
   const zone = $("choix-niveaux"), e = eleveCourant, actifs = niveauxDe(e);
-  zone.hidden = !!moiEleve || !actifs;
+  zone.hidden = !estProf || !actifs;
   zone.replaceChildren();
   if (zone.hidden) return;
   const titre = document.createElement("span");
@@ -842,7 +973,7 @@ function afficherMatieres() {
     b.addEventListener("click", () => { matiereCourante = m; afficherNotions(); });
     onglets.append(b);
   }
-  if (moiEleve) return;
+  if (!estProf) return;
   const enregistrees = e.matieres?.length ? e.matieres : ["maths"];
   for (const c of document.querySelectorAll('#choix-matieres input[name="matiere"]')) {
     const dispo = !!MATIERES[c.value].notions[e.classe];
@@ -867,7 +998,7 @@ async function afficherNotions() {
   $("titre-notions").textContent = `Notions du programme (${e.classe}${matiere === "maths" ? "" : ", " + MATIERES[matiere].libelle.toLowerCase()})`;
   $("option-expertes").hidden = !!moiEleve || e.classe !== "Tle" || matiere !== "maths";
   $("expertes").checked = !!e.maths_expertes;
-  try { statuts = moiEleve ? await donnees.mesNotions() : await donnees.statutsNotions(e.id); }
+  try { statuts = enInvite() ? {} : moiEleve ? await donnees.mesNotions() : await donnees.statutsNotions(e.id); }
   catch (err) { $("erreur-notions").textContent = "Impossible de charger les notions : " + err.message; statuts = {}; }
   // Élève inscrit en CP … CM2 avant le regroupement du primaire : on reprend les statuts déjà notés.
   if (NIVEAUX_PRIMAIRE.includes(e.classe))
@@ -887,7 +1018,7 @@ async function afficherNotions() {
     const ids = notions.map((n) => idNotion(cle, domaine, n));
     const majCompte = () => {
       const a = ids.filter((id) => statuts[id] === "acquise").length;
-      compte.textContent = `${a}/${ids.length} acquise${a > 1 ? "s" : ""}`;
+      compte.textContent = enInvite() ? `${ids.length} notion${ids.length > 1 ? "s" : ""}` : `${a}/${ids.length} acquise${a > 1 ? "s" : ""}`;
     };
     notions.forEach((n, i) => {
       const id = ids[i];
@@ -901,6 +1032,7 @@ async function afficherNotions() {
         nom.addEventListener("click", () => { retourNotion = location.hash || "#"; });
       } else nom = document.createElement("span");
       nom.textContent = n;
+      if (enInvite()) { ligne.append(nom); det.append(ligne); return; }
       if (moiEleve) {
         const st = statuts[id] ?? "non_vue";
         const badge = document.createElement("span");
@@ -1128,6 +1260,7 @@ async function afficherSeances() {
 
 // ---- Contenu d'une notion : cours, exercices, automatismes, fiches méthodes ----
 let retourNotion = "#";
+const libelleRetour = () => enInvite() ? `← ${NOMS_CLASSES[eleveCourant.classe] ?? eleveCourant.classe}` : moiEleve ? "← Mon espace" : "← Retour à la fiche";
 const PARTIES = ["Cours", "Exercices", "Automatismes", "Fiches méthodes"];
 const cacheContenus = {};
 
@@ -1207,12 +1340,19 @@ const adresseOnglet = (id, partie) => adresseNotion(id, Object.keys(ONGLETS).fin
 let passage = null; // titre à montrer à l'ouverture de l'onglet, demandé par le bilan d'un exercice
 async function afficherNotion(id, suite) {
   const info = trouverNotion(id);
+  if (info && enInvite()) {
+    // Lien direct : on se place dans la classe de la notion (au primaire, dans le niveau choisi s'il la traite)
+    const niveau = info.classe === "Primaire" && NIVEAUX_PRIMAIRE.includes(eleveCourant?.classe) && notionVisible(id, [eleveCourant.classe]);
+    if (!niveau) choisirClasseInvite(info.classe);
+    matiereCourante = info.matiere;
+    retourNotion = "#invite-" + eleveCourant.classe;
+  }
   // Niveaux de l'élève connecté, ou de l'élève dont la prof vient d'ouvrir la fiche
   const niveaux = info?.classe === "Primaire" ? niveauxDe(moiEleve ?? eleveCourant) : null;
   if (!info || !CONTENUS[id] || !notionVisible(id, niveaux)) { location.hash = ""; return; }
   const adresse = location.hash, exercice = suite && !ONGLETS[suite] ? suite : null;
   $("retour-notion").href = exercice ? adresseOnglet(id, "Exercices") : retourNotion;
-  $("retour-notion").textContent = exercice ? "← Tous les exercices" : moiEleve ? "← Mon espace" : "← Retour à la fiche";
+  $("retour-notion").textContent = exercice ? "← Tous les exercices" : libelleRetour();
   $("notion-titre").textContent = info.notion;
   $("notion-classe").textContent = info.classe;
   $("notion-domaine").textContent = info.matiere === "maths" ? info.domaine : `${MATIERES[info.matiere].libelle} · ${info.domaine}`;
@@ -1326,15 +1466,16 @@ function remplirSections(zone, cle, actif) {
 }
 
 async function afficherSection(type, cle, slug) {
-  const eleve = moiEleve ?? eleveCourant;
   const matiere = matiereDeCle(cle), classe = cle.replace("PC-", "");
-  // Un élève n'ouvre que les pages de sa classe et de ses matières
-  const permis = estProf || (moiEleve && moiEleve.classe === classe && matieresDe(moiEleve).includes(matiere));
+  if (enInvite() && CLASSES.includes(classe)) { choisirClasseInvite(classe); retourNotion = "#invite-" + classe; }
+  const eleve = moiEleve ?? eleveCourant;
+  // Un élève n'ouvre que les pages de sa classe et de ses matières ; un invité ouvre tout
+  const permis = estProf || enInvite() || (moiEleve && moiEleve.classe === classe && matieresDe(moiEleve).includes(matiere));
   const fiche = type === "epreuves" && slug ? EPREUVES[cle]?.find((x) => x.slug === slug) : null;
   if (!permis || !(type === "epreuves" ? EPREUVES[cle]?.length : APPROFONDISSEMENT[cle]) || (slug && !fiche && type === "epreuves")) { location.hash = ""; return; }
-  if (moiEleve) matiereCourante = matiere;
+  if (!estProf) matiereCourante = matiere;
   $("retour-notion").href = slug ? `#${type}-${cle}` : retourNotion;
-  $("retour-notion").textContent = fiche ? "← Toutes les épreuves" : slug ? "← Tous les problèmes" : moiEleve ? "← Mon espace" : "← Retour à la fiche";
+  $("retour-notion").textContent = fiche ? "← Toutes les épreuves" : slug ? "← Tous les problèmes" : libelleRetour();
   $("notion-titre").textContent = fiche ? fiche.titre : type === "epreuves" ? nomEpreuves(cle) : "Approfondissement";
   $("notion-classe").textContent = classe;
   $("notion-domaine").textContent = MATIERES[matiere].libelle;
@@ -1400,6 +1541,8 @@ $("form-connexion").addEventListener("submit", async (ev) => {
   try {
     utilisateur = await donnees.connexion($("email").value.trim(), $("mdp").value);
     $("mdp").value = "";
+    eleveCourant = null; retourNotion = "#";
+    history.replaceState(null, "", location.pathname + location.search);
     await detecterRole();
     await router();
   }
@@ -1428,7 +1571,7 @@ $("expertes").addEventListener("change", async (ev) => {
   const coche = ev.target.checked;
   $("erreur-notions").textContent = "";
   try {
-    await donnees.majExpertes(eleveCourant.id, coche);
+    if (enInvite()) expertesInvite = coche; else await donnees.majExpertes(eleveCourant.id, coche);
     eleveCourant.maths_expertes = coche;
     await afficherNotions();
   } catch (e) {
@@ -1496,9 +1639,9 @@ $("form-seance").addEventListener("submit", async (ev) => {
 for (const b of document.querySelectorAll(".deconnexion")) {
   b.addEventListener("click", async () => {
     try { sessionStorage.removeItem("tuto-editeur"); } catch {}
-    await donnees.deconnexion(); utilisateur = null; moiEleve = null; estProf = false;
+    await donnees.deconnexion(); utilisateur = null; moiEleve = null; estProf = false; eleveCourant = null; retourNotion = "#";
     history.replaceState(null, "", location.pathname + location.search);
-    montrer("connexion");
+    await router();
   });
 }
 
