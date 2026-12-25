@@ -3,6 +3,7 @@
 import { el, ICONES } from "./champs.js";
 import { arbre } from "./maths/arbre.js";
 import { dessin } from "./maths/dessin.js";
+import { operations } from "./maths/operations.js";
 import { tableauVariations, tableauValeurs } from "./maths/tableaux.js";
 
 const T = String.raw;
@@ -157,7 +158,7 @@ const blocTexte = {
   id: "texte", type: "bloc", menu: "ecrire", barre: true, libelle: "Texte", icone: ICONES.texte, aide: "Phrases et formules mêlées",
   nouveau: () => ({ contenu: [] }),
   monter(zone, etat, ctx) {
-    const t = ctx.texte({ contenu: etat.contenu, aide: "Écris ta réponse. Touche $ pour une formule." });
+    const t = ctx.texte({ contenu: etat.contenu, aide: ctx.classe === "Primaire" ? "Écris ici." : "Écris ta réponse. Touche $ pour une formule." });
     zone.append(t.element);
     return { lire: () => ({ contenu: t.lire() }), focus: t.focus };
   },
@@ -238,6 +239,10 @@ const structures = ["Écriture",
 const comparer = ["Comparer", k("=", "égal"), k(T`\neq`, "différent"), k(T`\approx`, "environ égal"), k("<", "strictement inférieur"), k(">", "strictement supérieur"), k(T`\leqslant`, "inférieur ou égal"), k(T`\geqslant`, "supérieur ou égal")];
 const operer = ["Opérations", k("+", "plus"), k("-", "moins"), k(T`\times`, "fois"), k(T`\div`, "divisé par"), k(T`\pm`, "plus ou moins"), k(T`\%`, "pour cent"), k(T`\times 10^{n}`, "fois 10 puissance", T`\times 10^{#?}`)];
 const symboles = [
+  palette("s-primaire", "Symboles", [
+    ["Calculer", k("+", "plus"), k("-", "moins"), k(T`\times`, "fois"), k(T`\div`, "divisé par"), k("=", "égal"), k(T`\dfrac{a}{b}`, "fraction", T`\frac{#@}{#?}`), k("(a)", "parenthèses", T`\left(#0\right)`)],
+    ["Comparer", k("<", "plus petit que"), k(">", "plus grand que"), k(T`\approx`, "environ égal")],
+  ]),
   palette("s-base", "Base", [structures, operer, comparer]),
   palette("s-geo3", "Géométrie", [
     ["Objets", k("[AB]", "segment"), k("(AB)", "droite"), k("[AB)", "demi-droite"), k(T`\widehat{ABC}`, "angle", T`\widehat{#0}`), k(T`\overrightarrow{AB}`, "vecteur", T`\overrightarrow{#0}`), k("30^\\circ", "degré", "^{\\circ}")],
@@ -249,7 +254,7 @@ const symboles = [
     ["Probabilités", k("P(A)", "probabilité", "P\\left(#0\\right)"), k(T`\overline{A}`, "événement contraire", T`\overline{#0}`)],
   ], C),
   palette("s-analyse", "Analyse", [
-    ["Fonctions", k("e^{x}", "exponentielle", "e^{#0}"), k(T`\ln`, "logarithme népérien", T`\ln\left(#0\right)`), k(T`\log`, "logarithme décimal", T`\log\left(#0\right)`), k(T`\cos`, "cosinus", T`\cos\left(#0\right)`), k(T`\sin`, "sinus", T`\sin\left(#0\right)`), k("f'", "dérivée", "#@'"), k("f''", "dérivée seconde", "#@''"), k(T`\dfrac{\mathrm{d}y}{\mathrm{d}x}`, "dérivée, notation différentielle", T`\frac{\mathrm{d}#?}{\mathrm{d}#?}`), k(T`f\circ g`, "composée", T`\circ`)],
+    ["Fonctions", k("e^{x}", "exponentielle", "e^{#0}"), k(T`\ln`, "logarithme népérien", T`\ln\left(#0\right)`), k(T`\log`, "logarithme décimal", T`\log\left(#0\right)`), k(T`\cos`, "cosinus", T`\cos\left(#0\right)`), k(T`\sin`, "sinus", T`\sin\left(#0\right)`), k(T`\tan`, "tangente", T`\tan\left(#0\right)`), k("f'", "dérivée", "#@'"), k("f''", "dérivée seconde", "#@''"), k(T`\dfrac{\mathrm{d}y}{\mathrm{d}x}`, "dérivée, notation différentielle", T`\frac{\mathrm{d}#?}{\mathrm{d}#?}`), k(T`f\circ g`, "composée", T`\circ`)],
     ["Limites", k(T`\lim\limits_{x\to a}`, "limite", T`\lim_{#?\to #?}`), k(T`\to`, "tend vers"), k(T`+\infty`, "plus l'infini"), k(T`-\infty`, "moins l'infini"), k("a^{+}", "par valeurs supérieures", "#@^{+}"), k("a^{-}", "par valeurs inférieures", "#@^{-}")],
     ["Intégrales et sommes", k(T`\int_a^b`, "intégrale", T`\int_{#?}^{#?}#?\,\mathrm{d}#?`), k(T`\left[F\right]_a^b`, "crochet", T`\left[#?\right]_{#?}^{#?}`), k(T`\sum_{k=0}^{n}`, "somme", T`\sum_{#?}^{#?}#?`), k(T`\prod_{k=1}^{n}`, "produit", T`\prod_{#?}^{#?}#?`), k("n!", "factorielle", "#@!")],
     ["Accolade", k(T`\begin{cases}a\\b\end{cases}`, "définition par morceaux", T`\begin{cases}#?&#?\\#?&#?\end{cases}`)],
@@ -268,10 +273,15 @@ const symboles = [
     ["Événements", k("P(A)", "probabilité", "P\\left(#0\\right)"), k("P_{B}(A)", "probabilité conditionnelle", "P_{#?}\\left(#?\\right)"), k(T`\overline{A}`, "événement contraire", T`\overline{#0}`), k(T`\cap`, "intersection"), k(T`\cup`, "union")],
     ["Variables aléatoires", k(T`\dbinom{n}{k}`, "coefficient binomial", T`\binom{#?}{#?}`), k(T`\mathcal{B}(n\,;p)`, "loi binomiale", T`\mathcal{B}\left(#?\,;#?\right)`), k("E(X)", "espérance", "E\\left(#0\\right)"), k("V(X)", "variance", "V\\left(#0\\right)"), k(T`\sigma(X)`, "écart type", T`\sigma\left(#0\right)`)],
   ], LYCEE),
+  palette("s-expertes", "Maths expertes", [
+    ["Complexes", k(T`\mathbb{C}`, "complexes"), k("i", "nombre i"), k(T`\overline{z}`, "conjugué", T`\overline{#0}`), k("|z|", "module", T`\left|#0\right|`), k(T`\arg(z)`, "argument", T`\arg\left(#0\right)`), k(T`e^{i\theta}`, "forme exponentielle", "e^{i#0}"), k(T`[2\pi]`, "modulo 2 pi", T`\ \left[2\pi\right]`)],
+    ["Arithmétique", k(T`a\mid b`, "divise", T`\mid`), k(T`\nmid`, "ne divise pas"), k(T`a\equiv b\ [n]`, "congru à", T`\equiv #?\ \left[#?\right]`), k(T`a\wedge b`, "PGCD", T`\wedge`)],
+    ["Matrices", k(T`\begin{pmatrix}a&b\\c&d\end{pmatrix}`, "matrice 2 × 2", T`\begin{pmatrix}#?&#?\\#?&#?\end{pmatrix}`), k(T`\begin{pmatrix}a&b&c\\d&e&f\\g&h&i\end{pmatrix}`, "matrice 3 × 3", T`\begin{pmatrix}#?&#?&#?\\#?&#?&#?\\#?&#?&#?\end{pmatrix}`), k(T`\begin{pmatrix}a&b\end{pmatrix}`, "matrice ligne", T`\begin{pmatrix}#?&#?\end{pmatrix}`), k(T`\begin{pmatrix}a\\b\end{pmatrix}`, "matrice colonne", T`\begin{pmatrix}#?\\#?\end{pmatrix}`), k("M^{-1}", "inverse", "#@^{-1}")],
+  ]),
   palette("s-grec", "Lettres grecques", [["", ...["alpha", "beta", "gamma", "delta", "Delta", "varepsilon", "theta", "lambda", "mu", "nu", "pi", "rho", "sigma", "Sigma", "tau", "varphi", "Phi", "omega", "Omega"].map((g) => k("\\" + g, g.replace("var", "")))]], LYCEE),
 ];
 
 export default {
-  menus: [],
-  outils: [blocTexte, titre, programme, calcul, systeme, ...raisonnements, tableauVariations, tableauValeurs, arbre, dessin, ...symboles],
+  menus: [{ id: "operations", libelle: "Opérations", ordre: 15 }],
+  outils: [blocTexte, ...operations, titre, programme, calcul, systeme, ...raisonnements, tableauVariations, tableauValeurs, arbre, dessin, ...symboles],
 };

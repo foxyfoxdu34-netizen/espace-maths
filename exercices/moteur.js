@@ -249,6 +249,7 @@ export function clavier(touches, simple = false) {
   return [{ label: "Maths", displayEditToolbar: false, rows: touches.length ? [touches, ...LIGNES_BASE] : LIGNES_BASE }];
 }
 
+const ETROIT = globalThis.matchMedia?.("(max-width: 899px)") ?? { matches: false };
 function creerChamp() {
   const mf = document.createElement("math-field");
   mf.className = "ent-champ";
@@ -289,7 +290,10 @@ const el = (tag, cls, texte) => {
 //             peutRevoir(partie, titre) facultatif : ce passage est-il visible pour l'élève ?
 //             lienNotion(nom) facultatif : adresse d'une notion citée par une compétence (approfondissement),
 //             suitNotion(nom) facultatif : l'élève suit-il cette notion ?
-//             enregistrer(resultat) facultatif : envoie le bilan en ligne (compte élève) }
+//             enregistrer(resultat) facultatif : envoie le bilan en ligne (compte élève),
+//             brouillon facultatif (automatismes) : { cle : programme, cleBrouillon }, éditeur ouvert à la demande à côté des questions,
+//             atelier facultatif : { cle : programme, page, id, adresse (accueil), adresseDe(id), cleStock, cleCopie(id), max }, un problème à la fois sur écran
+//             partagé (énoncé et éditeur). Sans id connu : page d'accueil, avec les problèmes commencés sur cet appareil }
 export async function monterEntrainement(boite, options) {
   const { mode, rendre, revoir, cleSuivi, enregistrer } = options;
   boite.className = "entrainement";
@@ -298,11 +302,17 @@ export async function monterEntrainement(boite, options) {
   window.mathVirtualKeyboard.layouts = clavier(banque.touches || [], banque.simple);
   boite.replaceChildren();
   const approfondir = mode === "Approfondissement";
+  const { atelier } = options;
+  const [{ ecranPartage, ecranVoulu, pleinEcran }, stock] = atelier
+    ? await Promise.all([import("./espace/ecran.js"), import("./atelier.js").then((m) => m.stockProblemes(atelier.cleStock, atelier.cleCopie, atelier.max))]) : [{}];
+  let ecran = null; // écran partagé du problème ouvert
 
   const entete = el("div", "ent-entete");
   entete.append(el("h2", "", approfondir ? "Problèmes d'approfondissement" : mode === "Automatismes" ? "S'entraîner : automatismes" : "S'entraîner : exercices"));
   entete.append(el("p", "ent-aide", approfondir
-    ? "Des problèmes longs et difficiles, tirés au hasard, qui mélangent plusieurs notions. Certains sortent du programme : la notion nouvelle est alors expliquée dans l'énoncé. Prends une feuille, cherche, et n'ouvre un coup de pouce que si tu es bloqué. Les calculs sont corrigés automatiquement ; tes réponses rédigées sont à comparer au corrigé."
+    ? `Des problèmes longs et difficiles, tirés au hasard, qui mélangent plusieurs notions. Certains sortent du programme : la notion nouvelle est alors expliquée dans l'énoncé. Prends le temps de chercher, et n'ouvre un coup de pouce que si tu es bloqué. ${atelier ? "L'énoncé s'affiche à gauche et tu rédiges à droite. " : ""}Les calculs sont corrigés automatiquement ; tes réponses rédigées sont à comparer au corrigé.`
+    : atelier && banque.simple ? "L'exercice est à gauche. À droite, tu cherches : tu peux écrire, dessiner et poser des opérations. Puis tu tapes ton résultat sous la question."
+    : atelier ? "Les questions changent à chaque fois. L'énoncé s'affiche à gauche et tu rédiges ta démarche à droite. Tes résultats, tapés sous les questions, sont corrigés automatiquement."
     : "Les questions changent à chaque fois. Clique dans une case réponse : le clavier mathématique s'ouvre en bas de l'écran (tu peux aussi taper au clavier). Valide pour obtenir la correction et le bilan."));
   const commandes = el("div", "ent-commandes");
   entete.append(commandes);
@@ -335,7 +345,7 @@ export async function monterEntrainement(boite, options) {
         classe = c;
         try { c ? localStorage.setItem("niveau-primaire", c) : localStorage.removeItem("niveau-primaire"); } catch {}
         for (const x of groupe.children) x.setAttribute("aria-pressed", String(x === b));
-        nouveau();
+        if (!atelier) nouveau();
       });
       groupe.append(b);
     }
@@ -345,7 +355,7 @@ export async function monterEntrainement(boite, options) {
     const s = el("select", "ent-theme");
     s.setAttribute("aria-label", "Thème");
     s.append(new Option("Tous les thèmes", ""), ...themes.map((t) => new Option(t, t)));
-    s.addEventListener("change", () => { theme = s.value; pioche = []; nouveau(); });
+    s.addEventListener("change", () => { theme = s.value; pioche = []; if (!atelier) nouveau(); });
     commandes.append(s);
   } else if (mode === "Exercices") {
     const groupe = el("div", "ent-niveaux");
@@ -357,9 +367,9 @@ export async function monterEntrainement(boite, options) {
       b.type = "button";
       b.setAttribute("aria-pressed", String(i === niveau));
       b.addEventListener("click", () => {
-        niveau = i;
+        niveau = i; pioche = [];
         for (const x of groupe.children) x.setAttribute("aria-pressed", String(x === b));
-        nouveau();
+        if (!atelier) nouveau();
       });
       groupe.append(b);
     });
@@ -369,6 +379,51 @@ export async function monterEntrainement(boite, options) {
   bNouveau.type = "button";
   bNouveau.addEventListener("click", () => nouveau());
   commandes.append(bNouveau);
+
+  // Brouillon des automatismes : l'éditeur s'ouvre à côté des questions ; il repart vide à chaque série
+  let brouillon = null; // { volet, editeur }
+  const bBrouillon = el("button", "discret", "Brouillon");
+  if (options.brouillon) {
+    bBrouillon.type = "button";
+    bBrouillon.setAttribute("aria-expanded", "false");
+    bBrouillon.addEventListener("click", () => montrerBrouillon(!brouillon || brouillon.volet.hidden));
+    commandes.append(bBrouillon);
+  }
+  async function montrerBrouillon(oui) {
+    bBrouillon.setAttribute("aria-expanded", String(oui));
+    if (brouillon) { brouillon.volet.hidden = !oui; brouillon.volet.classList.remove("replie"); if (!oui) brouillon.editeur?.fermer(); return; }
+    if (!oui) return;
+    if (ETROIT.matches) zone.scrollIntoView({ block: "start" }); // les questions restent visibles au-dessus du brouillon
+    const volet = el("aside", "ent-brouillon"), tete = el("div", "ent-brouillon-tete"), corps = el("div", "ent-brouillon-corps"), fermer = el("button", "discret", "Fermer"), ancre = el("div"), nom = el("button", "ent-brouillon-nom", "Brouillon");
+    // Petit écran : le brouillon se replie quand on tape une réponse, et se rouvre d'un toucher sur son nom
+    nom.type = "button"; nom.addEventListener("click", () => { if (ETROIT.matches) { volet.classList.toggle("replie"); window.mathVirtualKeyboard?.hide(); } });
+    volet.setAttribute("aria-label", "Brouillon");
+    fermer.type = "button"; fermer.addEventListener("click", () => { montrerBrouillon(false); bBrouillon.focus(); });
+    ancre.hidden = true;
+    ancre.append(el("span"));
+    tete.append(nom, el("span", "ent-aide", "Il s'efface à la série suivante."), fermer);
+    corps.append(el("p", "ent-attente", "Chargement de l'éditeur…"));
+    volet.append(tete, corps, ancre);
+    boite.append(volet);
+    const b = (brouillon = { volet, editeur: null });
+    try {
+      const { monterEspace } = await import("./espace/espace.js");
+      try { localStorage.removeItem(options.brouillon.cleBrouillon); } catch {}
+      if (b !== brouillon) return; // nouvelle série pendant le chargement
+      const e = await monterEspace({
+        ...options.brouillon, zone: corps, libre: true, touches: banque.touches, simple: banque.simple,
+        exercices: [{ titre: "Brouillon", noeuds: [], questions: [{ cle: "brouillon", nom: "Brouillon", noeuds: [ancre.firstChild] }] }],
+      });
+      corps.querySelector(".ent-attente")?.remove();
+      if (b === brouillon) b.editeur = e; else e.demonter();
+    } catch (err) { console.error(err); corps.replaceChildren(el("p", "erreur", "Le brouillon n'a pas pu être chargé.")); }
+  }
+  function viderBrouillon() {
+    if (!brouillon) return;
+    brouillon.editeur?.demonter(); brouillon.volet.remove(); brouillon = null;
+    bBrouillon.setAttribute("aria-expanded", "false");
+    try { localStorage.removeItem(options.brouillon.cleBrouillon); } catch {}
+  }
 
   function tirer() {
     if (mode === "Automatismes") {
@@ -390,6 +445,11 @@ export async function monterEntrainement(boite, options) {
       });
       return { titre: "Série de 10 questions", questions };
     }
+    if (atelier) {
+      const du = (m) => (!theme || m.notions.some((n) => options.domaineDe(n) === theme)) && (!niveau || m.niveau === niveau) && (!classe || m.classe === classe);
+      const m = banque.exercices[stock.choisir(modeles.filter(du).map((x) => banque.exercices.indexOf(x)))];
+      return { niveau: m.niveau, notions: m.notions, horsProgramme: m.horsProgramme, classe: m.classe, theme, difficulte: niveau, ...m.creer() };
+    }
     if (approfondir) {
       if (!pioche.length) pioche = modeles.filter((m) => !theme || m.notions.some((n) => options.domaineDe(n) === theme)).sort(() => Math.random() - 0.5);
       const m = pioche.pop();
@@ -403,16 +463,53 @@ export async function monterEntrainement(boite, options) {
   function nouveau() {
     window.mathVirtualKeyboard?.hide();
     const ex = tirer();
+    if (atelier) { ecran?.rester(); location.hash = atelier.adresseDe(stock.ajouter(ex)); return; }
+    viderBrouillon();
     zone.replaceChildren();
-    const carte = el("div", "ent-carte");
-    const titre = el("h3", "", ex.titre);
+    afficher(ex);
+  }
+
+  // Page d'accueil de l'atelier : les problèmes commencés sur cet appareil
+  function listerProblemes() {
+    bNouveau.addEventListener("click", () => { if (ecranVoulu()) pleinEcran(true); }, { capture: true });
+    const l = stock.liste().filter((p) => !p.ex.classe || !options.niveaux || options.niveaux.includes(p.ex.classe));
+    if (!l.length) return;
+    const liste = el("div", "ep-liste");
+    for (const p of l) {
+      const a = el("a", "ep-fiche");
+      a.href = atelier.adresseDe(p.id);
+      a.addEventListener("click", (ev) => { if (!ev.ctrlKey && !ev.metaKey && !ev.shiftKey && ecranVoulu()) pleinEcran(true); });
+      const jour = new Date(p.maj).toLocaleDateString("fr-FR", { day: "numeric", month: "long" });
+      a.append(el("b", "", p.ex.titre), el("span", "", `${p.valide ? `Terminé${p.score?.total ? ` : ${p.score.ok} / ${p.score.total}${approfondir ? " aux calculs" : ""}` : ""}` : "En cours"} · ${jour} · ${"★".repeat(p.ex.niveau)}`));
+      liste.append(a);
+    }
+    zone.append(el("h3", "", approfondir ? "Mes problèmes" : "Mes exercices"), el("p", "ent-aide", `Ils sont gardés sur cet appareil avec leur énoncé et tes réponses, dans la limite des ${atelier.max} plus récents.`), liste);
+  }
+
+  // Un problème de l'atelier : énoncé à gauche, éditeur à droite
+  function ouvrirProbleme(p) {
+    const page = atelier.page, barre = el("div", "ep-commandes"), gauche = el("div", "ep-gauche"), droite = el("div", "ep-droite");
+    const bImprimer = el("button", "discret ep-impr", "Imprimer");
+    bImprimer.type = "button";
+    bImprimer.addEventListener("click", () => { document.body.classList.add("impression-tout"); window.print(); document.body.classList.remove("impression-tout"); });
+    page.replaceChildren(barre, gauche, droite);
+    theme = p.ex.theme ?? ""; niveau = p.ex.difficulte ?? 0;
+    afficher(p.ex, { p, barre, gauche, droite, bImprimer });
+  }
+
+  // travail : { p (problème gardé), barre, gauche, droite, bImprimer }, seulement dans l'atelier
+  function afficher(ex, travail = null) {
+    const carte = el("div", travail ? "ep-enonce ent-probleme" : "ent-carte");
+    const titre = el(travail ? "h2" : "h3", "", ex.titre);
+    const garde = travail?.p.saisies ?? {}; // réponses déjà tapées
+    const garder = (i, v) => { if (travail) stock.noter(travail.p.id, (p) => { if (v === null) delete p.saisies[i]; else p.saisies[i] = v; }); };
     if (ex.niveau) titre.innerHTML += ` <span class="etoiles">${"★".repeat(ex.niveau)}${"☆".repeat(5 - ex.niveau)}</span>`;
     if (ex.classe) titre.append(pastille(ex.classe));
     carte.append(titre);
     if (ex.horsProgramme) carte.append(el("p", "ent-hors-programme", `Au-delà du programme : ${ex.horsProgramme}. Tout ce qu'il faut savoir est dans l'énoncé.`));
     if (ex.enonce) { const e = el("div", "ent-enonce"); e.innerHTML = rendre(ex.enonce); carte.append(e); }
     const liste = el("ol", "ent-questions");
-    const saisies = ex.questions.map((q) => {
+    const saisies = ex.questions.map((q, rang) => {
       const li = el("li");
       const texte = el("div", "ent-texte");
       texte.innerHTML = rendre(q.texte);
@@ -421,14 +518,14 @@ export async function monterEntrainement(boite, options) {
       if (q.reponse.type === "choix") {
         const g = el("div", "ent-choix");
         g.setAttribute("role", "radiogroup");
-        let choisi = -1;
+        let choisi = garde[rang] ?? -1;
         q.reponse.options.forEach((o, i) => {
           const b = el("button", "");
           b.type = "button";
           b.innerHTML = rendre(o).replace(/^<p>|<\/p>\s*$/g, "");
-          b.setAttribute("aria-pressed", "false");
+          b.setAttribute("aria-pressed", String(garde[rang] === i));
           b.addEventListener("click", () => {
-            choisi = i;
+            choisi = i; garder(rang, i);
             for (const x of g.children) x.setAttribute("aria-pressed", String(x === b));
           });
           g.append(b);
@@ -440,13 +537,30 @@ export async function monterEntrainement(boite, options) {
         t.rows = 4;
         t.placeholder = "Rédige ta réponse ici, ou sur ta feuille.";
         t.setAttribute("aria-label", "Réponse rédigée");
+        t.value = garde[rang] ?? "";
+        const etat = () => t.classList.toggle("ent-hors-ecran", !!travail && !t.value.trim()); // à l'écran, on répond dans l'éditeur
+        etat();
+        t.addEventListener("change", () => { garder(rang, t.value.trim() ? t.value : null); etat(); });
         ligne.append(t);
         lire = () => ({ zone: t });
       } else {
         const mf = creerChamp();
+        let ascii = garde[rang]?.ascii;
+        if (travail) {
+          mf.textContent = garde[rang]?.latex ?? "";
+          ligne.append(el("span", "ent-resultat", "Mon résultat"));
+          mf.addEventListener("input", () => { ascii = undefined; garder(rang, mf.value ? { latex: mf.value, ascii: mf.getValue("ascii-math") } : null); });
+        }
+        // En passant de la case à l'éditeur, le clavier à l'écran se ferme, sauf s'il y est demandé
+        const voulu = () => (travail ? ecran?.clavierVoulu() : brouillon?.editeur?.clavierVoulu());
+        if (options.brouillon) mf.addEventListener("focusin", () => { if (ETROIT.matches) brouillon?.volet.classList.add("replie"); });
+        if (travail || options.brouillon) mf.addEventListener("focusout", () => setTimeout(() => {
+          const a = document.activeElement;
+          if (!a?.matches(".ent-champ") && (travail || a?.closest(".ent-brouillon")) && !voulu()) window.mathVirtualKeyboard.hide();
+        }, 60));
         ligne.append(mf);
         if (q.reponse.unite) { ligne.style.cssText = "display:flex;align-items:center;gap:10px"; const u = el("span", "ent-unite"); u.style.fontSize = "1.15rem"; u.innerHTML = rendre(`$${q.reponse.unite}$`).replace(/^<p>|<\/p>\s*$/g, ""); ligne.append(u); }
-        lire = () => ({ texte: mf.getValue("ascii-math"), champ: mf });
+        lire = () => ({ texte: ascii ?? mf.getValue("ascii-math"), champ: mf });
       }
       const verdict = el("div", "ent-verdict");
       li.append(texte);
@@ -461,18 +575,29 @@ export async function monterEntrainement(boite, options) {
       li.append(ligne, verdict);
       if (q.classe) li.append(pastille(q.classe));
       liste.append(li);
-      return { q, lire, verdict, li };
+      return { q, lire, verdict, li, texte };
     });
     carte.append(liste);
-    const bValider = el("button", "ent-valider", "Valider mes réponses");
+    const bValider = el("button", "ent-valider", travail ? "J'ai terminé : voir le corrigé" : "Valider mes réponses");
     bValider.type = "button";
     const bilan = el("div", "ent-bilan");
-    carte.append(bValider, bilan);
-    zone.append(carte);
+    if (travail) {
+      travail.barre.append(bValider, travail.bImprimer);
+      travail.gauche.append(carte);
+      ecran = ecranPartage({
+        ...travail, zone: atelier.page, titre: ex.titre, retour: atelier.adresse, apres: travail.bImprimer,
+        espace: {
+          cle: atelier.cle, cleBrouillon: atelier.cleCopie(travail.p.id), touches: banque.touches, simple: banque.simple,
+          exercices: [{ titre: ex.titre, noeuds: [...carte.children], questions: saisies.map((s, i) => ({ cle: String(i + 1), nom: `${i + 1}.`, noeuds: [s.texte], demarche: s.q.reponse.type !== "redaction", ailleurs: () => !!s.lire().zone?.value.trim() })) }],
+        },
+      });
+    } else { carte.append(bValider, bilan); zone.append(carte); }
 
-    bValider.addEventListener("click", () => {
+    // rejouer : problème déjà terminé que l'on rouvre, rien n'est enregistré une seconde fois
+    function valider(rejouer) {
       window.mathVirtualKeyboard?.hide();
       bValider.disabled = true;
+      ecran?.finir();
       const parCompetence = {};
       let bonnes = 0, redigees = 0;
       for (const s of saisies) {
@@ -487,7 +612,7 @@ export async function monterEntrainement(boite, options) {
           res = comparer(lu.texte, r.attendu, r.lettres || [], r.tol ?? 1e-9, !!r.constante, !!r.complexe, { unite: r.unite, cs: r.cs });
           // forme (primaire) : un résultat est attendu, pas le calcul recopié
           if (r.forme && res.ok && !ecritSimplement(lu.texte, r.forme)) res = { ok: false, erreur: "écris seulement le résultat, sans opération" };
-          lu.champ.readOnly = true;
+          lu.champ.readOnly = true; lu.champ.setAttribute("read-only", "");
         }
         if (res.ok) bonnes++;
         const c = s.q.competence;
@@ -503,19 +628,31 @@ export async function monterEntrainement(boite, options) {
         s.verdict.innerHTML = rendre(message);
         if (s.q.correction) corriger(s, !res.ok);
       }
-      afficherBilan(bilan, bonnes, saisies.length - redigees, parCompetence, redigees, ex.notions);
-      bilan.scrollIntoView({ block: "nearest", behavior: "smooth" });
-    });
+      if (travail) {
+        bValider.remove();
+        if (!rejouer) stock.noter(travail.p.id, (p) => { p.valide = true; p.score = { ok: bonnes, total: saisies.length - redigees }; });
+        (ecran.partage() ? travail.droite : carte).prepend(bilan);
+        ecran.montrerCorriges();
+      }
+      afficherBilan(bilan, bonnes, saisies.length - redigees, parCompetence, redigees, ex.notions, rejouer);
+      if (!travail) bilan.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      else if (!ecran.partage() && !rejouer) window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    bValider.addEventListener("click", () => valider(false));
+    if (travail?.p.valide) valider(true);
   }
 
+  // À l'écran, le corrigé se place à droite, en face des réponses ; sinon sous la question
   function corriger(s, ouvert) {
+    const aDroite = ecran?.partage() ? atelier.page.querySelector(".ep-droite") : null;
     const d = el("details", "ent-correction");
     d.open = ouvert;
-    d.append(el("summary", "", "Correction"));
+    d.append(el("summary", "", aDroite ? `Corrigé de la question ${[...s.li.parentElement.children].indexOf(s.li) + 1}` : "Correction"));
     const corps = el("div");
     corps.innerHTML = rendre(s.q.correction);
     d.append(corps);
-    s.li.append(d);
+    (aDroite ?? s.li).append(d);
+    return d;
   }
 
   // Réponse rédigée : pas de correction automatique, l'élève coche ce qu'il a bien écrit.
@@ -528,11 +665,11 @@ export async function monterEntrainement(boite, options) {
       l.append(c, t); li.append(l); liste.append(li);
     }
     s.li.classList.add("redigee");
-    s.verdict.append(el("p", "", "Compare avec le corrigé et coche ce que ta réponse contient :"), liste);
-    if (s.q.correction) corriger(s, true);
+    const d = s.q.correction ? corriger(s, true) : null;
+    (d && ecran?.partage() ? d : s.verdict).append(el("p", "", "Compare avec le corrigé et coche ce que ta réponse contient :"), liste);
   }
 
-  function afficherBilan(bilan, bonnes, total, parCompetence, redigees = 0, notions = null) {
+  function afficherBilan(bilan, bonnes, total, parCompetence, redigees = 0, notions = null, rejouer = false) {
     bilan.replaceChildren();
     const note = el("p", "ent-score");
     note.innerHTML = `<b>${bonnes} / ${total}</b> ${bonnes === total ? "— bravo, tout est juste !" : ""}`;
@@ -567,7 +704,7 @@ export async function monterEntrainement(boite, options) {
       bilan.append(ul);
     }
     // Enregistrement en ligne (seulement pour un élève connecté)
-    if (enregistrer) {
+    if (enregistrer && !rejouer) {
       const etat = el("p", "ent-enregistre", "Enregistrement du résultat…");
       bilan.append(etat);
       const details = {};
@@ -578,7 +715,7 @@ export async function monterEntrainement(boite, options) {
         .catch((err) => { etat.classList.add("ent-echec"); etat.textContent = "Le résultat n'a pas pu être enregistré (" + (err?.message || err) + ")."; });
     }
     // Suivi cumulé sur cet appareil
-    const suivi = ajouterSuivi(cleSuivi, parCompetence);
+    const suivi = rejouer ? lireSuivi(cleSuivi) : ajouterSuivi(cleSuivi, parCompetence);
     const det = el("details", "ent-suivi");
     det.append(el("summary", "", approfondir ? "Mon suivi en approfondissement (sur cet appareil)" : "Mon suivi sur cette notion (sur cet appareil)"));
     const table = el("table");
@@ -598,9 +735,14 @@ export async function monterEntrainement(boite, options) {
     bilan.append(det);
     const suite = el("button", "ent-nouveau", mode === "Automatismes" ? "Nouvelle série" : approfondir ? "Problème suivant" : "Exercice suivant");
     suite.type = "button";
-    suite.addEventListener("click", () => { nouveau(); boite.scrollIntoView({ block: "start", behavior: "smooth" }); });
+    suite.addEventListener("click", () => { nouveau(); if (!atelier) boite.scrollIntoView({ block: "start", behavior: "smooth" }); });
     bilan.append(suite);
   }
 
-  nouveau();
+  if (!atelier) nouveau();
+  else {
+    const p = atelier.id && stock.trouver(atelier.id);
+    if (p) ouvrirProbleme(p);
+    else { document.body.classList.remove("esp-large"); listerProblemes(); }
+  }
 }
