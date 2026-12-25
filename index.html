@@ -246,7 +246,7 @@
   .ep-fiche b { font:600 1.15rem/1.3 var(--titres); color:var(--accent-fonce); }
   .ep-fiche span { display:block; color:var(--doux); font-size:.93rem; margin-top:4px; }
   .ep-commandes { display:flex; flex-wrap:wrap; gap:10px; align-items:center; position:sticky; top:60px; z-index:5; background:var(--carte); padding:10px 0; margin-bottom:8px; border-bottom:1px solid var(--ligne); }
-  .ep-ecran[aria-pressed="true"] { background:var(--accent-clair); color:var(--accent); }
+  .ep-quitter, .ep-titre, .ep-plein, .ep-bascule, body:not(.esp-large) .ep-droite { display:none; }
   .ep-chrono { font:600 1.2rem/1 var(--titres); font-variant-numeric:tabular-nums; margin-left:auto; }
   .ep-chrono.fini { color:var(--erreur); }
   .ep-points { font:500 .9rem/1 Inter, sans-serif; color:var(--doux); white-space:nowrap; }
@@ -1338,7 +1338,7 @@ async function afficherSection(type, cle, slug) {
     if (!fiche) { listerEpreuves(zone, cle, EPREUVES[cle]); return; }
     const epreuve = (await import(`./exercices/epreuves/${cle}/${slug}.js?v=${V}`)).default;
     if (location.hash !== adresse) return;
-    monterEpreuve(zone, epreuve, { rendre, quarts: QUARTS, cleChrono: `chrono:${utilisateur?.id ?? "anonyme"}:${cle}:${slug}`, enregistrer: enregistrer(idSection(type, cle, slug)), espace: { cle, cleBrouillon: `copie:${utilisateur?.id ?? "anonyme"}:${cle}:${slug}` } });
+    monterEpreuve(zone, epreuve, { rendre, quarts: QUARTS, cleChrono: `chrono:${utilisateur?.id ?? "anonyme"}:${cle}:${slug}`, enregistrer: enregistrer(idSection(type, cle, slug)), espace: { cle, cleBrouillon: `copie:${utilisateur?.id ?? "anonyme"}:${cle}:${slug}`, retour: "#epreuves-" + cle } });
   } catch (err) { zone.textContent = "Impossible d'afficher cette page : " + err.message; }
 }
 
