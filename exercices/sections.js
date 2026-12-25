@@ -4,8 +4,8 @@
 
 // Banques de problèmes : exercices/approfondissement/<clé>.js
 export const APPROFONDISSEMENT = {
-  // Tle: "./approfondissement/Tle.js",
-  // "3e": "./approfondissement/3e.js",
+  Tle: "./approfondissement/Tle.js",
+  "3e": "./approfondissement/3e.js",
   // physique-chimie : "PC-Tle": "./approfondissement/PC-Tle.js", "PC-3e": "./approfondissement/PC-3e.js",
 };
 
