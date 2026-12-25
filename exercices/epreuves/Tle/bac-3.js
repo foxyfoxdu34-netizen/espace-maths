@@ -70,9 +70,7 @@ ${schema({ points: { A: [O[0] - r, O[1]], B: [O[0] + r * c60, O[1] - r * s60], C
 
 **2. a.** Montrer que, pour tout $x$ de $]0\,;\pi[$, $\mathcal{A}'(x) = 2\cos^2 x + \cos x - 1$.
 
-**b.** Vérifier que $\mathcal{A}'(x) = (2\cos x - 1)(\cos x + 1)$.
-
-**c.** En déduire les variations de $\mathcal{A}$ sur $]0\,;\pi[$ et la valeur exacte de l'aire maximale.
+**b.** En déduire les variations de $\mathcal{A}$ sur $]0\,;\pi[$ et la valeur exacte de l'aire maximale.
 
 **3.** Quelle est la nature du triangle $ABC$ quand son aire est maximale ? Justifier.
 
@@ -81,9 +79,15 @@ ${schema({ points: { A: [O[0] - r, O[1]], B: [O[0] + r * c60, O[1] - r * s60], C
 
 **2. a.** (0,75 point) $\mathcal{A}'(x) = \cos x\,(1 + \cos x) + \sin x \times (-\sin x) = \cos x + \cos^2 x - \sin^2 x$. Comme $\sin^2 x = 1 - \cos^2 x$, on obtient $\mathcal{A}'(x) = 2\cos^2 x + \cos x - 1$.
 
-**b.** (0,25 point) $(2\cos x - 1)(\cos x + 1) = 2\cos^2 x + 2\cos x - \cos x - 1 = 2\cos^2 x + \cos x - 1$.
+**b.** (1 point) On cherche le signe de $\mathcal{A}'(x)$. On pose $X = \cos x$. Quand $x$ parcourt $]0\,;\pi[$, $X$ parcourt $]-1\,;1[$.
 
-**c.** (0,75 point) Sur $]0\,;\pi[$, $\cos x + 1 > 0$, donc $\mathcal{A}'(x)$ a le signe de $2\cos x - 1$. Or $\cos x > \dfrac{1}{2}$ équivaut à $x < \dfrac{\pi}{3}$. La fonction est croissante sur $\left]0\,;\dfrac{\pi}{3}\right]$ et décroissante sur $\left[\dfrac{\pi}{3}\,;\pi\right[$. L'aire maximale est $\mathcal{A}\left(\dfrac{\pi}{3}\right) = \dfrac{\sqrt{3}}{2} \times \dfrac{3}{2} = \dfrac{3\sqrt{3}}{4}$.
+On résout $2X^2 + X - 1 = 0$. Le discriminant est $\Delta = 1^2 - 4 \times 2 \times (-1) = 9$. Les solutions sont $X_1 = \dfrac{-1 - 3}{4} = -1$ et $X_2 = \dfrac{-1 + 3}{4} = \dfrac{1}{2}$. Le coefficient de $X^2$ est positif, donc le trinôme est négatif entre ses racines et positif à l'extérieur.
+
+Sur $]-1\,;1[$, il est donc négatif pour $X < \dfrac{1}{2}$, nul pour $X = \dfrac{1}{2}$ et positif pour $X > \dfrac{1}{2}$.
+
+La fonction cosinus est strictement décroissante sur $]0\,;\pi[$ et $\cos\dfrac{\pi}{3} = \dfrac{1}{2}$, donc $\cos x > \dfrac{1}{2}$ équivaut à $x < \dfrac{\pi}{3}$. Ainsi $\mathcal{A}'(x) > 0$ sur $\left]0\,;\dfrac{\pi}{3}\right[$ et $\mathcal{A}'(x) < 0$ sur $\left]\dfrac{\pi}{3}\,;\pi\right[$.
+
+La fonction $\mathcal{A}$ est croissante sur $\left]0\,;\dfrac{\pi}{3}\right]$ et décroissante sur $\left[\dfrac{\pi}{3}\,;\pi\right[$. L'aire maximale est $\mathcal{A}\left(\dfrac{\pi}{3}\right) = \dfrac{\sqrt{3}}{2} \times \dfrac{3}{2} = \dfrac{3\sqrt{3}}{4}$.
 
 **3.** (0,75 point) Pour $x = \dfrac{\pi}{3}$, $B\left(\dfrac{1}{2}\,;\dfrac{\sqrt{3}}{2}\right)$. Donc $BC = \sqrt{3}$ et $AB = \sqrt{\left(\dfrac{3}{2}\right)^2 + \left(\dfrac{\sqrt{3}}{2}\right)^2} = \sqrt{\dfrac{9}{4} + \dfrac{3}{4}} = \sqrt{3}$. Par symétrie, $AC = AB$. Le triangle est équilatéral.
 
