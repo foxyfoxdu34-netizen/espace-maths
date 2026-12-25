@@ -284,9 +284,11 @@ const el = (tag, cls, texte) => {
   return e;
 };
 
-// options : { mode: "Exercices" | "Automatismes", chemin, rendre, revoir(partie, titre), cleSuivi,
+// options : { mode: "Exercices" | "Automatismes" | "Approfondissement", chemin, rendre, revoir(partie, titre), cleSuivi,
 //             niveaux facultatif : niveaux du primaire débloqués pour l'élève,
 //             peutRevoir(partie, titre) facultatif : ce passage est-il visible pour l'élève ?
+//             lienNotion(nom) facultatif : adresse d'une notion citée par une compétence (approfondissement),
+//             suitNotion(nom) facultatif : l'élève suit-il cette notion ?
 //             enregistrer(resultat) facultatif : envoie le bilan en ligne (compte élève) }
 export async function monterEntrainement(boite, options) {
   const { mode, rendre, revoir, cleSuivi, enregistrer } = options;
@@ -295,10 +297,13 @@ export async function monterEntrainement(boite, options) {
   const [banque] = await Promise.all([import(options.chemin).then((m) => m.default), chargerMathLive()]);
   window.mathVirtualKeyboard.layouts = clavier(banque.touches || [], banque.simple);
   boite.replaceChildren();
+  const approfondir = mode === "Approfondissement";
 
   const entete = el("div", "ent-entete");
-  entete.append(el("h2", "", mode === "Automatismes" ? "S'entraîner : automatismes" : "S'entraîner : exercices"));
-  entete.append(el("p", "ent-aide", "Les questions changent à chaque fois. Clique dans une case réponse : le clavier mathématique s'ouvre en bas de l'écran (tu peux aussi taper au clavier). Valide pour obtenir la correction et le bilan."));
+  entete.append(el("h2", "", approfondir ? "Problèmes d'approfondissement" : mode === "Automatismes" ? "S'entraîner : automatismes" : "S'entraîner : exercices"));
+  entete.append(el("p", "ent-aide", approfondir
+    ? "Des problèmes longs et difficiles, tirés au hasard, qui mélangent plusieurs notions. Certains sortent du programme : la notion nouvelle est alors expliquée dans l'énoncé. Prends une feuille, cherche, et n'ouvre un coup de pouce que si tu es bloqué. Les calculs sont corrigés automatiquement ; tes réponses rédigées sont à comparer au corrigé."
+    : "Les questions changent à chaque fois. Clique dans une case réponse : le clavier mathématique s'ouvre en bas de l'écran (tu peux aussi taper au clavier). Valide pour obtenir la correction et le bilan."));
   const commandes = el("div", "ent-commandes");
   entete.append(commandes);
   const zone = el("div", "ent-zone");
@@ -306,7 +311,9 @@ export async function monterEntrainement(boite, options) {
 
   // Primaire : chaque modèle porte sa classe (CP à CM2) ; on choisit la classe au lieu de la difficulté.
   const modeles = (mode === "Automatismes" ? banque.automatismes : banque.exercices)
-    .filter((m) => !m.classe || !options.niveaux || options.niveaux.includes(m.classe));
+    .filter((m) => !m.classe || !options.niveaux || options.niveaux.includes(m.classe))
+    // Approfondissement : un problème n'est proposé que si l'élève suit toutes ses notions (maths expertes)
+    .filter((m) => !m.notions || !options.suitNotion || m.notions.every(options.suitNotion));
   const classes = ["CP", "CE1", "CE2", "CM1", "CM2"].filter((c) => modeles.some((m) => m.classe === c));
   let classe = null;
   try { classe = localStorage.getItem("niveau-primaire"); } catch {}
@@ -314,6 +321,7 @@ export async function monterEntrainement(boite, options) {
   const pastille = (c) => { const p = el("span", `niveau-classe niveau-${c}`, c); p.title = `Niveau ${c}`; return p; };
 
   let niveau = 0;
+  let theme = "", pioche = []; // approfondissement : on ne revoit un problème qu'après avoir vu tous les autres
   if (classes.length === 1) classe = classes[0];
   else if (classes.length) {
     const groupe = el("div", "ent-niveaux");
@@ -332,6 +340,13 @@ export async function monterEntrainement(boite, options) {
       groupe.append(b);
     }
     commandes.append(groupe);
+  } else if (approfondir) {
+    const themes = [...new Set(modeles.flatMap((m) => m.notions.map((n) => options.domaineDe(n))))].filter(Boolean);
+    const s = el("select", "ent-theme");
+    s.setAttribute("aria-label", "Thème");
+    s.append(new Option("Tous les thèmes", ""), ...themes.map((t) => new Option(t, t)));
+    s.addEventListener("change", () => { theme = s.value; pioche = []; nouveau(); });
+    commandes.append(s);
   } else if (mode === "Exercices") {
     const groupe = el("div", "ent-niveaux");
     groupe.setAttribute("role", "radiogroup");
@@ -350,7 +365,7 @@ export async function monterEntrainement(boite, options) {
     });
     commandes.append(groupe);
   }
-  const bNouveau = el("button", "ent-nouveau", mode === "Automatismes" ? "Nouvelle série" : "Nouvel exercice");
+  const bNouveau = el("button", "ent-nouveau", mode === "Automatismes" ? "Nouvelle série" : approfondir ? "Nouveau problème" : "Nouvel exercice");
   bNouveau.type = "button";
   bNouveau.addEventListener("click", () => nouveau());
   commandes.append(bNouveau);
@@ -375,6 +390,11 @@ export async function monterEntrainement(boite, options) {
       });
       return { titre: "Série de 10 questions", questions };
     }
+    if (approfondir) {
+      if (!pioche.length) pioche = modeles.filter((m) => !theme || m.notions.some((n) => options.domaineDe(n) === theme)).sort(() => Math.random() - 0.5);
+      const m = pioche.pop();
+      return { niveau: m.niveau, notions: m.notions, horsProgramme: m.horsProgramme, ...m.creer() };
+    }
     const candidats = modeles.filter((e) => (!niveau || e.niveau === niveau) && (!classe || e.classe === classe));
     const g = candidats[Math.floor(Math.random() * candidats.length)];
     return { niveau: g.niveau, classe: g.classe, ...g.creer() };
@@ -389,6 +409,7 @@ export async function monterEntrainement(boite, options) {
     if (ex.niveau) titre.innerHTML += ` <span class="etoiles">${"★".repeat(ex.niveau)}${"☆".repeat(5 - ex.niveau)}</span>`;
     if (ex.classe) titre.append(pastille(ex.classe));
     carte.append(titre);
+    if (ex.horsProgramme) carte.append(el("p", "ent-hors-programme", `Au-delà du programme : ${ex.horsProgramme}. Tout ce qu'il faut savoir est dans l'énoncé.`));
     if (ex.enonce) { const e = el("div", "ent-enonce"); e.innerHTML = rendre(ex.enonce); carte.append(e); }
     const liste = el("ol", "ent-questions");
     const saisies = ex.questions.map((q) => {
@@ -414,6 +435,13 @@ export async function monterEntrainement(boite, options) {
         });
         ligne.append(g);
         lire = () => ({ choisi, boutons: g });
+      } else if (q.reponse.type === "redaction") {
+        const t = el("textarea", "ent-redaction");
+        t.rows = 4;
+        t.placeholder = "Rédige ta réponse ici, ou sur ta feuille.";
+        t.setAttribute("aria-label", "Réponse rédigée");
+        ligne.append(t);
+        lire = () => ({ zone: t });
       } else {
         const mf = creerChamp();
         ligne.append(mf);
@@ -421,7 +449,16 @@ export async function monterEntrainement(boite, options) {
         lire = () => ({ texte: mf.getValue("ascii-math"), champ: mf });
       }
       const verdict = el("div", "ent-verdict");
-      li.append(texte, ligne, verdict);
+      li.append(texte);
+      (q.indices || []).forEach((aide, i, l) => {
+        const d = el("details", "ent-correction ent-indice");
+        d.append(el("summary", "", l.length > 1 ? `Coup de pouce ${i + 1}` : "Coup de pouce"));
+        const corps = el("div");
+        corps.innerHTML = rendre(aide);
+        d.append(corps);
+        li.append(d);
+      });
+      li.append(ligne, verdict);
       if (q.classe) li.append(pastille(q.classe));
       liste.append(li);
       return { q, lire, verdict, li };
@@ -437,10 +474,11 @@ export async function monterEntrainement(boite, options) {
       window.mathVirtualKeyboard?.hide();
       bValider.disabled = true;
       const parCompetence = {};
-      let bonnes = 0;
+      let bonnes = 0, redigees = 0;
       for (const s of saisies) {
         const r = s.q.reponse;
         const lu = s.lire();
+        if (r.type === "redaction") { redigees++; lu.zone.readOnly = true; montrerAttendus(s); continue; }
         let res;
         if (r.type === "choix") {
           res = { ok: lu.choisi === r.bonne, vide: lu.choisi < 0 };
@@ -463,26 +501,44 @@ export async function monterEntrainement(boite, options) {
         if (res.cs) message = `✗ La valeur est bonne, mais il faut l'écrire avec ${res.cs} chiffre${res.cs > 1 ? "s" : ""} significatif${res.cs > 1 ? "s" : ""} (tu en as écrit ${res.csLu}).`;
         if (!res.ok) message += ` Réponse attendue : ${attendu}`;
         s.verdict.innerHTML = rendre(message);
-        if (s.q.correction) {
-          const d = el("details", "ent-correction");
-          d.open = !res.ok;
-          d.append(el("summary", "", "Correction"));
-          const corps = el("div");
-          corps.innerHTML = rendre(s.q.correction);
-          d.append(corps);
-          s.li.append(d);
-        }
+        if (s.q.correction) corriger(s, !res.ok);
       }
-      afficherBilan(bilan, bonnes, saisies.length, parCompetence);
+      afficherBilan(bilan, bonnes, saisies.length - redigees, parCompetence, redigees, ex.notions);
       bilan.scrollIntoView({ block: "nearest", behavior: "smooth" });
     });
   }
 
-  function afficherBilan(bilan, bonnes, total, parCompetence) {
+  function corriger(s, ouvert) {
+    const d = el("details", "ent-correction");
+    d.open = ouvert;
+    d.append(el("summary", "", "Correction"));
+    const corps = el("div");
+    corps.innerHTML = rendre(s.q.correction);
+    d.append(corps);
+    s.li.append(d);
+  }
+
+  // Réponse rédigée : pas de correction automatique, l'élève coche ce qu'il a bien écrit.
+  function montrerAttendus(s) {
+    const liste = el("ul", "ent-attendus");
+    for (const a of s.q.reponse.attendus || []) {
+      const li = el("li"), l = el("label"), c = el("input"), t = el("span");
+      c.type = "checkbox";
+      t.innerHTML = rendre(a).replace(/^<p>|<\/p>\s*$/g, "");
+      l.append(c, t); li.append(l); liste.append(li);
+    }
+    s.li.classList.add("redigee");
+    s.verdict.append(el("p", "", "Compare avec le corrigé et coche ce que ta réponse contient :"), liste);
+    if (s.q.correction) corriger(s, true);
+  }
+
+  function afficherBilan(bilan, bonnes, total, parCompetence, redigees = 0, notions = null) {
     bilan.replaceChildren();
     const note = el("p", "ent-score");
     note.innerHTML = `<b>${bonnes} / ${total}</b> ${bonnes === total ? "— bravo, tout est juste !" : ""}`;
     bilan.append(el("h4", "", "Bilan"), note);
+    if (redigees) bilan.append(el("p", "ent-aide", `Ce score porte sur les réponses corrigées automatiquement. ${redigees > 1 ? `Les ${redigees} réponses rédigées n'y sont pas comptées` : "La réponse rédigée n'y est pas comptée"}.`));
+    if (notions) bilan.append(el("p", "ent-aide", `Notions mobilisées : ${notions.join(" ; ")}.`));
     const aRevoir = [], acquis = [];
     for (const [c, r] of Object.entries(parCompetence)) (r.ok === r.total ? acquis : aRevoir).push(c);
     const comp = (c) => banque.competences[c] || { libelle: c };
@@ -504,6 +560,8 @@ export async function monterEntrainement(boite, options) {
           b.addEventListener("click", () => revoir(info.partie, info.titre));
           li.append(b);
         }
+        const adresse = info.notion && options.lienNotion?.(info.notion);
+        if (adresse) { const a = el("a", "lien-notion", "→ revoir la notion"); a.href = adresse; li.append(a); }
         ul.append(li);
       }
       bilan.append(ul);
@@ -515,14 +573,14 @@ export async function monterEntrainement(boite, options) {
       const details = {};
       for (const [c, r] of Object.entries(parCompetence)) details[c] = { libelle: comp(c).libelle, ok: r.ok, total: r.total };
       Promise.resolve()
-        .then(() => enregistrer({ mode, score: bonnes, total, details }))
+        .then(() => enregistrer({ mode: approfondir ? "Exercices" : mode, score: bonnes, total, details }))
         .then(() => { etat.textContent = "✓ Résultat enregistré : ta prof le verra sur ta fiche."; })
         .catch((err) => { etat.classList.add("ent-echec"); etat.textContent = "Le résultat n'a pas pu être enregistré (" + (err?.message || err) + ")."; });
     }
     // Suivi cumulé sur cet appareil
     const suivi = ajouterSuivi(cleSuivi, parCompetence);
     const det = el("details", "ent-suivi");
-    det.append(el("summary", "", "Mon suivi sur cette notion (sur cet appareil)"));
+    det.append(el("summary", "", approfondir ? "Mon suivi en approfondissement (sur cet appareil)" : "Mon suivi sur cette notion (sur cet appareil)"));
     const table = el("table");
     for (const [c, r] of Object.entries(suivi).sort((a, b) => a[1].ok / a[1].total - b[1].ok / b[1].total)) {
       const tr = el("tr");
@@ -538,7 +596,7 @@ export async function monterEntrainement(boite, options) {
     }
     det.append(table);
     bilan.append(det);
-    const suite = el("button", "ent-nouveau", mode === "Automatismes" ? "Nouvelle série" : "Exercice suivant");
+    const suite = el("button", "ent-nouveau", mode === "Automatismes" ? "Nouvelle série" : approfondir ? "Problème suivant" : "Exercice suivant");
     suite.type = "button";
     suite.addEventListener("click", () => { nouveau(); boite.scrollIntoView({ block: "start", behavior: "smooth" }); });
     bilan.append(suite);
