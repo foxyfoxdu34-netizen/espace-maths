@@ -121,7 +121,7 @@ touché, dans l'ordre :
 
 1. si le bloc a une méthode `gommer(cible, x, y)`, elle est appelée (coordonnées de fenêtre). Elle efface ce qui est
    sous le pointeur et renvoie `true`, ou renvoie `false` si rien ne la concerne ;
-2. sinon l'espace efface lui-même le caractère touché dans un champ `ctx.champ` ou `ctx.texte`.
+2. sinon l'espace marque le caractère touché dans un champ `ctx.champ` ou `ctx.texte`, et l'efface quand le geste se termine.
 
 Pas besoin d'appeler `signaler()` dans `gommer` : renvoyer `true` suffit.
 
@@ -133,4 +133,5 @@ Pas besoin d'appeler `signaler()` dans `gommer` : renvoyer `true` suffit.
 
 ## Essayer
 
-`essai-espace.html?cle=PC-Tle` (à servir en local, par exemple `python3 -m http.server`) ouvre l'espace seul, sans connexion.
+Servir le dépôt en local (`python3 -m http.server`), ouvrir `index.html?essai`, se connecter avec n'importe quelle
+adresse, puis aller à `index.html?essai#epreuves-PC-Tle-sujet-1`. Rien n'est envoyé en ligne.

@@ -1,9 +1,9 @@
 // Arbre pondéré. État : { racine: { enfants: [{ p, n, enfants: […] }] } } (p : sur la branche, n : au bout).
-import { el } from "../champs.js";
+import { el, ICONES } from "../champs.js";
 
 const noeud = () => ({ p: "", n: "", enfants: [] });
 export const arbre = {
-  id: "arbre", type: "bloc", menu: "figures", libelle: "Arbre", icone: "⋲", aide: "Arbre à compléter",
+  id: "arbre", type: "bloc", menu: "figures", libelle: "Arbre", icone: ICONES.arbre, aide: "Arbre à compléter",
   nouveau: () => ({ racine: { enfants: [noeud(), noeud()] } }),
   monter(zone, etat, ctx) {
     const racine = etat.racine, cadre = el("div", "esp-defile"), boite = el("div", "esp-arbre");
@@ -17,8 +17,8 @@ export const arbre = {
       const p = saisie("p", "Sur la branche", "esp-proba");
       bout.append(saisie("n", "Au bout de la branche", "esp-issue"));
       if (!ctx.lectureSeule) bout.append(
-        ctx.bouton("", () => { d.enfants.push(noeud()); if (d.enfants.length === 1) d.enfants.push(noeud()); refaire(); }, { icone: "+", aide: "Ajouter des branches ici", cls: "esp-moins" }),
-        ctx.bouton("", () => { if (parent === racine && racine.enfants.length === 1) return; parent.enfants.splice(parent.enfants.indexOf(d), 1); refaire(); }, { icone: "×", aide: "Retirer cette branche", cls: "esp-moins" }));
+        ctx.bouton("", () => { d.enfants.push(noeud()); if (d.enfants.length === 1) d.enfants.push(noeud()); refaire(); }, { icone: ICONES.plus, aide: "Ajouter des branches ici", cls: "esp-moins" }),
+        ctx.bouton("", () => { if (parent === racine && racine.enfants.length === 1) return; parent.enfants.splice(parent.enfants.indexOf(d), 1); refaire(); }, { icone: ICONES.fermer, aide: "Retirer cette branche", cls: "esp-moins" }));
       liens.push([depart, bout, p]);
       r.append(p, bout);
       if (d.enfants.length) r.append(enfants(d, bout));
@@ -32,7 +32,7 @@ export const arbre = {
     function dessiner() {
       liens = [];
       const origine = el("div", "esp-origine");
-      if (!ctx.lectureSeule) origine.append(ctx.bouton("", () => { racine.enfants.push(noeud()); refaire(); }, { icone: "+", aide: "Ajouter une branche au départ", cls: "esp-moins" }));
+      if (!ctx.lectureSeule) origine.append(ctx.bouton("", () => { racine.enfants.push(noeud()); refaire(); }, { icone: ICONES.plus, aide: "Ajouter une branche au départ", cls: "esp-moins" }));
       boite.replaceChildren(traits, origine, enfants(racine, origine));
       tracer();
     }

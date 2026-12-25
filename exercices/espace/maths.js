@@ -1,12 +1,11 @@
 // Outils communs et outils de maths de l'espace de travail. Format : FORMAT.md.
 // Ils servent à écrire : aucun calcul, aucune vérification, et le même choix pour toutes les questions d'une classe.
-import { el } from "./champs.js";
+import { el, ICONES } from "./champs.js";
 import { arbre } from "./maths/arbre.js";
 import { dessin } from "./maths/dessin.js";
 import { tableauVariations, tableauValeurs } from "./maths/tableaux.js";
 
 const T = String.raw;
-const svg = (d) => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 
 // ---------- Liens entre deux lignes ----------
 const LIENS = [["", " "], ["=", "="], ["\\Leftrightarrow", "⇔"], ["\\Rightarrow", "⇒"], ["donc", "donc"], ["or", "or"], ["et", "et"], ["ou", "ou"], ["\\approx", "≈"], ["\\leqslant", "≤"], ["\\geqslant", "≥"], ["<", "<"], [">", ">"]];
@@ -60,8 +59,8 @@ const calcul = {
     if (!ctx.lectureSeule) {
       const b = el("div", "esp-actions");
       b.append(
-        ctx.bouton("Ligne", () => inserer(active, nouvelleLigne((active ?? lignes.at(-1)).lien)), { icone: "+", aide: "Ajouter une ligne (Entrée)" }),
-        ctx.bouton("Recopier la ligne", () => { const x = active ?? lignes.at(-1); inserer(x, { ...lireLigne(x), note: [] }); }, { icone: "⧉", aide: "Recopier la ligne en dessous pour la transformer" }),
+        ctx.bouton("Ligne", () => inserer(active, nouvelleLigne((active ?? lignes.at(-1)).lien)), { icone: ICONES.plus, aide: "Ajouter une ligne (Entrée)" }),
+        ctx.bouton("Recopier la ligne", () => { const x = active ?? lignes.at(-1); inserer(x, { ...lireLigne(x), note: [] }); }, { icone: ICONES.copier, aide: "Recopier la ligne en dessous pour la transformer" }),
       );
       zone.append(b);
     }
@@ -81,7 +80,7 @@ const calcul = {
 // ---------- Système, étape par étape ----------
 const eqVide = () => ({ m: "", note: [] });
 const systeme = {
-  id: "systeme", type: "bloc", menu: "calculs", libelle: "Système", icone: "{", aide: "Système d'équations, étape par étape",
+  id: "systeme", type: "bloc", menu: "calculs", libelle: "Système", icone: ICONES.systeme, aide: "Système d'équations, étape par étape",
   nouveau: () => ({ etapes: [{ lien: "", lignes: [eqVide(), eqVide()] }] }),
   monter(zone, etat, ctx) {
     const boite = el("div", "esp-etapes");
@@ -91,7 +90,7 @@ const systeme = {
       const accolade = el("span", "esp-accolade");
       accolade.innerHTML = '<svg viewBox="0 0 10 100" preserveAspectRatio="none" aria-hidden="true"><path d="M9 1C4 1 5 8 5 20V38C5 46 4 50 1 50C4 50 5 54 5 62V80C5 92 4 99 9 99" fill="none" stroke="currentColor" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>';
       s.element.append(choixLien(s.lien, ctx, (v) => { s.lien = v; ctx.signaler(); }), accolade, s.corps);
-      if (!ctx.lectureSeule) s.element.append(ctx.bouton("", () => ajouterEq(s, null, eqVide()), { icone: "+", aide: "Ajouter une équation à cette étape", cls: "esp-plus" }));
+      if (!ctx.lectureSeule) s.element.append(ctx.bouton("", () => ajouterEq(s, null, eqVide()), { icone: ICONES.plus, aide: "Ajouter une équation à cette étape", cls: "esp-plus" }));
       s.element.addEventListener("focusin", () => { active = s; });
       for (const l of d.lignes) poserEq(s, null, l);
       return s;
@@ -136,8 +135,8 @@ const systeme = {
     if (!ctx.lectureSeule) {
       const b = el("div", "esp-actions");
       b.append(
-        ctx.bouton("Étape suivante", () => ajouterEtape(true), { icone: "⧉", aide: "Recopier le système en dessous pour le transformer" }),
-        ctx.bouton("Étape vide", () => ajouterEtape(false), { icone: "+", aide: "Ajouter un système vide en dessous" }),
+        ctx.bouton("Étape suivante", () => ajouterEtape(true), { icone: ICONES.copier, aide: "Recopier le système en dessous pour le transformer" }),
+        ctx.bouton("Étape vide", () => ajouterEtape(false), { icone: ICONES.plus, aide: "Ajouter un système vide en dessous" }),
       );
       zone.append(b);
     }
@@ -155,7 +154,7 @@ const systeme = {
 
 // ---------- Texte, intertitre, programme ----------
 const blocTexte = {
-  id: "texte", type: "bloc", menu: "ecrire", barre: true, libelle: "Texte", icone: "¶", aide: "Phrases et formules mêlées",
+  id: "texte", type: "bloc", menu: "ecrire", barre: true, libelle: "Texte", icone: ICONES.texte, aide: "Phrases et formules mêlées",
   nouveau: () => ({ contenu: [] }),
   monter(zone, etat, ctx) {
     const t = ctx.texte({ contenu: etat.contenu, aide: "Écris ta réponse. Touche $ pour une formule." });
@@ -164,7 +163,7 @@ const blocTexte = {
   },
 };
 const titre = {
-  id: "titre", type: "bloc", menu: "ecrire", libelle: "Intertitre", icone: "T", aide: "Titre d'une partie de la réponse",
+  id: "titre", type: "bloc", menu: "ecrire", libelle: "Intertitre", icone: ICONES.lettre, aide: "Titre d'une partie de la réponse",
   nouveau: () => ({ t: "" }),
   monter(zone, etat, ctx) {
     if (ctx.lectureSeule) { zone.append(el("p", "esp-titre", etat.t)); return { lire: () => etat }; }
