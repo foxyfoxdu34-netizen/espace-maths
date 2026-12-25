@@ -120,7 +120,7 @@ On néglige l'action de l'air.
 
 **Q4.** À quelle distance horizontale de la cible le drone doit-il lâcher le colis ?
 
-**Q5.** Par une méthode énergétique, calculer la valeur de la vitesse du colis à l'arrivée au sol. Conclure.
+**Q5.** Calculer la valeur de la vitesse du colis à l'arrivée au sol. Conclure.
 
 ### 2. Largage avec parachute
 
