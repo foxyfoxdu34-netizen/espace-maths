@@ -197,8 +197,9 @@ export function menu(a, etiquette, remplir, titre) {
     volet.hidden = false;
     b.setAttribute("aria-expanded", "true");
     volet.style.left = "0px";
-    const v = volet.getBoundingClientRect(), droite = document.documentElement.clientWidth - 8;
-    if (v.right > droite) volet.style.left = Math.max(8 - v.left, droite - v.right) + "px";
+    const v = volet.getBoundingClientRect(), page = a.boite.closest(".esp-page")?.getBoundingClientRect();
+    const gauche = (page?.left ?? 0) + 8, droite = Math.min(page?.right ?? Infinity, document.documentElement.clientWidth) - 8;
+    if (v.right > droite) volet.style.left = Math.max(gauche - v.left, droite - v.right) + "px";
   });
   document.addEventListener("pointerdown", (ev) => { if (!volet.hidden && !n.contains(ev.target)) fermer(); }, { signal: a.signal, capture: true });
   const n = el("div", { class: "opc-menu", onkeydown: (ev) => { if (ev.key === "Escape" && !volet.hidden) { fermer(); b.focus(); ev.stopPropagation(); } } }, b, volet);
