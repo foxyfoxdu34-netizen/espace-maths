@@ -15,7 +15,7 @@ export const dureeLisible = (min) => (min < 60 ? `${min} min` : `${Math.floor(mi
 const LANGUE = "Maîtrise de la langue : orthographe et syntaxe correctes, vocabulaire juste, raisonnement clairement rédigé";
 
 export function listerEpreuves(zone, cle, epreuves) {
-  const intro = el("p", "", "Des sujets originaux, construits sur le modèle des vraies épreuves et limités au programme. Travaille sur feuille, dans le temps prévu, puis corrige-toi.");
+  const intro = el("p", "", "Des sujets originaux, construits sur le modèle des vraies épreuves et limités au programme. Réponds à l'écran, dans l'espace de travail, ou sur feuille, dans le temps prévu, puis corrige-toi.");
   const liste = el("div", "ep-liste");
   for (const e of epreuves) {
     const a = el("a", "ep-fiche");
@@ -26,10 +26,11 @@ export function listerEpreuves(zone, cle, epreuves) {
   zone.replaceChildren(intro, liste);
 }
 
-// options : { rendre, quarts (échelle des notes enregistrées), cleChrono, enregistrer(resultat) facultatif }
-export function monterEpreuve(zone, ep, { rendre, quarts, cleChrono, enregistrer }) {
+// options : { rendre, quarts (échelle des notes enregistrées), cleChrono, enregistrer(resultat) facultatif,
+//             espace facultatif : { cle : programme, cleBrouillon } ouvre l'espace de travail à côté de l'énoncé }
+export function monterEpreuve(zone, ep, { rendre, quarts, cleChrono, enregistrer, espace }) {
   zone.replaceChildren();
-  const ajouter = (html) => { const t = document.createElement("template"); t.innerHTML = html; const n = [...t.content.children]; zone.append(t.content); return n; };
+  const ajouter = (html, ou = zone) => { const t = document.createElement("template"); t.innerHTML = html; const n = [...t.content.children]; ou.append(t.content); return n; };
 
   const barre = el("div", "ep-commandes");
   const bChrono = el("button", "", "Démarrer le chronomètre");
@@ -43,13 +44,48 @@ export function monterEpreuve(zone, ep, { rendre, quarts, cleChrono, enregistrer
 
   const total = ep.exercices.reduce((s, x) => s + x.points, 0) + (ep.langue || 0);
   ajouter(rendre(`**Durée : ${dureeLisible(ep.duree)}. Note sur ${nombre(total)}${ep.langue ? `, dont ${points(ep.langue)} pour la maîtrise de la langue` : ""}.** ${ep.calculatrice ?? ""}\n\n${ep.consignes ?? ""}`));
+  const copies = [];
   const fins = ep.exercices.map((x, i) => {
     const h = el("h2", "", (x.partie ? "" : `Exercice ${x.numero ?? i + 1} : `) + x.titre + " ");
     h.append(el("span", "ep-points", `(${points(x.points)})`));
-    zone.append(h);
-    const n = ajouter(rendre(x.enonce));
+    // L'énoncé d'un côté, la copie de l'autre
+    const exo = el("div", "ep-exo"), enonce = el("div", "ep-enonce"), copie = el("div", "ep-copie");
+    enonce.append(h);
+    exo.append(enonce, copie);
+    zone.append(exo);
+    const n = ajouter(rendre(x.enonce), enonce);
+    copies.push({ zone: copie, noeuds: n });
     return n[n.length - 1] ?? h;
   });
+
+  // Espace de travail : il s'ajoute après l'énoncé, qui reste utilisable si le chargement échoue
+  let travail = null, rendue = false;
+  if (espace) {
+    const bEcran = el("button", "ep-ecran", "Répondre à l'écran"), bCopie = el("button", "discret", "Imprimer ma copie");
+    bEcran.type = bCopie.type = "button";
+    const lireChoix = () => { try { return localStorage.getItem("espace-ferme") !== "1"; } catch { return true; } };
+    const ouvrir = (oui) => {
+      document.body.classList.toggle("esp-large", oui);
+      bEcran.setAttribute("aria-pressed", String(oui));
+      bCopie.hidden = !oui;
+      if (travail) { travail.barre.hidden = !oui || rendue; if (!oui) travail.fermer(); }
+      try { localStorage.setItem("espace-ferme", oui ? "0" : "1"); } catch {}
+    };
+    import("./espace/espace.js").then((m) => m.monterEspace({ ...espace, exercices: copies })).then((t) => {
+      if (!barre.isConnected) return;
+      travail = t;
+      bFini.after(bEcran);
+      bImprimer.after(bCopie);
+      affichage.before(t.etatSauve);
+      barre.append(t.barre);
+      ouvrir(lireChoix());
+      if (rendue) t.rendre();
+      bEcran.addEventListener("click", () => ouvrir(!document.body.classList.contains("esp-large")));
+      bCopie.addEventListener("click", () => { document.body.classList.add("impression-copie"); window.print(); document.body.classList.remove("impression-copie"); });
+    }).catch((err) => { console.error(err); barre.append(el("p", "erreur", "L'espace de travail n'a pas pu être chargé. Le sujet reste utilisable sur feuille.")); });
+    const quitter = () => { document.body.classList.remove("esp-large"); window.removeEventListener("hashchange", quitter); };
+    window.addEventListener("hashchange", quitter);
+  }
 
   // Chronomètre : l'heure de départ est gardée sur l'appareil, il survit au rechargement de la page
   const lireDepart = () => { try { return Number(localStorage.getItem(cleChrono)) || 0; } catch { return 0; } };
@@ -76,6 +112,8 @@ export function monterEpreuve(zone, ep, { rendre, quarts, cleChrono, enregistrer
     garderDepart(0);
     if (depart) affichage.textContent = `Terminé en ${dureeLisible(Math.max(1, Math.round((Date.now() - depart) / 60000)))}`;
     bChrono.remove(); bFini.remove();
+    rendue = true;
+    travail?.rendre();
     ep.exercices.forEach((x, i) => {
       const d = el("details", "ep-corrige");
       d.append(el("summary", "", x.partie ? `Corrigé : ${x.titre}` : `Corrigé de l'exercice ${x.numero ?? i + 1}`));
@@ -85,7 +123,7 @@ export function monterEpreuve(zone, ep, { rendre, quarts, cleChrono, enregistrer
       fins[i].after(d);
     });
     noter();
-    zone.querySelector("h2")?.scrollIntoView({ block: "start", behavior: "smooth" });
+    zone.querySelector(".ep-enonce")?.scrollIntoView({ block: "start", behavior: "smooth" });
   });
 
   function noter() {
