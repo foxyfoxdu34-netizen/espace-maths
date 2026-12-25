@@ -249,6 +249,7 @@ export function clavier(touches, simple = false) {
   return [{ label: "Maths", displayEditToolbar: false, rows: touches.length ? [touches, ...LIGNES_BASE] : LIGNES_BASE }];
 }
 
+const ETROIT = globalThis.matchMedia?.("(max-width: 899px)") ?? { matches: false };
 function creerChamp() {
   const mf = document.createElement("math-field");
   mf.className = "ent-champ";
@@ -290,6 +291,7 @@ const el = (tag, cls, texte) => {
 //             lienNotion(nom) facultatif : adresse d'une notion citée par une compétence (approfondissement),
 //             suitNotion(nom) facultatif : l'élève suit-il cette notion ?
 //             enregistrer(resultat) facultatif : envoie le bilan en ligne (compte élève),
+//             brouillon facultatif (automatismes) : { cle : programme, cleBrouillon }, éditeur ouvert à la demande à côté des questions,
 //             atelier facultatif : { cle : programme, page, id, adresse (accueil), adresseDe(id), cleStock, cleCopie(id), max }, un problème à la fois sur écran
 //             partagé (énoncé et éditeur). Sans id connu : page d'accueil, avec les problèmes commencés sur cet appareil }
 export async function monterEntrainement(boite, options) {
@@ -309,6 +311,7 @@ export async function monterEntrainement(boite, options) {
   entete.append(el("h2", "", approfondir ? "Problèmes d'approfondissement" : mode === "Automatismes" ? "S'entraîner : automatismes" : "S'entraîner : exercices"));
   entete.append(el("p", "ent-aide", approfondir
     ? `Des problèmes longs et difficiles, tirés au hasard, qui mélangent plusieurs notions. Certains sortent du programme : la notion nouvelle est alors expliquée dans l'énoncé. Prends le temps de chercher, et n'ouvre un coup de pouce que si tu es bloqué. ${atelier ? "L'énoncé s'affiche à gauche et tu rédiges à droite. " : ""}Les calculs sont corrigés automatiquement ; tes réponses rédigées sont à comparer au corrigé.`
+    : atelier && banque.simple ? "L'exercice est à gauche. À droite, tu cherches : tu peux écrire, dessiner et poser des opérations. Puis tu tapes ton résultat sous la question."
     : atelier ? "Les questions changent à chaque fois. L'énoncé s'affiche à gauche et tu rédiges ta démarche à droite. Tes résultats, tapés sous les questions, sont corrigés automatiquement."
     : "Les questions changent à chaque fois. Clique dans une case réponse : le clavier mathématique s'ouvre en bas de l'écran (tu peux aussi taper au clavier). Valide pour obtenir la correction et le bilan."));
   const commandes = el("div", "ent-commandes");
@@ -342,7 +345,7 @@ export async function monterEntrainement(boite, options) {
         classe = c;
         try { c ? localStorage.setItem("niveau-primaire", c) : localStorage.removeItem("niveau-primaire"); } catch {}
         for (const x of groupe.children) x.setAttribute("aria-pressed", String(x === b));
-        nouveau();
+        if (!atelier) nouveau();
       });
       groupe.append(b);
     }
@@ -377,6 +380,51 @@ export async function monterEntrainement(boite, options) {
   bNouveau.addEventListener("click", () => nouveau());
   commandes.append(bNouveau);
 
+  // Brouillon des automatismes : l'éditeur s'ouvre à côté des questions ; il repart vide à chaque série
+  let brouillon = null; // { volet, editeur }
+  const bBrouillon = el("button", "discret", "Brouillon");
+  if (options.brouillon) {
+    bBrouillon.type = "button";
+    bBrouillon.setAttribute("aria-expanded", "false");
+    bBrouillon.addEventListener("click", () => montrerBrouillon(!brouillon || brouillon.volet.hidden));
+    commandes.append(bBrouillon);
+  }
+  async function montrerBrouillon(oui) {
+    bBrouillon.setAttribute("aria-expanded", String(oui));
+    if (brouillon) { brouillon.volet.hidden = !oui; brouillon.volet.classList.remove("replie"); if (!oui) brouillon.editeur?.fermer(); return; }
+    if (!oui) return;
+    if (ETROIT.matches) zone.scrollIntoView({ block: "start" }); // les questions restent visibles au-dessus du brouillon
+    const volet = el("aside", "ent-brouillon"), tete = el("div", "ent-brouillon-tete"), corps = el("div", "ent-brouillon-corps"), fermer = el("button", "discret", "Fermer"), ancre = el("div"), nom = el("button", "ent-brouillon-nom", "Brouillon");
+    // Petit écran : le brouillon se replie quand on tape une réponse, et se rouvre d'un toucher sur son nom
+    nom.type = "button"; nom.addEventListener("click", () => { if (ETROIT.matches) { volet.classList.toggle("replie"); window.mathVirtualKeyboard?.hide(); } });
+    volet.setAttribute("aria-label", "Brouillon");
+    fermer.type = "button"; fermer.addEventListener("click", () => { montrerBrouillon(false); bBrouillon.focus(); });
+    ancre.hidden = true;
+    ancre.append(el("span"));
+    tete.append(nom, el("span", "ent-aide", "Il s'efface à la série suivante."), fermer);
+    corps.append(el("p", "ent-attente", "Chargement de l'éditeur…"));
+    volet.append(tete, corps, ancre);
+    boite.append(volet);
+    const b = (brouillon = { volet, editeur: null });
+    try {
+      const { monterEspace } = await import("./espace/espace.js");
+      try { localStorage.removeItem(options.brouillon.cleBrouillon); } catch {}
+      if (b !== brouillon) return; // nouvelle série pendant le chargement
+      const e = await monterEspace({
+        ...options.brouillon, zone: corps, libre: true, touches: banque.touches, simple: banque.simple,
+        exercices: [{ titre: "Brouillon", noeuds: [], questions: [{ cle: "brouillon", nom: "Brouillon", noeuds: [ancre.firstChild] }] }],
+      });
+      corps.querySelector(".ent-attente")?.remove();
+      if (b === brouillon) b.editeur = e; else e.demonter();
+    } catch (err) { console.error(err); corps.replaceChildren(el("p", "erreur", "Le brouillon n'a pas pu être chargé.")); }
+  }
+  function viderBrouillon() {
+    if (!brouillon) return;
+    brouillon.editeur?.demonter(); brouillon.volet.remove(); brouillon = null;
+    bBrouillon.setAttribute("aria-expanded", "false");
+    try { localStorage.removeItem(options.brouillon.cleBrouillon); } catch {}
+  }
+
   function tirer() {
     if (mode === "Automatismes") {
       const source = classe ? modeles.filter((g) => g.classe === classe) : modeles;
@@ -398,9 +446,9 @@ export async function monterEntrainement(boite, options) {
       return { titre: "Série de 10 questions", questions };
     }
     if (atelier) {
-      const du = (m) => (!theme || m.notions.some((n) => options.domaineDe(n) === theme)) && (!niveau || m.niveau === niveau);
+      const du = (m) => (!theme || m.notions.some((n) => options.domaineDe(n) === theme)) && (!niveau || m.niveau === niveau) && (!classe || m.classe === classe);
       const m = banque.exercices[stock.choisir(modeles.filter(du).map((x) => banque.exercices.indexOf(x)))];
-      return { niveau: m.niveau, notions: m.notions, horsProgramme: m.horsProgramme, theme, difficulte: niveau, ...m.creer() };
+      return { niveau: m.niveau, notions: m.notions, horsProgramme: m.horsProgramme, classe: m.classe, theme, difficulte: niveau, ...m.creer() };
     }
     if (approfondir) {
       if (!pioche.length) pioche = modeles.filter((m) => !theme || m.notions.some((n) => options.domaineDe(n) === theme)).sort(() => Math.random() - 0.5);
@@ -416,6 +464,7 @@ export async function monterEntrainement(boite, options) {
     window.mathVirtualKeyboard?.hide();
     const ex = tirer();
     if (atelier) { ecran?.rester(); location.hash = atelier.adresseDe(stock.ajouter(ex)); return; }
+    viderBrouillon();
     zone.replaceChildren();
     afficher(ex);
   }
@@ -423,7 +472,7 @@ export async function monterEntrainement(boite, options) {
   // Page d'accueil de l'atelier : les problèmes commencés sur cet appareil
   function listerProblemes() {
     bNouveau.addEventListener("click", () => { if (ecranVoulu()) pleinEcran(true); }, { capture: true });
-    const l = stock.liste();
+    const l = stock.liste().filter((p) => !p.ex.classe || !options.niveaux || options.niveaux.includes(p.ex.classe));
     if (!l.length) return;
     const liste = el("div", "ep-liste");
     for (const p of l) {
@@ -501,8 +550,14 @@ export async function monterEntrainement(boite, options) {
           mf.textContent = garde[rang]?.latex ?? "";
           ligne.append(el("span", "ent-resultat", "Mon résultat"));
           mf.addEventListener("input", () => { ascii = undefined; garder(rang, mf.value ? { latex: mf.value, ascii: mf.getValue("ascii-math") } : null); });
-          mf.addEventListener("focusout", () => setTimeout(() => { if (!document.activeElement?.matches(".ent-champ") && !ecran?.clavierVoulu()) window.mathVirtualKeyboard.hide(); }, 60));
         }
+        // En passant de la case à l'éditeur, le clavier à l'écran se ferme, sauf s'il y est demandé
+        const voulu = () => (travail ? ecran?.clavierVoulu() : brouillon?.editeur?.clavierVoulu());
+        if (options.brouillon) mf.addEventListener("focusin", () => { if (ETROIT.matches) brouillon?.volet.classList.add("replie"); });
+        if (travail || options.brouillon) mf.addEventListener("focusout", () => setTimeout(() => {
+          const a = document.activeElement;
+          if (!a?.matches(".ent-champ") && (travail || a?.closest(".ent-brouillon")) && !voulu()) window.mathVirtualKeyboard.hide();
+        }, 60));
         ligne.append(mf);
         if (q.reponse.unite) { ligne.style.cssText = "display:flex;align-items:center;gap:10px"; const u = el("span", "ent-unite"); u.style.fontSize = "1.15rem"; u.innerHTML = rendre(`$${q.reponse.unite}$`).replace(/^<p>|<\/p>\s*$/g, ""); ligne.append(u); }
         lire = () => ({ texte: ascii ?? mf.getValue("ascii-math"), champ: mf });
@@ -532,7 +587,7 @@ export async function monterEntrainement(boite, options) {
       ecran = ecranPartage({
         ...travail, zone: atelier.page, titre: ex.titre, retour: atelier.adresse, apres: travail.bImprimer,
         espace: {
-          cle: atelier.cle, cleBrouillon: atelier.cleCopie(travail.p.id), touches: banque.touches,
+          cle: atelier.cle, cleBrouillon: atelier.cleCopie(travail.p.id), touches: banque.touches, simple: banque.simple,
           exercices: [{ titre: ex.titre, noeuds: [...carte.children], questions: saisies.map((s, i) => ({ cle: String(i + 1), nom: `${i + 1}.`, noeuds: [s.texte], demarche: s.q.reponse.type !== "redaction", ailleurs: () => !!s.lire().zone?.value.trim() })) }],
         },
       });

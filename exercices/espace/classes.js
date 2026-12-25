@@ -1,10 +1,13 @@
 // Outils et symboles proposés dans chaque classe : première classe où chacun apparaît, d'après les programmes.
 // Le choix dépend de la classe seulement, jamais de l'exercice : il ne doit donner aucun indice.
 // Un outil retiré d'une classe reste affiché dans les réponses déjà écrites (espace.js garde tous les outils pour relire).
-const CLASSES = ["6e", "5e", "4e", "3e", "2nde", "1re", "Tle"];
+const CLASSES = ["Primaire", "6e", "5e", "4e", "3e", "2nde", "1re", "Tle"];
 
 // Outils : { id : [de, à] } ; sans « à », jusqu'en Terminale ; absent de la liste : toutes les classes.
+// Au primaire, la barre montre directement les outils, sans menu.
 const OUTILS = {
+  "op-addition": ["Primaire", "6e"], "op-soustraction": ["Primaire", "6e"], "op-multiplication": ["Primaire", "6e"], "op-division": ["Primaire", "6e"], "s-primaire": ["Primaire", "Primaire"],
+  titre: ["6e"], calcul: ["6e"], "s-base": ["6e"],
   programme: ["5e"], systeme: ["3e"], variations: ["2nde"], arbre: ["4e"],
   "m-deduction": ["5e"], "m-contre-exemple": ["5e"], "m-absurde": ["3e"], "m-cas": ["3e"], "m-equivalence": ["2nde"], "m-contraposee": ["1re"], "m-recurrence": ["Tle"],
   "s-geo3": ["6e", "3e"], "s-fct3": ["5e", "3e"], "s-analyse": ["2nde"], "s-ensembles": ["2nde"], "s-geo": ["2nde"], "s-proba": ["2nde"], "s-grec": ["2nde"], "s-expertes": ["Tle"],
@@ -50,10 +53,11 @@ export function outilsDe(outils, cle) {
   return outils.flatMap((o) => {
     if (!OUTILS[o.id] && o.cles) return o.cles.includes(cle) ? [o] : [];
     if (matiere === "pc" ? o.id === "s-expertes" : o.id.startsWith("pc-")) return [];
-    const [de, a = "Tle"] = OUTILS[o.id] ?? ["6e"];
+    const [de, a = "Tle"] = OUTILS[o.id] ?? ["Primaire"];
     if (!des(de) || rang > CLASSES.indexOf(a)) return [];
     const nom = NOMS[o.id];
     if (nom && rang <= CLASSES.indexOf(nom.jusque)) o = { ...o, libelle: nom.libelle };
+    if (cle === "Primaire" && o.type !== "palette" && o.menu) return [{ ...o, menu: null, barre: true }];
     if (o.type !== "palette" || !SYMBOLES[o.id]) return [o];
     const absents = new Set(Object.entries(SYMBOLES[o.id]).filter(([c]) => !des(c)).flatMap(([, l]) => l));
     const groupes = o.groupes.map((g) => ({ ...g, touches: g.touches.filter((t) => !absents.has(t.aide)) })).filter((g) => g.touches.length);

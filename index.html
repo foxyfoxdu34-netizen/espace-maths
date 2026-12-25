@@ -235,6 +235,14 @@
   .ent-hors-programme { background:#fdf3dc; border-left:4px solid #d99a00; border-radius:0 10px 10px 0; padding:8px 14px; margin:0 0 12px; font-size:.95rem; }
   .ent-redaction { width:100%; font:inherit; min-height:96px; }
   .ent-questions > li.redigee { background:#f2f5fc; }
+  .ent-brouillon { position:fixed; z-index:40; right:0; top:60px; bottom:var(--esp-clavier, 0px); width:min(46vw, 680px); display:flex; flex-direction:column; background:#fff; border-left:1px solid var(--ligne-forte); box-shadow:-10px 0 30px rgba(30,35,51,.1); }
+  .ent-brouillon[hidden] { display:none; }
+  .ent-brouillon-tete { display:flex; align-items:center; gap:6px 12px; padding:6px 8px 6px 18px; background:var(--carte); border-bottom:1px solid var(--ligne); } .contenu .ent-brouillon-nom { background:none; color:var(--texte); padding:4px 0; font:600 1.1rem/1.2 var(--titres); cursor:default; } .ent-brouillon-tete .ent-aide { margin:0; font-size:.85rem; flex:1; }
+  .ent-brouillon-corps { flex:1 1 0; min-height:0; display:flex; flex-direction:column; } .ent-brouillon-corps > .ent-attente { padding:18px; }
+  @media (min-width:900px) { body:has(.ent-brouillon:not([hidden])) { padding-right:min(46vw, 680px); } }
+  @media (max-width:899px) { .ent-brouillon { left:0; width:auto; top:auto; height:min(56vh, calc(100vh - var(--esp-clavier, 0px) - 60px)); border-left:0; border-top:1px solid var(--ligne-forte); box-shadow:0 -10px 30px rgba(30,35,51,.14); } .ent-brouillon.replie { height:auto; } .ent-brouillon.replie .ent-brouillon-corps { display:none; } .ent-brouillon .ent-brouillon-nom { cursor:pointer; } .ent-brouillon .ent-brouillon-nom::after { content:" ▾"; } .ent-brouillon.replie .ent-brouillon-nom::after { content:" ▴"; } .ent-zone { scroll-margin-top:70px; }
+    body:has(.ent-brouillon:not([hidden], .replie)) main { padding-bottom:58vh; } }
+  @media print { .ent-brouillon { display:none; } }
   body.esp-large .ent-hors-ecran { display:none; }
   .ent-probleme .ent-saisie { display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; } .ent-probleme .ent-champ { flex:0 1 240px; min-height:42px; font-size:1.15rem; }
   .ent-resultat { font-size:.88rem; font-weight:600; color:var(--doux); }
@@ -503,7 +511,7 @@ const ESSAI = new URLSearchParams(location.search).has("essai") || !SUPABASE_URL
 
 // Version des listes : à changer à chaque modification de notions.js, contenus/index.js
 // ou exercices/index.js, pour que les navigateurs ne gardent pas une ancienne copie en cache.
-const V = "2026-12-25e";
+const V = "2026-12-25f";
 const { MATIERES, PROGRAMMES, NIVEAUX_PRIMAIRE, niveauxDePastille, idNotion, STATUTS } = await import(`./notions.js?v=${V}`);
 const { CONTENUS, NIVEAUX } = await import(`./contenus/index.js?v=${V}`);
 const { BANQUES } = await import(`./exercices/index.js?v=${V}`);
@@ -1202,7 +1210,7 @@ async function afficherNotion(id, suite) {
   // Niveaux de l'élève connecté, ou de l'élève dont la prof vient d'ouvrir la fiche
   const niveaux = info?.classe === "Primaire" ? niveauxDe(moiEleve ?? eleveCourant) : null;
   if (!info || !CONTENUS[id] || !notionVisible(id, niveaux)) { location.hash = ""; return; }
-  const adresse = location.hash, exercice = info.classe !== "Primaire" && suite && !ONGLETS[suite] ? suite : null;
+  const adresse = location.hash, exercice = suite && !ONGLETS[suite] ? suite : null;
   $("retour-notion").href = exercice ? adresseOnglet(id, "Exercices") : retourNotion;
   $("retour-notion").textContent = exercice ? "← Tous les exercices" : moiEleve ? "← Mon espace" : "← Retour à la fiche";
   $("notion-titre").textContent = info.notion;
@@ -1252,7 +1260,8 @@ async function afficherNotion(id, suite) {
       const programme = MATIERES[info.matiere].cle(info.classe), qui = utilisateur?.id ?? "anonyme";
       import(`./exercices/moteur.js?v=${V}`).then((m) => m.monterEntrainement(boite, {
         mode: nomPartie,
-        atelier: nomPartie === "Exercices" && info.classe !== "Primaire" ? {
+        brouillon: nomPartie === "Automatismes" ? { cle: programme, cleBrouillon: `brouillon:${qui}` } : null,
+        atelier: nomPartie === "Exercices" ? {
           cle: programme, page: zone, max: 10, id: exercice, adresse: adresseOnglet(id, "Exercices"), adresseDe: (e) => adresseNotion(id, e),
           cleStock: `exercices:${qui}:${id}`, cleCopie: (e) => `copie:${qui}:exercices-${id}:${e}`,
         } : null,
