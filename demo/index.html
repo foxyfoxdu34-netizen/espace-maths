@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Démo : un sujet de bac de physique-chimie à faire à l'écran</title>
+<meta name="description" content="Un sujet type de Terminale à faire à l'écran, sans compte : énoncé à gauche, éditeur à droite, lecture à voix haute et corrigés.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Un sujet de bac de physique-chimie à faire à l'écran">
+<meta property="og:description" content="Énoncé à gauche, éditeur à droite, lecture à voix haute et corrigés. Sans compte.">
+<meta property="og:url" content="https://foxyfoxdu34-netizen.github.io/espace-maths/demo/">
+<meta property="og:image" content="https://foxyfoxdu34-netizen.github.io/espace-maths/demo/apercu.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<!-- (id notion-contenu : attendu par espace.css) Page publique : ni compte, ni Supabase, ni lien vers le reste du site. Le sujet, l'éditeur et la voix viennent des
+     fichiers du site ; les styles et la fonction rendre() sont recopiés d'index.html (à reporter ici s'ils changent). -->
+<style>
+  :root {
+    --fond:#f6f2ea; --carte:#fffdf8; --texte:#1e2333; --doux:#676b78; --accent:#27489b; --accent-fonce:#1b3577;
+    --accent-clair:#e8edf8; --ligne:#e6dfd2; --ligne-forte:#d3cab9; --erreur:#b3261e; --ok:#2e7d54; --ok-clair:#dff1e6;
+    --attention:#b67d00; --attention-clair:#fcf0cf; --pc:#b4532a; --pc-clair:#f8e6dc;
+    --titres:"Fraunces", Georgia, "Times New Roman", serif;
+    --ombre:0 1px 2px rgba(30,35,51,.05), 0 6px 20px rgba(30,35,51,.05);
+    --rayon:16px;
+  }
+  * { box-sizing: border-box; min-width:0; }
+  html { -webkit-text-size-adjust:100%; }
+  body { margin:0; font:16px/1.55 "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--fond); color:var(--texte); -webkit-font-smoothing:antialiased; }
+  ::selection { background:#cfdaf3; }
+
+  /* Barre du site */
+  .barre-site { position:sticky; top:0; z-index:20; background:rgba(246,242,234,.88); backdrop-filter:saturate(1.4) blur(10px); -webkit-backdrop-filter:saturate(1.4) blur(10px); border-bottom:1px solid var(--ligne); }
+  .barre-site-int { max-width:880px; margin:0 auto; padding:12px 20px; display:flex; align-items:center; gap:12px; }
+  .marque { display:flex; align-items:center; gap:10px; text-decoration:none; color:var(--texte); }
+  .logo { width:36px; height:36px; border-radius:10px; background:var(--accent); color:#fff; display:grid; place-items:center; font:600 1.25rem/1 var(--titres); box-shadow:inset 0 -2px 0 rgba(0,0,0,.18); }
+  .marque-nom { font:600 1.15rem/1.1 var(--titres); letter-spacing:-.01em; }
+  .marque-nom small { display:block; font:500 .72rem/1.3 "Inter", system-ui, sans-serif; color:var(--doux); letter-spacing:.02em; }
+
+  main { max-width:880px; margin:0 auto; padding:32px 20px 64px; }
+  h1, h2, h3, h4 { font-family:var(--titres); font-weight:600; letter-spacing:-.015em; line-height:1.2; }
+  h1 { font-size:2.15rem; margin:0 0 6px; }
+  h2 { font-size:1.3rem; margin:0 0 14px; }
+  .sous { color:var(--doux); margin:0 0 28px; }
+  .carte { background:var(--carte); border:1px solid var(--ligne); border-radius:var(--rayon); padding:24px; margin-bottom:20px; box-shadow:var(--ombre); }
+  label { display:block; font-size:.88rem; font-weight:500; color:var(--doux); margin-bottom:6px; }
+  input, select, textarea { width:100%; padding:10px 12px; border:1px solid var(--ligne-forte); border-radius:10px; font:inherit; background:#fff; color:inherit; transition:border-color .15s, box-shadow .15s; }
+  input:focus, select:focus, textarea:focus { outline:none; border-color:var(--accent); box-shadow:0 0 0 3px rgba(39,72,155,.15); }
+  input::placeholder, textarea::placeholder { color:#a3a3ab; }
+  textarea { resize:vertical; min-height:70px; }
+  .champ { margin-bottom:16px; }
+  button { padding:10px 18px; border:0; border-radius:10px; background:var(--accent); color:#fff; font:inherit; font-weight:500; cursor:pointer; transition:background .15s, color .15s, box-shadow .15s; }
+  button:hover { background:var(--accent-fonce); }
+  button:focus-visible, a:focus-visible, summary:focus-visible, [tabindex]:focus-visible { outline:3px solid rgba(39,72,155,.35); outline-offset:2px; }
+  button.discret { background:transparent; color:var(--doux); padding:6px 10px; font-weight:400; }
+  button.discret:hover { color:var(--erreur); background:#f8e9e7; }
+  a { color:var(--accent); }
+  .erreur { color:var(--erreur); font-size:.9rem; min-height:1.2em; margin:8px 0 0; }
+
+  /* Contenu des cours */
+  .contenu { line-height:1.7; }
+  .contenu h2 { font-size:1.45rem; margin:40px 0 12px; padding-bottom:8px; border-bottom:2px solid var(--ligne); }
+  .contenu h2:first-child { margin-top:0; }
+  .contenu h3 { font-size:1.15rem; margin:28px 0 8px; color:var(--accent-fonce); }
+  .contenu strong { font-weight:600; }
+  .contenu blockquote { margin:16px 0; padding:12px 18px; background:#f2f5fc; border-left:4px solid var(--accent); border-radius:0 12px 12px 0; }
+  .contenu blockquote p { margin:6px 0; }
+  .contenu table { border-collapse:separate; border-spacing:0; margin:12px 0 18px; font-size:.95rem; display:block; overflow-x:auto; position:relative; width:fit-content; max-width:100%; border:1px solid var(--ligne-forte); border-radius:10px; }
+  .contenu th, .contenu td { border-right:1px solid var(--ligne); border-bottom:1px solid var(--ligne); padding:7px 12px; text-align:center; background:#fff; }
+  .contenu tr > :last-child { border-right:0; }
+  .contenu tbody tr:last-child > * { border-bottom:0; }
+  .contenu th { background:#f4efe5; font-weight:600; }
+  .contenu code { background:#f1ece2; padding:1px 5px; border-radius:5px; font-size:.9em; }
+  .contenu pre { background:#1e2333; color:#f3efe6; padding:14px 16px; border-radius:12px; overflow-x:auto; font-size:.9rem; }
+  .contenu pre code { background:none; padding:0; }
+  .contenu details { margin:10px 0 20px; border:1px solid var(--ligne); border-radius:12px; padding:10px 14px; background:#fff; }
+  .contenu details[open] { background:#fbfaf6; }
+  .contenu details summary { cursor:pointer; color:var(--accent); font-weight:600; }
+  .contenu ol > li details { display:inline-block; margin:2px 0 8px 8px; padding:2px 10px; vertical-align:top; }
+  .contenu ol > li { margin-bottom:6px; }
+  .contenu .katex-display { overflow-x:auto; overflow-y:hidden; padding:4px 0; }
+  .contenu hr { border:0; border-top:1px solid var(--ligne); margin:28px 0; }
+
+  .ent-enregistre { color:var(--ok); font-size:.92rem; }
+  .ent-enregistre.ent-echec { color:var(--erreur); }
+  .ent-aide { color:var(--doux); font-size:.92rem; margin:0 0 14px; }
+  .ent-score { font:600 1.25rem/1.3 var(--titres); margin:0 0 8px; }
+
+  /* Épreuves types */
+  .ep-commandes { display:flex; flex-wrap:wrap; gap:10px; align-items:center; position:sticky; top:60px; z-index:5; background:var(--carte); padding:10px 0; margin-bottom:8px; border-bottom:1px solid var(--ligne); }
+  .ep-quitter, .ep-titre, .ep-plein, .ep-bascule, body:not(.esp-large) .ep-droite { display:none; }
+  .ep-chrono { font:600 1.2rem/1 var(--titres); font-variant-numeric:tabular-nums; margin-left:auto; }
+  .ep-chrono.fini { color:var(--erreur); }
+  .ep-points { font:500 .9rem/1 Inter, sans-serif; color:var(--doux); white-space:nowrap; }
+  .ep-notes { border:1px solid #c9d4ef; border-radius:var(--rayon); padding:18px 20px; margin-top:32px; background:#f6f8fd; }
+  .contenu .ep-notes h2 { margin-top:0; border:0; padding:0; }
+  .ep-notes label { display:flex; justify-content:space-between; gap:12px; align-items:center; margin:8px 0; font-weight:400; color:var(--texte); }
+  .ep-notes input[type=number] { width:88px; flex:none; }
+  .ep-notes button { margin:8px 0 12px; }
+
+  /* Lecture vocale */
+  button.ecouter { display:inline-grid; place-items:center; width:32px; height:32px; padding:0; margin:-6px 0 -6px 8px; border-radius:50%; background:var(--accent-clair); color:var(--accent); vertical-align:middle; }
+  button.ecouter:hover, button.ecouter.en-lecture { background:var(--accent); color:#fff; }
+  .contenu details > button.ecouter { float:right; margin:0 0 4px 8px; }
+  .contenu details:not([open]) > button.ecouter { display:none; }
+  .contenu .lecture-active { background:#fff3cd; border-radius:8px; box-shadow:0 0 0 4px #fff3cd; }
+  .contenu tr.lecture-active > * { background:#fff3cd; }
+  .lecteur { position:fixed; z-index:110; left:50%; bottom:max(14px, env(safe-area-inset-bottom)); transform:translateX(-50%); width:max-content; max-width:calc(100vw - 20px); background:var(--carte); border:1px solid var(--ligne-forte); border-radius:18px; padding:8px 10px; box-shadow:0 6px 28px rgba(30,35,51,.22); }
+  .lecteur-commandes { display:flex; align-items:center; gap:6px; }
+  .lecteur button { display:grid; place-items:center; flex:none; width:40px; height:40px; padding:0; border-radius:50%; background:transparent; color:var(--accent); }
+  .lecteur button:hover { background:var(--accent-clair); }
+  .lecteur button.lecteur-principal { background:var(--accent); color:#fff; }
+  .lecteur button.lecteur-principal:hover { background:var(--accent-fonce); }
+  .lecteur select { width:auto; max-width:150px; padding:7px 8px; font-size:.9rem; }
+  .lecteur-message { margin:6px 6px 2px; font-size:.88rem; color:var(--erreur); max-width:420px; }
+  .lecteur-message:empty { display:none; }
+  body.lecture-ouverte main { padding-bottom:140px; }
+  [hidden] { display:none !important; }
+  @media (max-width:600px) {
+    main { padding:22px 14px 56px; }
+    .carte { padding:18px; border-radius:14px; }
+    h1 { font-size:1.75rem; }
+    .marque-nom small { display:none; }
+    .contenu h2 { font-size:1.3rem; }
+    .lecteur-commandes { gap:3px; }
+    .lecteur select { max-width:27vw; padding:7px 4px; font-size:.82rem; }
+  }
+  @media print {
+    .barre-site, .retour, .onglets, .lecteur, .ep-commandes, .ep-notes, button { display:none !important; }
+    body { background:#fff; }
+    .carte { box-shadow:none; border:0; padding:0; }
+  }
+
+  /* Accueil de la démo */
+  #accueil .sous { max-width:60ch; margin-bottom:22px; }
+  .demo-actions { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:28px; }
+  .demo-ouvrir { padding:13px 24px; font-size:1.05rem; }
+  .demo-image { display:block; width:100%; height:auto; border:1px solid var(--ligne-forte); border-radius:12px; box-shadow:var(--ombre); }
+  .demo-aide { margin:28px 0 0; padding:0; list-style:none; display:grid; gap:14px 28px; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); }
+  .demo-aide b { display:block; font:600 1.05rem/1.4 var(--titres); }
+  .demo-pied { margin:32px 0 0; padding-top:16px; border-top:1px solid var(--ligne); color:var(--doux); font-size:.88rem; }
+</style>
+</head>
+<body>
+<header class="barre-site">
+  <div class="barre-site-int">
+    <span class="marque">
+      <span class="logo" aria-hidden="true">∑</span>
+      <span class="marque-nom">Espace maths<small>Démo · physique-chimie, Terminale</small></span>
+    </span>
+  </div>
+</header>
+<main>
+  <section id="accueil">
+    <h1>Un sujet de bac à faire à l'écran</h1>
+    <p class="sous">Physique-chimie, Terminale spécialité : trois exercices sur un détartrant, un colis largué par drone et une gourde isotherme. Prévu pour 3 h 30, corrigés compris. Pas de compte à créer.</p>
+    <div class="demo-actions">
+      <button type="button" class="demo-ouvrir" id="ouvrir">Ouvrir le sujet</button>
+      <button type="button" class="discret" id="effacer" hidden>Effacer mes réponses</button>
+    </div>
+    <img class="demo-image" src="apercu.png" width="1200" height="630" alt="Le sujet à gauche et, à droite, une réponse avec une molécule dessinée et un calcul rédigé ligne par ligne">
+    <ul class="demo-aide">
+      <li><b>Répondre</b>Clique sur une question : sa page s'ouvre. La première fois, une présentation montre les outils un par un.</li>
+      <li><b>Écouter</b>Les boutons haut-parleur lisent l'énoncé, la présentation et les corrigés, avec la voix de ton appareil.</li>
+      <li><b>Se corriger</b>« J'ai terminé » affiche les corrigés et le barème à côté de tes réponses.</li>
+    </ul>
+    <p class="demo-pied">Sujet original, écrit sur le modèle de l'épreuve : ce n'est pas un sujet officiel. Tes réponses restent dans ce navigateur, elles ne sont envoyées nulle part.<span id="credit-ecriture"> La lecture de l'écriture à la main utilise un modèle entraîné sur <a href="https://arxiv.org/abs/2404.10690" rel="noopener">MathWriting</a> (Google), sous licence <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr" rel="noopener">CC BY-NC-SA 4.0</a>.</span></p>
+  </section>
+  <section id="sujet" hidden><div class="carte"><div id="notion-contenu" class="contenu"></div></div></section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js" defer></script>
+<script type="module">
+import { monterEpreuve } from "../exercices/epreuves.js";
+import { ecranVoulu, pleinEcran } from "../exercices/espace/ecran.js";
+import epreuve from "../exercices/epreuves/PC-Tle/sujet-1.js";
+// Lecture vocale : facultative, la page fonctionne sans elle.
+import("../vocal/lecture.js").then((m) => m.installer(document.getElementById("notion-contenu"))).catch(() => {});
+
+const ECRITURE = true; // false : retire l'outil « Écrire à la main » (modèle sous licence non commerciale) et sa mention
+const COPIE = "demo-copie", CHRONO = "demo-chrono";
+const $ = (id) => document.getElementById(id);
+$("credit-ecriture").hidden = !ECRITURE;
+
+function rendre(md) {
+  const formules = [];
+  const garde = (tex, bloc) => { formules.push([tex, bloc]); return `@@F${formules.length - 1}@@`; };
+  md = md.replace(/\$\$([\s\S]+?)\$\$/g, (_, t) => garde(t, true))
+         .replace(/\$([^$\n]+?)\$/g, (_, t) => garde(t, false));
+  return window.marked.parse(md).replace(/@@F(\d+)@@/g, (_, i) => {
+    const [tex, bloc] = formules[+i];
+    try { return window.katex.renderToString(tex, { displayMode: bloc, throwOnError: false }); }
+    catch { return tex; }
+  });
+}
+
+const reponses = () => { try { return !!localStorage.getItem(COPIE); } catch { return false; } };
+function afficher() {
+  const ouvert = location.hash === "#sujet";
+  $("accueil").hidden = ouvert;
+  $("sujet").hidden = !ouvert;
+  scrollTo(0, 0);
+  if (!ouvert) {
+    $("notion-contenu").replaceChildren();
+    $("ouvrir").textContent = reponses() ? "Reprendre le sujet" : "Ouvrir le sujet";
+    $("effacer").hidden = !reponses();
+    return;
+  }
+  if (!window.marked || !window.katex) {
+    const p = document.createElement("p");
+    p.className = "erreur"; p.textContent = "Le sujet n'a pas pu être chargé. Vérifie la connexion à Internet, puis recharge la page.";
+    $("notion-contenu").replaceChildren(p);
+    return;
+  }
+  monterEpreuve($("notion-contenu"), epreuve, { rendre, quarts: 4, cleChrono: CHRONO, espace: { cle: "PC-Tle", cleBrouillon: COPIE, retour: "#", sans: ECRITURE ? [] : ["ecriture"] } });
+}
+$("ouvrir").addEventListener("click", () => { if (ecranVoulu()) pleinEcran(true); location.hash = "sujet"; });
+$("effacer").addEventListener("click", () => { try { localStorage.removeItem(COPIE); localStorage.removeItem(CHRONO); } catch {} afficher(); });
+addEventListener("hashchange", afficher);
+afficher();
+</script>
+</body>
+</html>

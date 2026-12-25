@@ -30,7 +30,7 @@ export function listerEpreuves(zone, cle, epreuves) {
 }
 
 // options : { rendre, quarts (échelle des notes enregistrées), cleChrono, enregistrer(resultat) facultatif,
-//             espace facultatif : { cle : programme, cleBrouillon, retour (adresse) }, écran partagé sujet et éditeur }
+//             espace facultatif : { cle : programme, cleBrouillon, retour (adresse), sans : outils retirés }, écran partagé sujet et éditeur }
 export function monterEpreuve(zone, ep, { rendre, quarts, cleChrono, enregistrer, espace }) {
   zone.replaceChildren();
   const ajouter = (html, ou = gauche) => { const t = document.createElement("template"); t.innerHTML = html; const n = [...t.content.children]; ou.append(t.content); return n; };
@@ -65,7 +65,7 @@ export function monterEpreuve(zone, ep, { rendre, quarts, cleChrono, enregistrer
     const bCopie = el("button", "discret ep-impr", "Imprimer ma copie");
     bCopie.type = "button";
     bCopie.addEventListener("click", () => { document.body.classList.add("impression-copie"); window.print(); document.body.classList.remove("impression-copie"); });
-    ecran = ecranPartage({ zone, barre, gauche, droite, titre: ep.titre, retour: espace.retour, apres: bImprimer, aLEcran: [bCopie], espace: { cle: espace.cle, cleBrouillon: espace.cleBrouillon, exercices: copies } });
+    ecran = ecranPartage({ zone, barre, gauche, droite, titre: ep.titre, retour: espace.retour, apres: bImprimer, aLEcran: [bCopie], espace: { cle: espace.cle, cleBrouillon: espace.cleBrouillon, sans: espace.sans, exercices: copies } });
   }
   const partage = () => !!ecran?.partage();
 
