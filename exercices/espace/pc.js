@@ -24,7 +24,7 @@ const bloc = (o) => ({
     // Un bloc au repos cache sa barre : quand on le touche, la page défile d'autant pour que rien ne bouge sous le doigt.
     let avant = null;
     const noter = (ev) => { avant = zone.contains(ev.target) ? [ev.target, ev.target.getBoundingClientRect().top] : null; };
-    const compenser = () => { if (!avant?.[0].isConnected) return; const d = avant[0].getBoundingClientRect().top - avant[1]; avant = null; if (Math.abs(d) > 1) window.scrollBy({ top: d, behavior: "instant" }); };
+    const compenser = () => { if (!avant?.[0].isConnected) return; const d = avant[0].getBoundingClientRect().top - avant[1]; avant = null; if (Math.abs(d) > 1) (zone.closest(".esp-page") ?? window).scrollBy({ top: d, behavior: "instant" }); };
     window.addEventListener("pointerdown", noter, true);
     window.addEventListener("pointerdown", compenser);
     return {
