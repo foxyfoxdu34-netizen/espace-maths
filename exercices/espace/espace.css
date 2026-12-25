@@ -219,3 +219,32 @@ p.esp-titre { font:600 1.02rem/1.3 var(--titres); margin:6px 2px; }
   .ep-enonce { break-inside:auto; } h2, h3 { break-after:avoid; }
   .esp-reponse { background:none; padding:0; overflow:visible; }
 }
+
+/* Présentation de l'éditeur, en slides */
+.esp-tuto { position:fixed; inset:0; z-index:105; display:grid; place-items:center; padding:16px; background:rgba(30,35,51,.5); }
+body.lecture-ouverte .esp-tuto { padding-bottom:96px; }
+.esp-tuto-boite { display:flex; flex-direction:column; width:min(660px, 100%); height:min(640px, 100%); background:var(--carte); border-radius:18px; box-shadow:0 20px 60px rgba(30,35,51,.35); overflow:hidden; }
+.esp-tuto-haut, .esp-tuto-pied { flex:none; display:flex; align-items:center; gap:10px; padding:12px 18px; }
+.esp-tuto-haut .discret { margin-left:auto; }
+.esp-tuto-haut button { flex:none; } .esp-tuto-haut button.ecouter { display:inline-flex; align-items:center; gap:8px; width:auto; height:40px; margin:0; padding:0 16px 0 12px; border-radius:20px; font-weight:500; }
+.esp-tuto-contenu { flex:1 1 0; min-height:0; overflow-y:auto; padding:0 28px; text-align:center; outline:none; }
+.contenu.esp-tuto-boite h2 { margin:18px 0 8px; padding:0; border:0; font-size:1.5rem; }
+.contenu.esp-tuto-boite p { margin:0 auto 8px; max-width:520px; font-size:1.05rem; line-height:1.5; }
+.esp-tuto.esp-primaire p { font-size:1.2rem; }
+.esp-tuto-image { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; min-height:230px; padding:16px; border-radius:14px; background:#f2f5fc; overflow:hidden; }
+.esp-tuto-image svg { max-width:100%; max-height:170px; } .esp-tuto-image .esp-note { display:none; }
+.esp-tuto-outils { display:flex; flex-wrap:wrap; justify-content:center; gap:6px; }
+.esp-tuto-signes { display:flex; flex-direction:column; gap:5px; } .esp-tuto-rang { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:4px; } .esp-tuto-rang b { flex:0 0 180px; text-align:right; font-size:.86rem; padding-right:8px; }
+.contenu.esp-tuto-boite .esp-tuto-ou { margin:14px auto -12px; font-size:.86rem; font-weight:600; color:var(--accent); }
+.contenu .esp-tuto-sommaire { width:auto; min-width:0; flex:0 1 230px; padding:8px 10px; font-size:.92rem; }
+.esp-tuto-blocs { max-width:100%; max-height:250px; overflow:hidden; zoom:.85; background:#fff; border:1px solid var(--ligne); border-radius:10px; padding:10px 18px; text-align:left; }
+.esp-tuto-formule { background:#fff; border-radius:10px; padding:14px 30px; font-size:1.4rem; }
+.esp-tuto-blocs.long { max-height:none; zoom:.62; } .esp-tuto-blocs.large { width:420px; }
+.esp-tuto-signe { display:grid; place-items:center; min-width:34px; height:36px; padding:0 6px; font-size:.82rem; background:#fff; border:1px solid var(--ligne-forte); border-radius:9px; }
+.esp-tuto-trace { display:flex; align-items:center; gap:18px; background:#fff; border-radius:10px; padding:8px 20px; font-size:1.3rem; }
+.esp-tuto-enregistrer { display:inline-block; padding:10px 20px; border-radius:10px; background:var(--accent); color:#fff; font-weight:500; }
+.esp-tuto-pied { justify-content:space-between; border-top:1px solid var(--ligne); }
+.contenu .esp-tuto-avant { background:var(--accent-clair); color:var(--accent); } .contenu .esp-tuto-avant:disabled { visibility:hidden; }
+.esp-tuto-points { color:var(--doux); font-variant-numeric:tabular-nums; }
+@media (max-width:600px) { .esp-tuto { padding:8px; } .esp-tuto-contenu { padding:0 14px; } .esp-tuto-image { min-height:180px; padding:12px 8px; } .contenu.esp-tuto-boite h2 { font-size:1.3rem; } .contenu.esp-tuto-boite p { font-size:1rem; } .esp-tuto-rang b { flex-basis:100%; text-align:center; padding:0; } .esp-tuto-pied button { padding:10px 14px; } }
+@media print { .esp-tuto { display:none; } }

@@ -11,6 +11,11 @@ const MENUS = [
 
 const ETROIT = matchMedia("(max-width: 700px)"); // téléphone : le bandeau se referme après chaque symbole
 
+// Présentation de l'éditeur : une fois par session et par matière, à la première question ouverte (oubliée à la déconnexion, index.html)
+const TUTO = "tuto-editeur";
+const tutoVu = (matiere) => { try { return (sessionStorage.getItem(TUTO) ?? "").split(",").includes(matiere); } catch { return true; } };
+const noterTuto = (matiere) => { try { if (!tutoVu(matiere)) sessionStorage.setItem(TUTO, [sessionStorage.getItem(TUTO), matiere].filter(Boolean).join(",")); } catch {} };
+
 let outilsCharges = null;
 function chargerOutils() {
   return (outilsCharges ??= Promise.all([import("./maths.js"), import("./pc.js"), import("./ecriture.js")].map((m) =>
@@ -310,7 +315,22 @@ export async function monterEspace({ cle, cleBrouillon, zone: moitie, exercices,
     }
     const b = q.blocs.at(-1);
     activer(q, b);
-    setTimeout(() => { if (qActive === q) b.vue?.focus?.(); }, 40);
+    if (!tutoVu(contexte.matiere)) presenter();
+    else setTimeout(() => { if (qActive === q) b.vue?.focus?.(); }, 40);
+  }
+  let fermerPresentation = null;
+  async function presenter() {
+    const reprendre = () => { noterTuto(contexte.matiere); (bActif ?? qActive?.blocs.at(-1))?.vue?.focus?.(); };
+    finGomme(); fermerBandeau(); window.mathVirtualKeyboard?.hide(); document.activeElement?.blur?.();
+    try {
+      const m = await import("./tuto.js");
+      if (!moitie.isConnected || !qActive) return;
+      fermerPresentation = m.fermerTuto;
+      m.montrerTuto({
+        ...contexte, outils: [...outils, ...["operation"].filter((id) => !outils.some((o) => o.id === id)).map((id) => parId.get(id))], libre, demarche: !!qActive.demarche, rendu, fini: reprendre,
+        monter(zone, id, etat) { const b = { id, etat, corps: zone, q: { figures: [] } }; monterBloc(b, true); },
+      });
+    } catch (err) { console.error(err); reprendre(); }
   }
   const mot = (q) => (!q.demarche ? "réponse" : primaire ? "recherche" : "démarche");
   function majEtat(q) {
@@ -445,7 +465,7 @@ export async function monterEspace({ cle, cleBrouillon, zone: moitie, exercices,
   bGomme.setAttribute("aria-pressed", "false");
   bClavier.setAttribute("aria-pressed", String(clavierEcran.voulu));
   const fin = el("span", "esp-fin");
-  fin.append(bGomme, bAnnuler, bRetablir, bClavier);
+  fin.append(bGomme, bAnnuler, bRetablir, bClavier, bouton("", () => presenter(), { icone: "?", aide: "Revoir la présentation de l'éditeur", cls: "esp-aide" }));
   ligne.append(fin);
   barre.append(ligne, bandeau);
   barre.hidden = tete.hidden = true;
@@ -526,7 +546,7 @@ export async function monterEspace({ cle, cleBrouillon, zone: moitie, exercices,
   window.mathVirtualKeyboard.addEventListener("geometrychange", surClavier);
   function nettoyer() {
     partir();
-    fermerPanneau(); window.mathVirtualKeyboard?.hide();
+    fermerPanneau(); fermerPresentation?.(); window.mathVirtualKeyboard?.hide();
     window.mathVirtualKeyboard.removeEventListener("geometrychange", surClavier);
     window.removeEventListener("keydown", surTouche, true); window.removeEventListener("pointerup", lacher); window.removeEventListener("pointercancel", lacher);
     window.removeEventListener("pagehide", partir); window.removeEventListener("hashchange", nettoyer);

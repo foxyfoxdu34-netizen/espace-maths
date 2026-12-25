@@ -4,7 +4,7 @@
 import { direMorceaux, direFormule } from "./formules.js";
 
 const synth = window.speechSynthesis;
-const DISPO = !!synth && "SpeechSynthesisUtterance" in window;
+export const DISPO = !!synth && "SpeechSynthesisUtterance" in window;
 const REGLAGES = "lecture-vocale"; // localStorage : { vitesse, voix }
 const VITESSES = [["0.7", "Très lent"], ["0.85", "Lent"], ["1", "Normal"], ["1.2", "Rapide"]];
 const ICONES = {
@@ -157,7 +157,7 @@ function taire() {
   return parlait;
 }
 
-function lire(elements, origine) {
+export function lire(elements, origine) {
   arreter();
   const l = elements.flatMap((e) => blocs(e));
   file = l.flatMap((b, i) => phrases(b.texte).map((texte) => ({ texte, el: b.el, bloc: i })));
@@ -277,7 +277,7 @@ function creerLecteur() {
   const c = (a) => lecteur.querySelector(`[data-a="${a}"]`);
   c("avant").addEventListener("click", () => sauter(-1));
   c("apres").addEventListener("click", () => sauter(1));
-  c("fermer").addEventListener("click", arreter);
+  c("fermer").addEventListener("click", () => { arreter(); document.dispatchEvent(new Event("lecture-fermee")); });
   c("lire").addEventListener("click", () => { if (etat === "lecture") pause(); else { message(""); reprendre(); } });
   c("vitesse").value = reglages.vitesse;
   c("vitesse").addEventListener("change", (e) => { reglages.vitesse = e.target.value; garder(); if (etat === "lecture") reprendre(); });
@@ -324,7 +324,7 @@ function marquerBouton(actif) {
   bouton.title = bouton.getAttribute("aria-label");
 }
 
-function creerBouton(nom, elements) {
+export function creerBouton(nom, elements) {
   const b = document.createElement("button");
   b.type = "button";
   b.className = "ecouter";
