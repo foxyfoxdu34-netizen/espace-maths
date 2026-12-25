@@ -151,9 +151,9 @@
 
   /* Onglets en pastilles */
   .onglets { display:flex; gap:4px; flex-wrap:wrap; background:#efe9de; border-radius:12px; padding:4px; margin-bottom:24px; width:fit-content; max-width:100%; }
-  .onglets button { background:none; color:var(--doux); border-radius:9px; padding:8px 16px; font-weight:500; }
-  .onglets button:hover { background:rgba(255,255,255,.6); color:var(--texte); }
-  .onglets button[aria-selected="true"] { background:#fff; color:var(--accent); font-weight:600; box-shadow:0 1px 3px rgba(30,35,51,.12); }
+  .onglets :is(button, a) { background:none; color:var(--doux); border-radius:9px; padding:8px 16px; font-weight:500; text-decoration:none; }
+  .onglets :is(button, a):hover { background:rgba(255,255,255,.6); color:var(--texte); }
+  .onglets :is([aria-selected="true"], [aria-current]) { background:#fff; color:var(--accent); font-weight:600; box-shadow:0 1px 3px rgba(30,35,51,.12); }
 
   /* Contenu des cours */
   .contenu { line-height:1.7; }
@@ -231,6 +231,29 @@
   .contenu .ent-suivi td { text-align:left; padding:5px 10px; }
   .ent-barre { display:inline-block; width:100px; height:10px; border-radius:5px; background:linear-gradient(to right, var(--ok) var(--p), #e6e0d4 var(--p)); }
   .separateur-statique { margin-top:8px; }
+  .ent-theme { width:auto; max-width:100%; padding:8px 12px; }
+  .ent-hors-programme { background:#fdf3dc; border-left:4px solid #d99a00; border-radius:0 10px 10px 0; padding:8px 14px; margin:0 0 12px; font-size:.95rem; }
+  .ent-redaction { width:100%; font:inherit; min-height:96px; }
+  .ent-questions > li.redigee { background:#f2f5fc; }
+  .ent-attendus { list-style:none; padding:0; margin:6px 0; }
+  .ent-attendus label { display:flex; gap:10px; align-items:baseline; font-weight:400; color:var(--texte); margin:4px 0; }
+  .ent-attendus input, .ep-notes input[type=checkbox] { width:18px; height:18px; flex:none; }
+
+  /* Épreuves types */
+  .ep-liste { display:grid; gap:14px; }
+  .ep-fiche { display:block; border:1px solid var(--ligne-forte); border-radius:14px; padding:16px 18px; background:#fff; color:var(--texte); text-decoration:none; }
+  .ep-fiche:hover { border-color:var(--accent); box-shadow:var(--ombre); }
+  .ep-fiche b { font:600 1.15rem/1.3 var(--titres); color:var(--accent-fonce); }
+  .ep-fiche span { display:block; color:var(--doux); font-size:.93rem; margin-top:4px; }
+  .ep-commandes { display:flex; flex-wrap:wrap; gap:10px; align-items:center; position:sticky; top:60px; z-index:5; background:var(--carte); padding:10px 0; margin-bottom:8px; border-bottom:1px solid var(--ligne); }
+  .ep-chrono { font:600 1.2rem/1 var(--titres); font-variant-numeric:tabular-nums; margin-left:auto; }
+  .ep-chrono.fini { color:var(--erreur); }
+  .ep-points { font:500 .9rem/1 Inter, sans-serif; color:var(--doux); white-space:nowrap; }
+  .ep-notes { border:1px solid #c9d4ef; border-radius:var(--rayon); padding:18px 20px; margin-top:32px; background:#f6f8fd; }
+  .contenu .ep-notes h2 { margin-top:0; border:0; padding:0; }
+  .ep-notes label { display:flex; justify-content:space-between; gap:12px; align-items:center; margin:8px 0; font-weight:400; color:var(--texte); }
+  .ep-notes input[type=number] { width:88px; flex:none; }
+  .ep-notes button { margin:8px 0 12px; }
 
   /* Lecture vocale */
   button.ecouter { display:inline-grid; place-items:center; width:32px; height:32px; padding:0; margin:-6px 0 -6px 8px; border-radius:50%; background:var(--accent-clair); color:var(--accent); vertical-align:middle; }
@@ -263,7 +286,7 @@
     .lecteur select { max-width:27vw; padding:7px 4px; font-size:.82rem; }
   }
   @media print {
-    .barre-site, .retour, .onglets, .lecteur, button { display:none !important; }
+    .barre-site, .retour, .onglets, .lecteur, .ep-commandes, .ep-notes, button { display:none !important; }
     body { background:#fff; }
     .carte { box-shadow:none; border:0; padding:0; }
   }
@@ -378,6 +401,7 @@
       </div>
       <div class="choix-matieres" id="choix-niveaux" role="group" aria-label="Niveaux débloqués" hidden></div>
       <div class="onglets onglets-matiere" role="tablist" id="onglets-matiere" hidden></div>
+      <nav class="onglets onglets-matiere" id="onglets-section" aria-label="Parties" hidden></nav>
       <div class="barre" id="barre-notions"></div>
       <p class="legende" id="legende-notions"></p>
       <div id="notions"></div>
@@ -475,10 +499,11 @@ const ESSAI = new URLSearchParams(location.search).has("essai") || !SUPABASE_URL
 
 // Version des listes : à changer à chaque modification de notions.js, contenus/index.js
 // ou exercices/index.js, pour que les navigateurs ne gardent pas une ancienne copie en cache.
-const V = "2026-12-24w";
+const V = "2026-12-25a";
 const { MATIERES, PROGRAMMES, NIVEAUX_PRIMAIRE, niveauxDePastille, idNotion, STATUTS } = await import(`./notions.js?v=${V}`);
 const { CONTENUS, NIVEAUX } = await import(`./contenus/index.js?v=${V}`);
 const { BANQUES } = await import(`./exercices/index.js?v=${V}`);
+const { APPROFONDISSEMENT, EPREUVES } = await import(`./exercices/sections.js?v=${V}`);
 // Lecture vocale : facultative, le site fonctionne sans elle.
 import("./vocal/lecture.js").then((m) => m.installer(document.getElementById("notion-contenu"))).catch(() => {});
 
@@ -626,6 +651,8 @@ async function detecterRole() {
 // ---- Routage : #eleve-<id> ouvre une fiche, sinon la liste ----
 async function router() {
   if (!utilisateur) { montrer("connexion"); return; }
+  const sec = decodeURIComponent(location.hash).match(/^#(approfondissement|epreuves)-((?:PC-)?[^-]+)(?:-(.+))?$/);
+  if (sec) { await afficherSection(...sec.slice(1)); return; }
   const n = location.hash.match(/^#notion-(.+)$/);
   if (n) { await afficherNotion(decodeURIComponent(n[1])); return; }
   if (moiEleve) { await afficherEspaceEleve(); return; }
@@ -823,6 +850,7 @@ async function afficherNotions() {
   afficherNiveaux();
   const domaines = domainesDe(e);
   const cle = cleDe(e);
+  remplirSections($("onglets-section"), cle, "notions");
   const matiere = matiereAffichee(e);
   $("titre-notions").textContent = `Notions du programme (${e.classe}${matiere === "maths" ? "" : ", " + MATIERES[matiere].libelle.toLowerCase()})`;
   $("option-expertes").hidden = !!moiEleve || e.classe !== "Tle" || matiere !== "maths";
@@ -965,7 +993,9 @@ async function afficherResultats() {
     const sum = document.createElement("summary");
     const nom = document.createElement("span");
     nom.className = "titre-domaine";
-    nom.textContent = info ? (info.matiere === "maths" ? info.notion : `${MATIERES[info.matiere].libelle} · ${info.notion}`) : notionId;
+    const section = sectionDuResultat(notionId);
+    const echelle = section?.type === "epreuves" ? QUARTS : 1;
+    nom.textContent = section ? section.titre : info ? (info.matiere === "maths" ? info.notion : `${MATIERES[info.matiere].libelle} · ${info.notion}`) : notionId;
     const resume = document.createElement("span");
     resume.className = "compte";
     const pct = Math.round(100 * score / total);
@@ -984,7 +1014,7 @@ async function afficherResultats() {
     p.className = "a-revoir";
     if (aRevoir.length) {
       const b = document.createElement("b"); b.textContent = "À revoir : ";
-      p.append(b, aRevoir.map((c) => `${c.libelle} (${c.ok}/${c.total})`).join(" ; "));
+      p.append(b, aRevoir.map((c) => `${c.libelle} (${nombre(c.ok / echelle)}/${nombre(c.total / echelle)})`).join(" ; "));
     } else p.textContent = "Rien à revoir : toutes les compétences travaillées sont réussies à 70 % ou plus.";
     det.append(p);
 
@@ -997,8 +1027,8 @@ async function afficherResultats() {
     table.append(tete);
     for (const r of series.slice(0, 10)) {
       const tr = document.createElement("tr");
-      const ratees = Object.values(r.details ?? {}).filter((d) => d.ok < d.total).map((d) => d.libelle).join(" ; ");
-      for (const t of [dateHeure(r.created_at), r.mode === "Automatismes" ? "Automatismes" : "Exercice", `${r.score} / ${r.total}`, ratees || "—"]) {
+      const ratees = Object.values(r.details ?? {}).filter((d) => d.ok < d.total * (echelle > 1 ? SEUIL_REVOIR : 1)).map((d) => d.libelle).join(" ; ");
+      for (const t of [dateHeure(r.created_at), section?.type === "epreuves" ? "Épreuve" : r.mode === "Automatismes" ? "Automatismes" : "Exercice", `${nombre(r.score / echelle)} / ${nombre(r.total / echelle)}`, ratees || "—"]) {
         const td = document.createElement("td"); td.textContent = t; tr.append(td);
       }
       table.append(tr);
@@ -1010,7 +1040,14 @@ async function afficherResultats() {
       plus.textContent = `Les 10 dernières séries sont affichées (sur ${series.length}).`;
       det.append(plus);
     }
-    if (info && CONTENUS[notionId] && notionVisible(notionId, niveauxDe(eleveCourant))) {
+    if (section) {
+      const lien = document.createElement("a");
+      lien.className = "lien-notion";
+      lien.href = section.adresse;
+      lien.textContent = section.type === "epreuves" ? "→ Ouvrir l'épreuve" : "→ Ouvrir l'approfondissement";
+      lien.addEventListener("click", () => { retourNotion = location.hash || "#"; });
+      det.append(lien);
+    } else if (info && CONTENUS[notionId] && notionVisible(notionId, niveauxDe(eleveCourant))) {
       const lien = document.createElement("a");
       lien.className = "lien-notion";
       lien.href = "#notion-" + encodeURIComponent(notionId);
@@ -1220,6 +1257,88 @@ async function afficherNotion(id) {
     onglets.append(b);
   }
   onglets.firstElementChild?.click();
+}
+
+// ---- Approfondissement et épreuves types (Terminale et 3e) ----
+// Clé du programme : "Tle", "3e", "PC-Tle" ou "PC-3e". Adresses : #approfondissement-<clé>, #epreuves-<clé>[-<épreuve>].
+const QUARTS = 4; // les notes d'épreuve sont enregistrées en quarts de point (la base n'accepte que des entiers)
+const nombre = (x) => String(Math.round(x * 100) / 100).replace(".", ",");
+const nomEpreuves = (cle) => `Épreuves types ${cle.endsWith("Tle") ? "bac" : "brevet"}`;
+const matiereDeCle = (cle) => (cle.startsWith("PC-") ? "pc" : "maths");
+const idSection = (type, cle, epreuve) => [type, cle, epreuve].filter(Boolean).join("|");
+
+function sectionDuResultat(id) {
+  const [type, cle, slug] = id.split("|");
+  if (type !== "approfondissement" && type !== "epreuves") return null;
+  const matiere = matiereDeCle(cle) === "pc" ? " (physique-chimie)" : "";
+  const ep = EPREUVES[cle]?.find((x) => x.slug === slug);
+  return { type, titre: (type === "epreuves" ? `Épreuve type : ${ep?.titre ?? slug}` : "Approfondissement") + matiere, adresse: "#" + [type, cle, slug].filter(Boolean).join("-") };
+}
+
+// Onglets « Notions », « Approfondissement » et « Épreuves types », sur la fiche et sur les deux pages
+function remplirSections(zone, cle, actif) {
+  zone.replaceChildren();
+  const liste = [["notions", "Notions du programme", retourNotion]];
+  if (APPROFONDISSEMENT[cle]) liste.push(["approfondissement", "Approfondissement", "#approfondissement-" + cle]);
+  if (EPREUVES[cle]?.length) liste.push(["epreuves", nomEpreuves(cle), "#epreuves-" + cle]);
+  zone.hidden = liste.length < 2;
+  if (zone.hidden) return;
+  for (const [type, libelle, adresse] of liste) {
+    const a = document.createElement("a");
+    a.textContent = libelle;
+    if (type === actif) a.setAttribute("aria-current", "page");
+    if (actif !== "notions" || type !== "notions") a.href = adresse;
+    if (actif === "notions") a.addEventListener("click", () => { retourNotion = location.hash || "#"; });
+    zone.append(a);
+  }
+}
+
+async function afficherSection(type, cle, slug) {
+  const eleve = moiEleve ?? eleveCourant;
+  const matiere = matiereDeCle(cle), classe = cle.replace("PC-", "");
+  // Un élève n'ouvre que les pages de sa classe et de ses matières
+  const permis = estProf || (moiEleve && moiEleve.classe === classe && matieresDe(moiEleve).includes(matiere));
+  const fiche = type === "epreuves" && slug ? EPREUVES[cle]?.find((x) => x.slug === slug) : null;
+  if (!permis || !(type === "epreuves" ? EPREUVES[cle]?.length : APPROFONDISSEMENT[cle]) || (slug && !fiche)) { location.hash = ""; return; }
+  if (moiEleve) matiereCourante = matiere;
+  $("retour-notion").href = fiche ? "#epreuves-" + cle : retourNotion;
+  $("retour-notion").textContent = fiche ? "← Toutes les épreuves" : moiEleve ? "← Mon espace" : "← Retour à la fiche";
+  $("notion-titre").textContent = fiche ? fiche.titre : type === "epreuves" ? nomEpreuves(cle) : "Approfondissement";
+  $("notion-classe").textContent = classe;
+  $("notion-domaine").textContent = MATIERES[matiere].libelle;
+  montrer("notion");
+  window.scrollTo(0, 0);
+  window.mathVirtualKeyboard?.hide();
+  remplirSections($("onglets"), cle, type);
+  const zone = $("notion-contenu"), adresse = location.hash;
+  zone.textContent = "Chargement…";
+  const enregistrer = (id) => (moiEleve ? (r) => donnees.enregistrerResultat(id, r) : null);
+  try {
+    await chargerBiblios();
+    if (type === "approfondissement") {
+      const boite = document.createElement("section");
+      zone.replaceChildren(boite);
+      const trouver = (nom) => PROGRAMMES[cle].find(([, ns]) => ns.includes(nom))?.[0];
+      const { monterEntrainement } = await import(`./exercices/moteur.js?v=${V}`);
+      await monterEntrainement(boite, {
+        mode: "Approfondissement",
+        chemin: new URL(`./exercices/${APPROFONDISSEMENT[cle]}?v=${V}`, location.href).href,
+        rendre,
+        cleSuivi: `suivi:${utilisateur?.id ?? "anonyme"}:${idSection(type, cle)}`,
+        domaineDe: trouver,
+        suitNotion: (nom) => !trouver(nom)?.startsWith("Maths expertes") || !eleve || !!eleve.maths_expertes,
+        lienNotion: (nom) => { const d = trouver(nom); return d && CONTENUS[idNotion(cle, d, nom)] ? "#notion-" + encodeURIComponent(idNotion(cle, d, nom)) : null; },
+        enregistrer: enregistrer(idSection(type, cle)),
+        revoir: () => {},
+      });
+      return;
+    }
+    const { listerEpreuves, monterEpreuve } = await import(`./exercices/epreuves.js?v=${V}`);
+    if (!fiche) { listerEpreuves(zone, cle, EPREUVES[cle]); return; }
+    const epreuve = (await import(`./exercices/epreuves/${cle}/${slug}.js?v=${V}`)).default;
+    if (location.hash !== adresse) return;
+    monterEpreuve(zone, epreuve, { rendre, quarts: QUARTS, cleChrono: `chrono:${utilisateur?.id ?? "anonyme"}:${cle}:${slug}`, enregistrer: enregistrer(idSection(type, cle, slug)) });
+  } catch (err) { zone.textContent = "Impossible d'afficher cette page : " + err.message; }
 }
 
 // ---- Flèches du ruban ----
