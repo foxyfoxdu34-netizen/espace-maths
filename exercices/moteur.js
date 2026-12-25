@@ -290,7 +290,7 @@ const el = (tag, cls, texte) => {
 //             lienNotion(nom) facultatif : adresse d'une notion citée par une compétence (approfondissement),
 //             suitNotion(nom) facultatif : l'élève suit-il cette notion ?
 //             enregistrer(resultat) facultatif : envoie le bilan en ligne (compte élève),
-//             atelier facultatif : { cle : programme, page, id, adresse, cleStock, cleCopie(id) }, un problème à la fois sur écran
+//             atelier facultatif : { cle : programme, page, id, adresse (accueil), adresseDe(id), cleStock, cleCopie(id), max }, un problème à la fois sur écran
 //             partagé (énoncé et éditeur). Sans id connu : page d'accueil, avec les problèmes commencés sur cet appareil }
 export async function monterEntrainement(boite, options) {
   const { mode, rendre, revoir, cleSuivi, enregistrer } = options;
@@ -302,13 +302,14 @@ export async function monterEntrainement(boite, options) {
   const approfondir = mode === "Approfondissement";
   const { atelier } = options;
   const [{ ecranPartage, ecranVoulu, pleinEcran }, stock] = atelier
-    ? await Promise.all([import("./espace/ecran.js"), import("./atelier.js").then((m) => m.stockProblemes(atelier.cleStock, atelier.cleCopie))]) : [{}];
+    ? await Promise.all([import("./espace/ecran.js"), import("./atelier.js").then((m) => m.stockProblemes(atelier.cleStock, atelier.cleCopie, atelier.max))]) : [{}];
   let ecran = null; // écran partagé du problème ouvert
 
   const entete = el("div", "ent-entete");
   entete.append(el("h2", "", approfondir ? "Problèmes d'approfondissement" : mode === "Automatismes" ? "S'entraîner : automatismes" : "S'entraîner : exercices"));
   entete.append(el("p", "ent-aide", approfondir
     ? `Des problèmes longs et difficiles, tirés au hasard, qui mélangent plusieurs notions. Certains sortent du programme : la notion nouvelle est alors expliquée dans l'énoncé. Prends le temps de chercher, et n'ouvre un coup de pouce que si tu es bloqué. ${atelier ? "L'énoncé s'affiche à gauche et tu rédiges à droite. " : ""}Les calculs sont corrigés automatiquement ; tes réponses rédigées sont à comparer au corrigé.`
+    : atelier ? "Les questions changent à chaque fois. L'énoncé s'affiche à gauche et tu rédiges ta démarche à droite. Tes résultats, tapés sous les questions, sont corrigés automatiquement."
     : "Les questions changent à chaque fois. Clique dans une case réponse : le clavier mathématique s'ouvre en bas de l'écran (tu peux aussi taper au clavier). Valide pour obtenir la correction et le bilan."));
   const commandes = el("div", "ent-commandes");
   entete.append(commandes);
@@ -363,9 +364,9 @@ export async function monterEntrainement(boite, options) {
       b.type = "button";
       b.setAttribute("aria-pressed", String(i === niveau));
       b.addEventListener("click", () => {
-        niveau = i;
+        niveau = i; pioche = [];
         for (const x of groupe.children) x.setAttribute("aria-pressed", String(x === b));
-        nouveau();
+        if (!atelier) nouveau();
       });
       groupe.append(b);
     });
@@ -397,9 +398,9 @@ export async function monterEntrainement(boite, options) {
       return { titre: "Série de 10 questions", questions };
     }
     if (atelier) {
-      const du = (m) => !theme || m.notions.some((n) => options.domaineDe(n) === theme);
+      const du = (m) => (!theme || m.notions.some((n) => options.domaineDe(n) === theme)) && (!niveau || m.niveau === niveau);
       const m = banque.exercices[stock.choisir(modeles.filter(du).map((x) => banque.exercices.indexOf(x)))];
-      return { niveau: m.niveau, notions: m.notions, horsProgramme: m.horsProgramme, theme, ...m.creer() };
+      return { niveau: m.niveau, notions: m.notions, horsProgramme: m.horsProgramme, theme, difficulte: niveau, ...m.creer() };
     }
     if (approfondir) {
       if (!pioche.length) pioche = modeles.filter((m) => !theme || m.notions.some((n) => options.domaineDe(n) === theme)).sort(() => Math.random() - 0.5);
@@ -414,7 +415,7 @@ export async function monterEntrainement(boite, options) {
   function nouveau() {
     window.mathVirtualKeyboard?.hide();
     const ex = tirer();
-    if (atelier) { ecran?.rester(); location.hash = `${atelier.adresse}-${stock.ajouter(ex)}`; return; }
+    if (atelier) { ecran?.rester(); location.hash = atelier.adresseDe(stock.ajouter(ex)); return; }
     zone.replaceChildren();
     afficher(ex);
   }
@@ -427,13 +428,13 @@ export async function monterEntrainement(boite, options) {
     const liste = el("div", "ep-liste");
     for (const p of l) {
       const a = el("a", "ep-fiche");
-      a.href = `${atelier.adresse}-${p.id}`;
+      a.href = atelier.adresseDe(p.id);
       a.addEventListener("click", (ev) => { if (!ev.ctrlKey && !ev.metaKey && !ev.shiftKey && ecranVoulu()) pleinEcran(true); });
       const jour = new Date(p.maj).toLocaleDateString("fr-FR", { day: "numeric", month: "long" });
-      a.append(el("b", "", p.ex.titre), el("span", "", `${p.valide ? `Terminé${p.score?.total ? ` : ${p.score.ok} / ${p.score.total} aux calculs` : ""}` : "En cours"} · ${jour} · ${"★".repeat(p.ex.niveau)}`));
+      a.append(el("b", "", p.ex.titre), el("span", "", `${p.valide ? `Terminé${p.score?.total ? ` : ${p.score.ok} / ${p.score.total}${approfondir ? " aux calculs" : ""}` : ""}` : "En cours"} · ${jour} · ${"★".repeat(p.ex.niveau)}`));
       liste.append(a);
     }
-    zone.append(el("h3", "", "Mes problèmes"), el("p", "ent-aide", `Ils sont gardés sur cet appareil avec leur énoncé et tes réponses, dans la limite des 30 plus récents.`), liste);
+    zone.append(el("h3", "", approfondir ? "Mes problèmes" : "Mes exercices"), el("p", "ent-aide", `Ils sont gardés sur cet appareil avec leur énoncé et tes réponses, dans la limite des ${atelier.max} plus récents.`), liste);
   }
 
   // Un problème de l'atelier : énoncé à gauche, éditeur à droite
@@ -443,7 +444,7 @@ export async function monterEntrainement(boite, options) {
     bImprimer.type = "button";
     bImprimer.addEventListener("click", () => { document.body.classList.add("impression-tout"); window.print(); document.body.classList.remove("impression-tout"); });
     page.replaceChildren(barre, gauche, droite);
-    theme = p.ex.theme ?? "";
+    theme = p.ex.theme ?? ""; niveau = p.ex.difficulte ?? 0;
     afficher(p.ex, { p, barre, gauche, droite, bImprimer });
   }
 

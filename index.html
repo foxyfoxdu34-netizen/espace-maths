@@ -503,7 +503,7 @@ const ESSAI = new URLSearchParams(location.search).has("essai") || !SUPABASE_URL
 
 // Version des listes : à changer à chaque modification de notions.js, contenus/index.js
 // ou exercices/index.js, pour que les navigateurs ne gardent pas une ancienne copie en cache.
-const V = "2026-12-25d";
+const V = "2026-12-25e";
 const { MATIERES, PROGRAMMES, NIVEAUX_PRIMAIRE, niveauxDePastille, idNotion, STATUTS } = await import(`./notions.js?v=${V}`);
 const { CONTENUS, NIVEAUX } = await import(`./contenus/index.js?v=${V}`);
 const { BANQUES } = await import(`./exercices/index.js?v=${V}`);
@@ -658,7 +658,7 @@ async function router() {
   const sec = decodeURIComponent(location.hash).match(/^#(approfondissement|epreuves)-((?:PC-)?[^-]+)(?:-(.+))?$/);
   if (sec) { await afficherSection(...sec.slice(1)); return; }
   const n = location.hash.match(/^#notion-(.+)$/);
-  if (n) { await afficherNotion(decodeURIComponent(n[1])); return; }
+  if (n) { await afficherNotion(...decodeURIComponent(n[1]).split("~")); return; }
   if (moiEleve) { await afficherEspaceEleve(); return; }
   if (!estProf) { $("inconnu-email").textContent = utilisateur.email; montrer("inconnu"); return; }
   const m = location.hash.match(/^#eleve-(.+)$/);
@@ -1192,13 +1192,19 @@ function partieVisible(texte, niveaux, debut) {
   return !pastilles.length || pastilles.some((p) => niveauxDePastille(p).some((n) => niveaux.includes(n)));
 }
 
-async function afficherNotion(id) {
+// Adresse : #notion-<id>, puis ~<onglet> (voir ONGLETS) ou ~<exercice gardé sur l'appareil>
+const ONGLETS = { cours: "Cours", exercices: "Exercices", automatismes: "Automatismes", methodes: "Fiches méthodes" };
+const adresseNotion = (id, suite) => "#notion-" + encodeURIComponent(id) + (suite ? "~" + suite : "");
+const adresseOnglet = (id, partie) => adresseNotion(id, Object.keys(ONGLETS).find((k) => ONGLETS[k] === partie));
+let passage = null; // titre à montrer à l'ouverture de l'onglet, demandé par le bilan d'un exercice
+async function afficherNotion(id, suite) {
   const info = trouverNotion(id);
   // Niveaux de l'élève connecté, ou de l'élève dont la prof vient d'ouvrir la fiche
   const niveaux = info?.classe === "Primaire" ? niveauxDe(moiEleve ?? eleveCourant) : null;
   if (!info || !CONTENUS[id] || !notionVisible(id, niveaux)) { location.hash = ""; return; }
-  $("retour-notion").href = retourNotion;
-  $("retour-notion").textContent = moiEleve ? "← Mon espace" : "← Retour à la fiche";
+  const adresse = location.hash, exercice = info.classe !== "Primaire" && suite && !ONGLETS[suite] ? suite : null;
+  $("retour-notion").href = exercice ? adresseOnglet(id, "Exercices") : retourNotion;
+  $("retour-notion").textContent = exercice ? "← Tous les exercices" : moiEleve ? "← Mon espace" : "← Retour à la fiche";
   $("notion-titre").textContent = info.notion;
   $("notion-classe").textContent = info.classe;
   $("notion-domaine").textContent = info.matiere === "maths" ? info.domaine : `${MATIERES[info.matiere].libelle} · ${info.domaine}`;
@@ -1220,13 +1226,19 @@ async function afficherNotion(id) {
       const fin = bloc.indexOf("\n");
       parties[bloc.slice(0, fin).trim()] = bloc.slice(fin + 1);
     }
-  } catch (err) { zone.textContent = "Impossible d'afficher ce contenu : " + err.message; return; }
+  } catch (err) { document.body.classList.remove("esp-large"); zone.textContent = "Impossible d'afficher ce contenu : " + err.message; return; }
+  if (location.hash !== adresse) return;
+  const montrerPassage = (debut) => {
+    const h = [...zone.querySelectorAll("h2, h3")].find((x) => x.textContent.startsWith(debut));
+    (h || zone).scrollIntoView({ block: "start", behavior: "smooth" });
+  };
   const onglets = $("onglets");
   onglets.replaceChildren();
   const ouvrir = (nomPartie) => {
     for (const b of onglets.children) b.setAttribute("aria-selected", String(b.textContent === nomPartie));
     window.mathVirtualKeyboard?.hide();
-    zone.innerHTML = rendre(parties[nomPartie] ?? "");
+    const seul = exercice && nomPartie === "Exercices"; // un exercice ouvert occupe toute la page
+    zone.innerHTML = seul ? "" : rendre(parties[nomPartie] ?? "");
     if (niveaux) garderNiveaux(zone, niveaux);
     const redige = zone.childElementCount > 0;
     // Exercices interactifs (corrigés automatiquement) au-dessus des exercices rédigés
@@ -1237,8 +1249,13 @@ async function afficherNotion(id) {
       if (redige) zone.prepend(titre);
       const boite = document.createElement("section");
       zone.prepend(boite);
-      import("./exercices/moteur.js").then((m) => m.monterEntrainement(boite, {
+      const programme = MATIERES[info.matiere].cle(info.classe), qui = utilisateur?.id ?? "anonyme";
+      import(`./exercices/moteur.js?v=${V}`).then((m) => m.monterEntrainement(boite, {
         mode: nomPartie,
+        atelier: nomPartie === "Exercices" && info.classe !== "Primaire" ? {
+          cle: programme, page: zone, max: 10, id: exercice, adresse: adresseOnglet(id, "Exercices"), adresseDe: (e) => adresseNotion(id, e),
+          cleStock: `exercices:${qui}:${id}`, cleCopie: (e) => `copie:${qui}:exercices-${id}:${e}`,
+        } : null,
         niveaux,
         peutRevoir: (partie, debut) => partieVisible(parties[partie] ?? "", niveaux, debut),
         chemin: new URL("./exercices/" + BANQUES[id].replace(/^\.\//, ""), location.href).href,
@@ -1247,9 +1264,8 @@ async function afficherNotion(id) {
         // Seul un élève connecté enregistre ses bilans en ligne (la prof qui teste reste en local)
         enregistrer: moiEleve ? (r) => donnees.enregistrerResultat(id, r) : null,
         revoir: (partie, debut) => {
-          ouvrir(partie);
-          const h = [...zone.querySelectorAll("h2, h3")].find((x) => x.textContent.startsWith(debut));
-          (h || zone).scrollIntoView({ block: "start", behavior: "smooth" });
+          if (exercice) { passage = debut; location.hash = adresseOnglet(id, partie); return; }
+          ouvrir(partie); montrerPassage(debut);
         },
       })).catch((err) => { boite.textContent = "Impossible de charger les exercices interactifs : " + err.message; });
     }
@@ -1257,10 +1273,13 @@ async function afficherNotion(id) {
   for (const nomPartie of PARTIES.filter((x) => parties[x] && partieVisible(parties[x], niveaux))) {
     const b = document.createElement("button");
     b.type = "button"; b.setAttribute("role", "tab"); b.textContent = nomPartie;
-    b.addEventListener("click", () => ouvrir(nomPartie));
+    b.addEventListener("click", () => { if (exercice) location.hash = adresseOnglet(id, nomPartie); else ouvrir(nomPartie); });
     onglets.append(b);
   }
-  onglets.firstElementChild?.click();
+  const voulu = exercice ? "Exercices" : ONGLETS[suite], premier = [...onglets.children].find((b) => b.textContent === voulu) ?? onglets.firstElementChild;
+  if (premier) ouvrir(premier.textContent);
+  if (passage && premier) montrerPassage(passage);
+  passage = null;
 }
 
 // ---- Approfondissement et épreuves types (Terminale et 3e) ----
@@ -1334,7 +1353,7 @@ async function afficherSection(type, cle, slug) {
         lienNotion: (nom) => { const d = trouver(nom); return d && CONTENUS[idNotion(cle, d, nom)] ? "#notion-" + encodeURIComponent(idNotion(cle, d, nom)) : null; },
         enregistrer: enregistrer(idSection(type, cle)),
         revoir: () => {},
-        atelier: { cle, page: zone, id: slug, adresse: "#approfondissement-" + cle, cleStock: `problemes:${utilisateur?.id ?? "anonyme"}:${cle}`, cleCopie: (id) => `copie:${utilisateur?.id ?? "anonyme"}:approfondissement-${cle}:${id}` },
+        atelier: { cle, page: zone, max: 30, id: slug, adresse: "#approfondissement-" + cle, adresseDe: (id) => `#approfondissement-${cle}-${id}`, cleStock: `problemes:${utilisateur?.id ?? "anonyme"}:${cle}`, cleCopie: (id) => `copie:${utilisateur?.id ?? "anonyme"}:approfondissement-${cle}:${id}` },
       });
       return;
     }
