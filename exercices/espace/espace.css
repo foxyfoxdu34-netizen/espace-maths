@@ -179,4 +179,5 @@ p.esp-titre { font:600 1.02rem/1.3 var(--titres); margin:6px 2px; }
   body.esp-large .ep-exo { display:block !important; } body.esp-large .ep-enonce { position:static; max-height:none; overflow:visible; }
   .esp-copie { border:0; padding:0; } .esp-champ { border-color:transparent !important; } .esp-bloc { background:none !important; box-shadow:none !important; break-inside:avoid; }
   .contenu select.esp-lien { appearance:none; border:0; }
+  .esp-question.active > .esp-tete .esp-numero { color:var(--accent-fonce); background:none; padding:0; margin:0; }
 }
