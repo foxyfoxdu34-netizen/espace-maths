@@ -14,7 +14,13 @@ const bloc = (o) => ({
     if (ctx.lectureSeule) { styles(); zone.innerHTML = o.apercu(etat, { figures: ctx.figures }); return { lire: () => etat, focus() {} }; }
     const cle = zone.parentElement ?? zone;
     if (!reglages.has(cle)) reglages.set(cle, {});
-    const outil = o.creer(zone, etat, { commune: true, changer: ctx.signaler, figures: ctx.figures, ui: reglages.get(cle) });
+    // Sur papier, l'éditeur laisse sa place à l'aperçu : ni boutons, ni cases d'aide, ni tableau coupé
+    const editeur = document.createElement("div"), papier = document.createElement("div");
+    editeur.className = "esp-pc-editeur"; papier.className = "esp-pc-papier";
+    zone.append(editeur, papier);
+    const imprimer = () => { papier.innerHTML = o.apercu(outil.lire(), { figures: ctx.figures }); };
+    window.addEventListener("beforeprint", imprimer);
+    const outil = o.creer(editeur, etat, { commune: true, changer: ctx.signaler, figures: ctx.figures, ui: reglages.get(cle) });
     // Un bloc au repos cache sa barre : quand on le touche, la page défile d'autant pour que rien ne bouge sous le doigt.
     let avant = null;
     const noter = (ev) => { avant = zone.contains(ev.target) ? [ev.target, ev.target.getBoundingClientRect().top] : null; };
@@ -23,7 +29,7 @@ const bloc = (o) => ({
     window.addEventListener("pointerdown", compenser);
     return {
       lire: outil.lire, focus: outil.focus, gommer: (cible, x, y) => outil.gommer(x, y),
-      demonter() { window.removeEventListener("pointerdown", noter, true); window.removeEventListener("pointerdown", compenser); outil.detruire(); },
+      demonter() { window.removeEventListener("pointerdown", noter, true); window.removeEventListener("pointerdown", compenser); window.removeEventListener("beforeprint", imprimer); outil.detruire(); },
     };
   },
 });
@@ -79,5 +85,5 @@ const palettes = [
 export default {
   menus: [{ id: "chimie", libelle: "Chimie", ordre: 60 }, { id: "physique", libelle: "Physique", ordre: 70 }],
   outils: [...OUTILS_PC.map(bloc), ...trames, ...palettes],
-  css: ".esp-bloc:not(.actif) .opc :is(.opc-barre, .opc-aide, .opc-panneau) { display:none; } .esp-bloc:not(.actif) .opc { border-color:transparent; }",
+  css: ".esp-bloc:not(.actif) .opc :is(.opc-barre, .opc-aide, .opc-panneau) { display:none; } .esp-bloc:not(.actif) .opc { border-color:transparent; } .esp-pc-papier { display:none; } @media print { .esp-pc-editeur { display:none; } .esp-pc-papier { display:block; } .esp-copie .opc-apercu { overflow:visible; } .esp-copie .opc-apercu table.opc-tab :is(td,th):not(.opc-op) { padding:4px 6px; } .esp-copie .opc-tab .opc-rendu { font-size:1rem; } }",
 };

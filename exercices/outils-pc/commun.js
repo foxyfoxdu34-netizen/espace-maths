@@ -100,6 +100,7 @@ const CSS = `
 .opc table.opc-tab, .opc-apercu table.opc-tab { border-collapse:collapse; display:table; width:auto; border:0; margin:0; background:#fff; position:static; border-radius:0; }
 .opc table.opc-tab :is(td,th), .opc-apercu table.opc-tab :is(td,th) { border:1px solid var(--ligne-forte,#d3cab9); padding:3px; text-align:center; background:#fff; font-weight:400; }
 .opc-apercu table.opc-tab :is(td,th) { padding:6px 12px; }
+.opc-apercu table.opc-tab :is(td,th):not(.opc-op) { min-width:52px; }
 .opc table.opc-tab .opc-op, .opc-apercu table.opc-tab .opc-op { border-left:0; border-right:0; padding:3px 1px; }
 .opc-tab .opc-ligne { min-width:84px; border-color:transparent; justify-content:center; width:100%; }
 .opc-tab th .opc-ligne { min-width:104px; }
