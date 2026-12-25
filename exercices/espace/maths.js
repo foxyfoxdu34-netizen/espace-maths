@@ -3,6 +3,7 @@
 import { el, ICONES } from "./champs.js";
 import { arbre } from "./maths/arbre.js";
 import { dessin } from "./maths/dessin.js";
+import { operations } from "./maths/operations.js";
 import { tableauVariations, tableauValeurs } from "./maths/tableaux.js";
 
 const T = String.raw;
@@ -157,7 +158,7 @@ const blocTexte = {
   id: "texte", type: "bloc", menu: "ecrire", barre: true, libelle: "Texte", icone: ICONES.texte, aide: "Phrases et formules mêlées",
   nouveau: () => ({ contenu: [] }),
   monter(zone, etat, ctx) {
-    const t = ctx.texte({ contenu: etat.contenu, aide: "Écris ta réponse. Touche $ pour une formule." });
+    const t = ctx.texte({ contenu: etat.contenu, aide: ctx.classe === "Primaire" ? "Écris ici." : "Écris ta réponse. Touche $ pour une formule." });
     zone.append(t.element);
     return { lire: () => ({ contenu: t.lire() }), focus: t.focus };
   },
@@ -238,6 +239,10 @@ const structures = ["Écriture",
 const comparer = ["Comparer", k("=", "égal"), k(T`\neq`, "différent"), k(T`\approx`, "environ égal"), k("<", "strictement inférieur"), k(">", "strictement supérieur"), k(T`\leqslant`, "inférieur ou égal"), k(T`\geqslant`, "supérieur ou égal")];
 const operer = ["Opérations", k("+", "plus"), k("-", "moins"), k(T`\times`, "fois"), k(T`\div`, "divisé par"), k(T`\pm`, "plus ou moins"), k(T`\%`, "pour cent"), k(T`\times 10^{n}`, "fois 10 puissance", T`\times 10^{#?}`)];
 const symboles = [
+  palette("s-primaire", "Symboles", [
+    ["Calculer", k("+", "plus"), k("-", "moins"), k(T`\times`, "fois"), k(T`\div`, "divisé par"), k("=", "égal"), k(T`\dfrac{a}{b}`, "fraction", T`\frac{#@}{#?}`), k("(a)", "parenthèses", T`\left(#0\right)`)],
+    ["Comparer", k("<", "plus petit que"), k(">", "plus grand que"), k(T`\approx`, "environ égal")],
+  ]),
   palette("s-base", "Base", [structures, operer, comparer]),
   palette("s-geo3", "Géométrie", [
     ["Objets", k("[AB]", "segment"), k("(AB)", "droite"), k("[AB)", "demi-droite"), k(T`\widehat{ABC}`, "angle", T`\widehat{#0}`), k(T`\overrightarrow{AB}`, "vecteur", T`\overrightarrow{#0}`), k("30^\\circ", "degré", "^{\\circ}")],
@@ -277,6 +282,6 @@ const symboles = [
 ];
 
 export default {
-  menus: [],
-  outils: [blocTexte, titre, programme, calcul, systeme, ...raisonnements, tableauVariations, tableauValeurs, arbre, dessin, ...symboles],
+  menus: [{ id: "operations", libelle: "Opérations", ordre: 15 }],
+  outils: [blocTexte, ...operations, titre, programme, calcul, systeme, ...raisonnements, tableauVariations, tableauValeurs, arbre, dessin, ...symboles],
 };

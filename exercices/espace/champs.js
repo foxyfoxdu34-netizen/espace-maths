@@ -35,9 +35,9 @@ export const clavierEcran = {
     return this.voulu;
   },
 };
-export async function preparer(touches) {
+export async function preparer(touches, simple = false) {
   await chargerMathLive();
-  window.mathVirtualKeyboard.layouts = [...clavier(touches), "alphabetic", "greek"];
+  window.mathVirtualKeyboard.layouts = simple ? clavier(touches, true) : [...clavier(touches), "alphabetic", "greek"];
 }
 
 // ---------- Dernier endroit où l'élève a écrit ----------
