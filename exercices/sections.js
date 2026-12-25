@@ -14,8 +14,16 @@ export const APPROFONDISSEMENT = {
 // Ne pas renommer un slug en ligne : les notes déjà enregistrées s'y rapportent.
 export const EPREUVES = {
   Tle: [
+    { slug: "bac-1", titre: "Épreuve type n° 1", duree: 240, themes: "Pavé droit, contrôle de qualité, suite et Python, fonction avec logarithme" },
+    { slug: "bac-2", titre: "Épreuve type n° 2", duree: 240, themes: "Médicament (équation différentielle, exponentielle), vrai ou faux, sommes de variables aléatoires, trajectoire dans l'espace" },
+    { slug: "bac-3", titre: "Épreuve type n° 3 (sans calculatrice)", duree: 240, themes: "Suite d'intégrales, trigonométrie, dénombrement et probabilités, équation différentielle" },
+    { slug: "bac-4", titre: "Épreuve type n° 4", duree: 240, themes: "Suites et modèles, probabilités conditionnelles, section d'un cube, logarithme et aires" },
   ],
   "3e": [
+    { slug: "brevet-1", titre: "Épreuve type n° 1", duree: 120, themes: "Un week-end en montagne : Pythagore et Thalès, tarifs, statistiques, volumes" },
+    { slug: "brevet-2", titre: "Épreuve type n° 2", duree: 120, themes: "La fête du collège : diviseurs, programme de calcul, translation, probabilités" },
+    { slug: "brevet-3", titre: "Épreuve type n° 3", duree: 120, themes: "L'énergie et la lumière : trigonométrie, fonction affine, puissances de 10, boîtes à moustaches" },
+    { slug: "brevet-4", titre: "Épreuve type n° 4", duree: 120, themes: "Le nouveau stade : Scratch, calcul littéral, sphère, vitesses" },
   ],
   "PC-Tle": [
     { slug: "sujet-1", titre: "Sujet type 1 : détartrer, secourir, garder au chaud", duree: 210, themes: "Acide faible, titrage, cinétique ; chute avec et sans parachute ; loi de Newton thermique" },
