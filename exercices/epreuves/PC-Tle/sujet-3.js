@@ -86,7 +86,7 @@ La vitesse réelle de sortie est $v_0 = 6{,}7\ \mathrm{m\cdot s^{-1}}$ et le jet
     {
       titre: "Recouvrir une pièce de cuivre", points: 5.5,
       notions: ["Électrolyse", "Sens d’évolution spontanée et piles", "Analyse d’un système par des méthodes physiques"],
-      enonce: R`Un atelier recouvre des pièces d'acier d'une fine couche de cuivre pour les décorer. La pièce est plongée dans une solution de sulfate de cuivre II $(\mathrm{Cu^{2+}(aq)\,;\,SO_4^{2-}(aq)})$ et reliée à un générateur. L'autre électrode est une plaque de cuivre.
+      enonce: R`Un atelier recouvre des pièces d'acier d'une fine couche de cuivre pour les décorer. La pièce est plongée dans une solution de sulfate de cuivre II (ions $\mathrm{Cu^{2+}}$ et $\mathrm{SO_4^{2-}}$) et reliée à un générateur. L'autre électrode est une plaque de cuivre.
 
 **Données :**
 

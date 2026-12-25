@@ -26,7 +26,7 @@ export default {
 
 **Données :**
 
-- acide lactique : $\mathrm{CH_3{-}CH(OH){-}COOH}$, noté $\mathrm{AH}$ ; masse molaire $M = 90{,}0\ \mathrm{g\cdot mol^{-1}}$ ; valeur de référence $\mathrm{p}K_A(\mathrm{AH/A^-}) = 3{,}86$ à $25\ ^{\circ}\mathrm{C}$ ;
+- acide lactique : $\mathrm{CH_3{-}CH(OH){-}COOH}$, noté $\mathrm{AH}$ ; masse molaire $M = 90{,}0\ \mathrm{g\cdot mol^{-1}}$ ; valeur de référence $\mathrm{p}K_A(\mathrm{AH/A^-}) = 3{,}86$ à $25\ \mathrm{^\circ C}$ ;
 - masse molaire du carbonate de calcium : $100{,}1\ \mathrm{g\cdot mol^{-1}}$ ; constante des gaz parfaits : $R = 8{,}314\ \mathrm{J\cdot mol^{-1}\cdot K^{-1}}$ ;
 - masse volumique de l'eau : $1{,}00\ \mathrm{g\cdot mL^{-1}}$ ;
 - pour comparer une valeur mesurée $x$, d'incertitude-type $u(x)$, à une valeur de référence, on calcule $z = \dfrac{|x - x_{\text{réf}}|}{u(x)}$ ; le résultat est jugé compatible si $z \leq 2$ ;
@@ -46,7 +46,7 @@ On prépare une solution d'acide lactique de concentration $c = 1{,}00 \times 10
 
 **Q4.** Calculer le taux d'avancement final de cette réaction. Conclure sur la force de l'acide lactique.
 
-**Q5.** Déterminer la valeur du $\mathrm{p}K_A$ obtenue par cette mesure. L'incertitude-type est $u(\mathrm{p}K_A) = 0{,}05$ : le résultat est-il compatible avec la valeur de référence ?
+**Q5.** Déterminer la valeur du $\mathrm{p}K_A$ obtenue par cette mesure. L'incertitude-type est $u = 0{,}05$ : le résultat est-il compatible avec la valeur de référence ?
 
 ### 3. Contrôle d'un détartrant commercial
 
@@ -66,7 +66,11 @@ ${titrage}
 
 ### 4. Efficacité du détartrage
 
-L'acide réagit avec le tartre selon : $\mathrm{CaCO_3(s) + 2\,AH(aq) \rightarrow Ca^{2+}(aq) + 2\,A^-(aq) + CO_2(g) + H_2O(l)}$. On place un morceau de tartre dans un flacon fermé contenant un excès de détartrant. Le gaz occupe un volume constant de $1{,}00\ \mathrm{L}$. On mesure la surpression due au dioxyde de carbone à deux températures. Pour l'exploitation, on ramène les mesures de pression à $T = 298\ \mathrm{K}$.
+L'acide réagit avec le tartre selon :
+
+$$\mathrm{CaCO_3(s) + 2\,AH(aq) \rightarrow Ca^{2+}(aq) + 2\,A^-(aq) + CO_2(g) + H_2O(l)}$$
+
+On place un morceau de tartre dans un flacon fermé contenant un excès de détartrant. Le gaz occupe un volume constant de $1{,}00\ \mathrm{L}$. On mesure la surpression due au dioxyde de carbone à deux températures. Pour l'exploitation, on ramène les mesures de pression à $T = 298\ \mathrm{K}$.
 
 ${pression}
 
@@ -77,7 +81,7 @@ ${pression}
 
 **Q2.** (0,5 point) Ion lactate : $\mathrm{CH_3{-}CH(OH){-}COO^-}$. L'acide $\mathrm{AH}$ prédomine pour $\mathrm{pH} < 3{,}86$ et l'ion lactate $\mathrm{A^-}$ pour $\mathrm{pH} > 3{,}86$.
 
-**Q3.** (0,5 point) $\mathrm{AH(aq) + H_2O(l) \rightleftarrows A^-(aq) + H_3O^+(aq)}$.
+**Q3.** (0,5 point) $\mathrm{AH + H_2O \rightleftarrows A^- + H_3O^+}$.
 
 **Q4.** (0,75 point) $[\mathrm{H_3O^+}]_f = 10^{-2{,}45} = 3{,}55 \times 10^{-3}\ \mathrm{mol\cdot L^{-1}}$. Si la réaction était totale, on aurait $1{,}00 \times 10^{-1}\ \mathrm{mol\cdot L^{-1}}$. $\tau = \dfrac{3{,}55 \times 10^{-3}}{1{,}00 \times 10^{-1}} = 3{,}5\ \%$. La transformation est très limitée : l'acide lactique est un **acide faible**.
 
@@ -93,7 +97,7 @@ ${pression}
 
 **Q10.** (0,75 point) La surpression finale est de $124\ \mathrm{hPa} = 1{,}24 \times 10^{4}\ \mathrm{Pa}$. $n(\mathrm{CO_2}) = \dfrac{\Delta P\,V}{RT} = \dfrac{1{,}24 \times 10^{4} \times 1{,}00 \times 10^{-3}}{8{,}314 \times 298} = 5{,}01 \times 10^{-3}\ \mathrm{mol}$. Une mole de tartre donne une mole de gaz : $m = 5{,}01 \times 10^{-3} \times 100{,}1 = 0{,}50\ \mathrm{g}$.
 
-**Q11.** (0,75 point) La moitié de la surpression finale est $62\ \mathrm{hPa}$ : $t_{1/2} \approx 40\ \mathrm{s}$ à $20\ ^{\circ}\mathrm{C}$ et environ $14\ \mathrm{s}$ à $45\ ^{\circ}\mathrm{C}$. La **température** est un facteur cinétique : quand elle augmente, les entités sont plus agitées, les chocs sont plus fréquents et plus souvent efficaces. Conseil : utiliser le détartrant avec de l'eau tiède ou chaude.`,
+**Q11.** (0,75 point) La moitié de la surpression finale est $62\ \mathrm{hPa}$ : $t_{1/2} \approx 40\ \mathrm{s}$ à $20\ \mathrm{^\circ C}$ et environ $14\ \mathrm{s}$ à $45\ \mathrm{^\circ C}$. La **température** est un facteur cinétique : quand elle augmente, les entités sont plus agitées, les chocs sont plus fréquents et plus souvent efficaces. Conseil : utiliser le détartrant avec de l'eau tiède ou chaude.`,
     },
     {
       titre: "Livrer un colis de secours par drone", points: 5.5,
@@ -146,7 +150,7 @@ Le colis est maintenant équipé d'un parachute. On étudie d'abord une chute ve
     {
       titre: "Une gourde qui garde le thé chaud", points: 4.5,
       notions: ["Premier principe de la thermodynamique", "Transferts thermiques"],
-      enonce: R`Une gourde isotherme est formée de deux parois d'acier brillant séparées par du vide. Le fabricant annonce : « plus de 55 °C pendant 8 heures ». On y verse du thé à $\theta_0 = 85\ ^{\circ}\mathrm{C}$, puis on la ferme. L'air extérieur reste à $\theta_e = 20\ ^{\circ}\mathrm{C}$. Une sonde enregistre la température $\theta(t)$ du thé.
+      enonce: R`Une gourde isotherme est formée de deux parois d'acier brillant séparées par du vide. Le fabricant annonce : « plus de 55 °C pendant 8 heures ». On y verse du thé à $\theta_0 = 85\ \mathrm{^\circ C}$, puis on la ferme. L'air extérieur reste à $\theta_e = 20\ \mathrm{^\circ C}$. Une sonde enregistre la température $\theta(t)$ du thé.
 
 ${gourde}
 
@@ -169,11 +173,11 @@ ${gourde}
 
 **Q3.** (0,5 point) $\dfrac{\mathrm{d}\theta}{\mathrm{d}t} = -\dfrac{\theta_0 - \theta_e}{\tau}\,e^{-t/\tau}$ et $\dfrac{\theta}{\tau} = \dfrac{\theta_e}{\tau} + \dfrac{\theta_0 - \theta_e}{\tau}\,e^{-t/\tau}$ : la somme vaut bien $\dfrac{\theta_e}{\tau}$. À $t = 0$, $\theta = \theta_e + \theta_0 - \theta_e = \theta_0$.
 
-**Q4.** (1 point) À $t = \tau$, l'écart de température n'est plus que $37\ \%$ de l'écart initial : $\theta(\tau) = 20 + 0{,}37 \times 65 = 44\ ^{\circ}\mathrm{C}$. On lit $\tau \approx 12\ \mathrm{h}$. (On peut aussi tracer la tangente à l'origine, qui coupe la droite $\theta = 20\ ^{\circ}\mathrm{C}$ à $t = \tau$.)
+**Q4.** (1 point) À $t = \tau$, l'écart de température n'est plus que $37\ \%$ de l'écart initial : $\theta(\tau) = 20 + 0{,}37 \times 65 = 44\ \mathrm{^\circ C}$. On lit $\tau \approx 12\ \mathrm{h}$. (On peut aussi tracer la tangente à l'origine, qui coupe la droite $\theta = 20\ \mathrm{^\circ C}$ à $t = \tau$.)
 
 **Q5.** (0,5 point) $\tau = 12 \times 3\,600 = 4{,}3 \times 10^{4}\ \mathrm{s}$, donc $R_{th} = \dfrac{\tau}{C} = \dfrac{4{,}3 \times 10^{4}}{2{,}2 \times 10^{3}} = 20\ \mathrm{K\cdot W^{-1}}$.
 
-**Q6.** (0,75 point) $\theta = 55\ ^{\circ}\mathrm{C}$ quand $e^{-t/\tau} = \dfrac{55 - 20}{85 - 20}$, soit $t = 12 \times \ln\dfrac{65}{35} = 7{,}4\ \mathrm{h}$, ce que confirme le graphique. L'annonce de 8 heures n'est **pas tout à fait vérifiée** dans ces conditions. Le fabricant a pu partir d'eau bouillante, d'une gourde préchauffée ou d'une pièce plus chaude : avec $\theta_0 = 95\ ^{\circ}\mathrm{C}$, on trouve $9{,}1\ \mathrm{h}$.`,
+**Q6.** (0,75 point) $\theta = 55\ \mathrm{^\circ C}$ quand $e^{-t/\tau} = \dfrac{55 - 20}{85 - 20}$, soit $t = 12 \times \ln\dfrac{65}{35} = 7{,}4\ \mathrm{h}$, ce que confirme le graphique. L'annonce de 8 heures n'est **pas tout à fait vérifiée** dans ces conditions. Le fabricant a pu partir d'eau bouillante, d'une gourde préchauffée ou d'une pièce plus chaude : avec $\theta_0 = 95\ \mathrm{^\circ C}$, on trouve $9{,}1\ \mathrm{h}$.`,
     },
   ],
 };
