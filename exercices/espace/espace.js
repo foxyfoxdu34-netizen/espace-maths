@@ -51,13 +51,14 @@ export function questionsDe(noeuds) {
 // options : { cle : "Tle", "PC-3e"…, cleBrouillon, zone (où poser l'éditeur), exercices: [{ titre, noeuds (énoncé affiché), questions facultatif }],
 //             touches : touches du clavier propres à la page, simple : clavier du primaire,
 //             libre : une seule page, ouverte d'office et jamais enregistrée (brouillon des automatismes),
+//             sans : identifiants d'outils à retirer (démo publique),
 //             surPage(ouverte) : une page vient de s'ouvrir ou de se fermer (petits écrans) }
 // questions : [{ cle, nom, noeuds, demarche (la question a aussi une case résultat), ailleurs() : répondu hors de l'éditeur }] ;
 // sans elles, les questions sont lues dans l'énoncé.
 // Renvoie { rendre() : enregistre tout et ferme l'éditeur, fermer(), demonter(), clavierVoulu() }
-export async function monterEspace({ cle, cleBrouillon, zone: moitie, exercices, surPage, touches: propres = [], simple = false, libre = false }) {
+export async function monterEspace({ cle, cleBrouillon, zone: moitie, exercices, surPage, touches: propres = [], simple = false, libre = false, sans = [] }) {
   const [modules] = await Promise.all([chargerOutils(), preparer(propres, simple)]);
-  const outils = outilsDe(modules.flatMap((m) => m.outils ?? []), cle);
+  const outils = outilsDe(modules.flatMap((m) => m.outils ?? []), cle).filter((o) => !sans.includes(o.id));
   const menus = [...new Map([...MENUS, ...modules.flatMap((m) => m.menus ?? [])].map((m) => [m.id, m])).values()].sort((a, b) => a.ordre - b.ordre);
   const parId = new Map(modules.flatMap((m) => m.outils ?? []).map((o) => [o.id, o]));
   if (!document.getElementById("esp-styles")) {
