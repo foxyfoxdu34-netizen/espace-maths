@@ -1,10 +1,10 @@
 // Problèmes tirés au hasard gardés sur l'appareil : l'énoncé tiré est enregistré avec les réponses, on peut donc le reprendre.
 // localStorage[cle] = { vus : [rangs des modèles déjà proposés], liste : [{ id, maj, ex (problème tiré), saisies : { rang : … }, valide, score }] }
 // La copie rédigée est à part, dans localStorage[cleCopie(id)] (voir espace/espace.js).
-const MAX = 30, UN_JOUR = 24 * 3600e3;
+const UN_JOUR = 24 * 3600e3;
 const memoire = new Map(); // si le navigateur refuse d'enregistrer, le problème reste ouvert jusqu'à la fermeture de la page
 
-export function stockProblemes(cle, cleCopie) {
+export function stockProblemes(cle, cleCopie, max = 30) {
   function lire() {
     if (memoire.has(cle)) return memoire.get(cle);
     try { const d = JSON.parse(localStorage.getItem(cle)); return { vus: d?.vus ?? [], liste: d?.liste ?? [] }; } catch { return { vus: [], liste: [] }; }
@@ -41,7 +41,7 @@ export function stockProblemes(cle, cleCopie) {
       const d = lire(), maintenant = Date.now();
       // Ménage : les problèmes ouverts sans rien écrire, puis les plus anciens, terminés d'abord
       for (const p of d.liste.filter((x) => maintenant - x.maj > UN_JOUR && !travaille(x))) retirer(d, p);
-      while (d.liste.length >= MAX) retirer(d, d.liste.findLast((p) => p.valide) ?? d.liste.at(-1));
+      while (d.liste.length >= max) retirer(d, d.liste.findLast((p) => p.valide) ?? d.liste.at(-1));
       const id = maintenant.toString(36);
       d.liste.unshift({ id, maj: maintenant, ex, saisies: {} });
       ecrire(d);

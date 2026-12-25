@@ -44,7 +44,7 @@ Menus existants (utilisables par tous) : `ecrire` (10), `calculs` (20), `raisonn
   libelle: "Molécule",       // neutre : ce que c'est, pas à quoi ça sert dans l'exercice
   icone: "⌬",                // un caractère ou une chaîne <svg …> (24 × 24, currentColor)
   aide: "Dessiner une molécule",        // facultatif, infobulle
-  cles: ["PC-Tle"],          // programmes : "Tle", "3e", "PC-Tle", "PC-3e" ; absent = tous
+  cles: ["PC-Tle"],          // facultatif ; le tableau de classes.js (outils et symboles par classe, de la 6e à la Tle) prime sur cette ligne
 }
 ```
 

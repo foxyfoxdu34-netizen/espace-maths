@@ -1,6 +1,7 @@
 // Espace de travail d'une épreuve : la copie de l'élève, question par question.
 // Structure commune ; les outils viennent de maths.js, pc.js et ecriture.js (format : FORMAT.md).
 import { el, bouton, champ, texte, curseur, preparer, clavierEcran, gommerSaisie, finirGommage, ICONES } from "./champs.js";
+import { outilsDe } from "./classes.js";
 
 const MENUS = [
   { id: "ecrire", libelle: "Écrire", ordre: 10 }, { id: "calculs", libelle: "Calculs", ordre: 20 },
@@ -50,8 +51,7 @@ export function questionsDe(noeuds) {
 // Renvoie { rendre() : enregistre tout et ferme l'éditeur, fermer(), clavierVoulu() }
 export async function monterEspace({ cle, cleBrouillon, zone: moitie, exercices, surPage, touches: propres = [] }) {
   const [modules] = await Promise.all([chargerOutils(), preparer(propres)]);
-  const pour = (o) => !o.cles || o.cles.includes(cle);
-  const outils = modules.flatMap((m) => m.outils ?? []).filter(pour);
+  const outils = outilsDe(modules.flatMap((m) => m.outils ?? []), cle);
   const menus = [...new Map([...MENUS, ...modules.flatMap((m) => m.menus ?? [])].map((m) => [m.id, m])).values()].sort((a, b) => a.ordre - b.ordre);
   const parId = new Map(modules.flatMap((m) => m.outils ?? []).map((o) => [o.id, o]));
   if (!document.getElementById("esp-styles")) {
