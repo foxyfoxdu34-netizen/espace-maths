@@ -292,7 +292,7 @@ const el = (tag, cls, texte) => {
 //             suitNotion(nom) facultatif : l'élève suit-il cette notion ?
 //             enregistrer(resultat) facultatif : envoie le bilan en ligne (compte élève),
 //             brouillon facultatif (automatismes) : { cle : programme, cleBrouillon }, éditeur ouvert à la demande à côté des questions,
-//             atelier facultatif : { cle : programme, page, id, adresse (accueil), adresseDe(id), cleStock, cleCopie(id), max }, un problème à la fois sur écran
+//             atelier facultatif : { cle : programme, page, id, adresse (accueil), adresseDe(id), cleStock, cleCopie(id), max, envoi(id, ex) facultatif }, un problème à la fois sur écran
 //             partagé (énoncé et éditeur). Sans id connu : page d'accueil, avec les problèmes commencés sur cet appareil }
 export async function monterEntrainement(boite, options) {
   const { mode, rendre, revoir, cleSuivi, enregistrer } = options;
@@ -584,7 +584,13 @@ export async function monterEntrainement(boite, options) {
     if (travail) {
       travail.barre.append(bValider, travail.bImprimer);
       travail.gauche.append(carte);
+      const id = travail.p.id, envoi = atelier.envoi?.(id, ex);
       ecran = ecranPartage({
+        envoi: envoi && { derniere: envoi.derniere, async envoyer(reponses) {
+          const p = stock.trouver(id);
+          if (!Object.keys(reponses).length && !Object.keys(p.saisies).length) throw new Error("ta copie est vide");
+          return envoi.envoyer({ v: 1, type: "exercice", cle: atelier.cle, ex, saisies: p.saisies, termine: !!p.valide, reponses });
+        } },
         ...travail, zone: atelier.page, titre: ex.titre, retour: atelier.adresse, apres: travail.bImprimer,
         espace: {
           cle: atelier.cle, cleBrouillon: atelier.cleCopie(travail.p.id), touches: banque.touches, simple: banque.simple,

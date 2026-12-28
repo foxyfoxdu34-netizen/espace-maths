@@ -317,6 +317,9 @@
   .ep-notes input[type=number] { width:88px; flex:none; }
   .ep-notes button { margin:8px 0 12px; }
 
+  /* Copie d'un élève */
+  #copie-cadre iframe { display:block; width:100%; height:60vh; border:0; }
+
   /* Lecture vocale */
   button.ecouter { display:inline-grid; place-items:center; width:32px; height:32px; padding:0; margin:-6px 0 -6px 8px; border-radius:50%; background:var(--accent-clair); color:var(--accent); vertical-align:middle; }
   button.ecouter:hover, button.ecouter.en-lecture { background:var(--accent); color:#fff; }
@@ -523,6 +526,13 @@
       <p id="erreur-resultats" class="erreur"></p>
     </div>
 
+    <div class="carte" id="carte-copies">
+      <h2>Copies reçues</h2>
+      <p class="legende" id="legende-copies"></p>
+      <ul id="copies" class="eleves"></ul>
+      <p id="erreur-copies" class="erreur"></p>
+    </div>
+
     <form id="form-acces" class="carte">
       <h2>Accès de l'élève</h2>
       <div class="acces">
@@ -572,6 +582,19 @@
       <ul id="seances" class="seances" tabindex="0" aria-label="Séances, de la plus ancienne à la plus récente"></ul>
     </div>
   </section>
+  <!-- Copie envoyée par un élève (côté prof) -->
+  <section id="vue-copie" hidden>
+    <a class="retour" id="retour-copie" href="#">← Retour à la fiche</a>
+    <div class="entete">
+      <div>
+        <h1 id="copie-titre"></h1>
+        <p class="sous" id="copie-infos"></p>
+      </div>
+      <button class="discret" type="button" id="copie-imprimer">Imprimer la copie</button>
+    </div>
+    <div class="carte" id="copie-cadre"></div>
+  </section>
+
   <!-- Contenu d'une notion -->
   <section id="vue-notion" hidden>
     <a class="retour" id="retour-notion" href="#">← Retour</a>
@@ -607,8 +630,9 @@ const ESSAI = new URLSearchParams(location.search).has("essai") || !SUPABASE_URL
 
 // Version des listes : à changer à chaque modification de notions.js, contenus/index.js
 // ou exercices/index.js, pour que les navigateurs ne gardent pas une ancienne copie en cache.
-const V = "2026-12-25j";
+const V = "2026-12-28a";
 const { MATIERES, PROGRAMMES, NIVEAUX_PRIMAIRE, niveauxDePastille, idNotion, STATUTS } = await import(`./notions.js?v=${V}`);
+const { chargerBiblios, rendre } = await import(`./rendu.js?v=${V}`);
 const { CONTENUS, NIVEAUX } = await import(`./contenus/index.js?v=${V}`);
 const { BANQUES } = await import(`./exercices/index.js?v=${V}`);
 const { APPROFONDISSEMENT, EPREUVES } = await import(`./exercices/sections.js?v=${V}`);
@@ -656,6 +680,14 @@ async function creerDonnees() {
       async resultats(eleveId) {
         return ok(await sb.from("resultats").select("notion_id, mode, score, total, details, created_at").eq("eleve_id", eleveId).order("created_at", { ascending: false }));
       },
+      // Copies : l'élève envoie et relit ses dates d'envoi, la prof lit
+      async envoyerCopie(ref, titre, contenu) { return ok(await sb.rpc("envoyer_copie", { p_ref: ref, p_titre: titre, p_contenu: contenu })); },
+      async mesCopies() { return ok(await sb.rpc("mes_copies")); },
+      async copies(eleveId) { return ok(await sb.from("copies").select("id, titre, envoyee_le, vue_le").eq("eleve_id", eleveId).order("envoyee_le", { ascending: false })); },
+      async copiesNouvelles() { return ok(await sb.from("copies").select("eleve_id").is("vue_le", null)).map((c) => c.eleve_id); },
+      async copie(id) { return ok(await sb.from("copies").select("*").eq("id", id).maybeSingle()); },
+      async copieVue(id) { ok(await sb.from("copies").update({ vue_le: new Date().toISOString() }).eq("id", id)); },
+      async supprimerCopie(id) { ok(await sb.from("copies").delete().eq("id", id)); },
       async majStatut(eleveId, notionId, statut) {
         ok(await sb.from("notions_eleves").upsert(
           { eleve_id: eleveId, notion_id: notionId, statut, updated_at: new Date().toISOString() },
@@ -705,6 +737,19 @@ async function creerDonnees() {
     },
     async resultats(eleveId) { return lire("essai-resultats", []).filter((r) => r.eleve_id === eleveId); },
     async mesResultats() { const moi = await this.maFiche(); return moi ? this.resultats(moi.id) : []; },
+    async envoyerCopie(ref, titre, contenu) {
+      const moi = await this.maFiche();
+      if (!moi) throw new Error("compte non relié à une fiche élève");
+      const envoyee_le = new Date().toISOString(), l = lire("essai-copies", []), avant = l.find((c) => c.eleve_id === moi.id && c.ref === ref);
+      ecrire("essai-copies", [{ id: avant?.id ?? crypto.randomUUID(), eleve_id: moi.id, ref, titre, contenu, envoyee_le, vue_le: null }, ...l.filter((c) => c !== avant)]);
+      return envoyee_le;
+    },
+    async mesCopies() { const moi = await this.maFiche(); return moi ? this.copies(moi.id) : []; },
+    async copies(eleveId) { return lire("essai-copies", []).filter((c) => c.eleve_id === eleveId); },
+    async copiesNouvelles() { return lire("essai-copies", []).filter((c) => !c.vue_le).map((c) => c.eleve_id); },
+    async copie(id) { return lire("essai-copies", []).find((c) => c.id === id) ?? null; },
+    async copieVue(id) { ecrire("essai-copies", lire("essai-copies", []).map((c) => c.id === id ? { ...c, vue_le: new Date().toISOString() } : c)); },
+    async supprimerCopie(id) { ecrire("essai-copies", lire("essai-copies", []).filter((c) => c.id !== id)); },
     async majStatut(eleveId, notionId, statut) {
       const tout = lire("essai-notions", {});
       tout[eleveId] = { ...(tout[eleveId] ?? {}), [notionId]: statut };
@@ -725,7 +770,7 @@ $("classe").innerHTML = '<option value="">—</option>' + CLASSES.map((c) => `<o
 function montrer(vue) {
   document.body.classList.toggle("accueil", vue === "accueil");
   $("lien-connexion").hidden = !enInvite() || vue === "connexion";
-  for (const v of ["accueil", "connexion", "prof", "fiche", "inconnu", "notion"]) $("vue-" + v).hidden = v !== vue;
+  for (const v of ["accueil", "connexion", "prof", "fiche", "inconnu", "notion", "copie"]) $("vue-" + v).hidden = v !== vue;
 }
 
 function aujourdhui() {
@@ -762,6 +807,7 @@ async function detecterRole() {
 
 // ---- Routage : #eleve-<id> ouvre une fiche, sinon la liste ; sans compte, #invite-<classe> ouvre une classe, sinon l'accueil ----
 async function router() {
+  $("copie-cadre").replaceChildren();
   if (enInvite() && location.hash === "#connexion") { montrer("connexion"); window.scrollTo(0, 0); return; }
   const sec = decodeURIComponent(location.hash).match(/^#(approfondissement|epreuves)-((?:PC-)?[^-]+)(?:-(.+))?$/);
   if (sec) { await afficherSection(...sec.slice(1)); return; }
@@ -775,6 +821,8 @@ async function router() {
   }
   if (moiEleve) { await afficherEspaceEleve(); return; }
   if (!estProf) { $("inconnu-email").textContent = utilisateur.email; montrer("inconnu"); return; }
+  const c = location.hash.match(/^#copie-(.+)$/);
+  if (c) { await afficherCopie(c[1]); return; }
   const m = location.hash.match(/^#eleve-(.+)$/);
   if (m) await afficherFiche(m[1]); else await afficherListe();
 }
@@ -799,6 +847,7 @@ async function afficherListe() {
     liste.append(li);
     return;
   }
+  const nouvelles = await donnees.copiesNouvelles().catch(() => []); // facultatif : la liste s'affiche sans
   for (const e of eleves) {
     const li = document.createElement("li");
     const classe = document.createElement("span");
@@ -809,6 +858,8 @@ async function afficherListe() {
       ? matieresDe(e).map((m) => { const t = document.createElement("span"); t.className = "matiere-tag"; t.textContent = MATIERES[m].libelle; return t; })
       : [];
     nom.append(...tags.flatMap((t) => [" ", t]));
+    const n = nouvelles.filter((id) => id === e.id).length;
+    if (n) nom.append(" ", badgeCopie(n > 1 ? `${n} nouvelles copies` : "1 nouvelle copie"));
     li.append(classe, nom, boutonRetirer("Retirer", async () => { await donnees.supprimer(e.id); await afficherListe(); }, "erreur-eleve"));
     liste.append(li);
   }
@@ -820,7 +871,7 @@ let eleveCourant = null;
 // Les éléments réservés à la prof sont masqués dans l'espace élève
 function modeFiche(eleve) {
   const invite = enInvite();
-  for (const id of ["form-objectifs", "form-acces", "form-seance", "option-expertes", "choix-matieres", "choix-niveaux"]) $(id).hidden = eleve;
+  for (const id of ["form-objectifs", "form-acces", "form-seance", "carte-copies", "option-expertes", "choix-matieres", "choix-niveaux"]) $(id).hidden = eleve;
   // Un invité n'a ni séances, ni statuts, ni résultats enregistrés
   for (const id of ["carte-seances", "carte-resultats", "barre-notions", "legende-notions"]) $(id).hidden = invite;
   document.querySelector("#vue-fiche .deconnexion").hidden = invite;
@@ -878,12 +929,12 @@ async function afficherFiche(id) {
   $("fiche-classe").textContent = e.classe;
   $("objectifs").value = e.objectifs ?? "";
   $("objectifs-ok").textContent = "";
-  for (const x of ["erreur-objectifs", "erreur-seance", "erreur-notions", "erreur-resultats"]) $(x).textContent = "";
+  for (const x of ["erreur-objectifs", "erreur-seance", "erreur-notions", "erreur-resultats", "erreur-copies"]) $(x).textContent = "";
   $("form-seance").reset();
   $("s-date").value = aujourdhui();
   montrer("fiche");
   window.scrollTo(0, 0);
-  await Promise.all([afficherSeances(), afficherNotions(), afficherResultats()]);
+  await Promise.all([afficherSeances(), afficherNotions(), afficherResultats(), afficherCopies()]);
 }
 
 // ---- Notions du programme ----
@@ -1203,6 +1254,79 @@ async function afficherResultats() {
   }
 }
 
+// ---- Copies envoyées par l'élève ----
+function badgeCopie(texte) {
+  const b = document.createElement("span");
+  b.className = "badge s-en_cours"; b.textContent = texte;
+  return b;
+}
+
+async function afficherCopies() {
+  const ul = $("copies"), eleve = eleveCourant;
+  ul.replaceChildren();
+  $("legende-copies").textContent = "";
+  let copies;
+  try { copies = await donnees.copies(eleve.id); }
+  catch (err) {
+    if (eleveCourant === eleve) $("erreur-copies").textContent = err.code === "PGRST205" || err.code === "42P01"
+      ? "Les copies ne sont pas encore installées : collez supabase/10-copies.sql dans Supabase > SQL Editor."
+      : "Impossible de charger les copies : " + err.message;
+    return;
+  }
+  if (eleveCourant !== eleve) return;
+  $("legende-copies").textContent = copies.length
+    ? "Le dernier envoi de chaque travail. Ce que l'élève n'envoie pas reste sur son appareil."
+    : "Les copies que l'élève envoie depuis l'éditeur (épreuves, approfondissement, exercices) apparaîtront ici.";
+  for (const c of copies) {
+    const li = document.createElement("li"), a = document.createElement("a"), date = document.createElement("span");
+    a.className = "nom"; a.href = "#copie-" + c.id; a.textContent = c.titre;
+    if (!c.vue_le) a.append(" ", badgeCopie("Nouvelle"));
+    date.className = "legende"; date.style.margin = "0"; date.textContent = dateHeure(c.envoyee_le);
+    li.append(a, date, boutonRetirer("Supprimer", async () => { await donnees.supprimerCopie(c.id); await afficherCopies(); }, "erreur-copies"));
+    ul.append(li);
+  }
+}
+
+// La copie vient d'un élève : elle s'affiche dans un cadre isolé (copie.html, sans accès à la session de la prof).
+async function afficherCopie(id) {
+  const adresse = location.hash, cadre = $("copie-cadre");
+  $("copie-titre").textContent = "Copie"; $("copie-infos").textContent = "";
+  $("retour-copie").href = eleveCourant ? "#eleve-" + eleveCourant.id : "#";
+  cadre.textContent = "Chargement…";
+  montrer("copie");
+  window.scrollTo(0, 0);
+  try {
+    const c = await donnees.copie(id), e = c && await donnees.eleve(c.eleve_id);
+    if (location.hash !== adresse) return;
+    if (!e) { cadre.textContent = "Cette copie n'existe plus."; return; }
+    $("retour-copie").href = "#eleve-" + e.id;
+    $("copie-titre").textContent = c.titre;
+    $("copie-infos").textContent = `${e.prenom} ${e.nom}`.trim() + ` (${e.classe}) · envoyée le ${dateHeure(c.envoyee_le)}`;
+    const f = document.createElement("iframe");
+    f.title = "Copie de l'élève"; f.setAttribute("sandbox", "allow-scripts allow-modals");
+    f.src = `copie.html?v=${V}`;
+    f.contenu = c.contenu;
+    cadre.replaceChildren(f);
+    if (!c.vue_le) await donnees.copieVue(id).catch(() => {});
+  } catch (err) { if (location.hash === adresse) cadre.textContent = "Impossible d'afficher cette copie : " + err.message; }
+}
+window.addEventListener("message", (ev) => {
+  const f = $("copie-cadre").querySelector("iframe");
+  if (!f || ev.source !== f.contentWindow) return;
+  if (ev.data?.pret) f.contentWindow.postMessage({ copie: f.contenu, css: document.querySelector("style").textContent, v: V }, "*");
+  if (ev.data?.hauteur > 0) f.style.height = Math.ceil(ev.data.hauteur) + "px";
+});
+$("copie-imprimer").addEventListener("click", () => $("copie-cadre").querySelector("iframe")?.contentWindow.postMessage({ imprimer: true }, "*"));
+
+// Côté élève : ce qu'il faut à l'éditeur pour proposer « Envoyer au professeur » (rien pour la prof ou un invité)
+function envoiDe(ref, titre) {
+  if (!moiEleve) return null;
+  return {
+    async derniere() { return (await donnees.mesCopies()).find((c) => c.ref === ref)?.envoyee_le ?? null; },
+    envoyer: (contenu) => donnees.envoyerCopie(ref, titre.slice(0, 300), contenu),
+  };
+}
+
 async function afficherSeances() {
   const ul = $("seances");
   ul.replaceChildren();
@@ -1263,45 +1387,6 @@ let retourNotion = "#";
 const libelleRetour = () => enInvite() ? `← ${NOMS_CLASSES[eleveCourant.classe] ?? eleveCourant.classe}` : moiEleve ? "← Mon espace" : "← Retour à la fiche";
 const PARTIES = ["Cours", "Exercices", "Automatismes", "Fiches méthodes"];
 const cacheContenus = {};
-
-function chargerScript(src) {
-  return new Promise((ok, ko) => {
-    if (document.querySelector(`script[src="${src}"]`)) return ok();
-    const sc = document.createElement("script");
-    sc.src = src; sc.onload = ok; sc.onerror = () => ko(new Error("chargement impossible : " + src));
-    document.head.append(sc);
-  });
-}
-
-let biblios = null;
-function chargerBiblios() {
-  if (!biblios) {
-    const css = document.createElement("link");
-    css.rel = "stylesheet"; css.href = "https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css";
-    document.head.append(css);
-    biblios = Promise.all([
-      chargerScript("https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js"),
-      chargerScript("https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"),
-    ]);
-  }
-  return biblios;
-}
-
-// Markdown + formules : on met les formules de côté avant Markdown, puis on les rend avec KaTeX.
-function rendre(md) {
-  const formules = [];
-  const garde = (tex, bloc) => { formules.push([tex, bloc]); return `@@F${formules.length - 1}@@`; };
-  md = md.replace(/\$\$([\s\S]+?)\$\$/g, (_, t) => garde(t, true))
-         .replace(/\$([^$\n]+?)\$/g, (_, t) => garde(t, false));
-  let html = window.marked.parse(md);
-  html = html.replace(/@@F(\d+)@@/g, (_, i) => {
-    const [tex, bloc] = formules[+i];
-    try { return window.katex.renderToString(tex, { displayMode: bloc, throwOnError: false }); }
-    catch { return tex; }
-  });
-  // Étoiles de difficulté en couleur
-  return html.replace(/([★☆]{5})/g, '<span class="etoiles" aria-label="difficulté">$1</span>');
-}
 
 function trouverNotion(id) {
   for (const [cle, domaines] of Object.entries(PROGRAMMES))
@@ -1403,6 +1488,7 @@ async function afficherNotion(id, suite) {
         brouillon: nomPartie === "Automatismes" ? { cle: programme, cleBrouillon: `brouillon:${qui}` } : null,
         atelier: nomPartie === "Exercices" ? {
           cle: programme, page: zone, max: 10, id: exercice, adresse: adresseOnglet(id, "Exercices"), adresseDe: (e) => adresseNotion(id, e),
+          envoi: (e, ex) => envoiDe(`${id}~${e}`, `Exercice : ${ex.titre} (${info.notion})`),
           cleStock: `exercices:${qui}:${id}`, cleCopie: (e) => `copie:${qui}:exercices-${id}:${e}`,
         } : null,
         niveaux,
@@ -1503,7 +1589,7 @@ async function afficherSection(type, cle, slug) {
         lienNotion: (nom) => { const d = trouver(nom); return d && CONTENUS[idNotion(cle, d, nom)] ? "#notion-" + encodeURIComponent(idNotion(cle, d, nom)) : null; },
         enregistrer: enregistrer(idSection(type, cle)),
         revoir: () => {},
-        atelier: { cle, page: zone, max: 30, id: slug, adresse: "#approfondissement-" + cle, adresseDe: (id) => `#approfondissement-${cle}-${id}`, cleStock: `problemes:${utilisateur?.id ?? "anonyme"}:${cle}`, cleCopie: (id) => `copie:${utilisateur?.id ?? "anonyme"}:approfondissement-${cle}:${id}` },
+        atelier: { cle, page: zone, max: 30, envoi: (id, ex) => envoiDe(idSection(type, cle, id), `Approfondissement : ${ex.titre}`), id: slug, adresse: "#approfondissement-" + cle, adresseDe: (id) => `#approfondissement-${cle}-${id}`, cleStock: `problemes:${utilisateur?.id ?? "anonyme"}:${cle}`, cleCopie: (id) => `copie:${utilisateur?.id ?? "anonyme"}:approfondissement-${cle}:${id}` },
       });
       return;
     }
@@ -1511,7 +1597,7 @@ async function afficherSection(type, cle, slug) {
     if (!fiche) { listerEpreuves(zone, cle, EPREUVES[cle]); return; }
     const epreuve = (await import(`./exercices/epreuves/${cle}/${slug}.js?v=${V}`)).default;
     if (location.hash !== adresse) return;
-    monterEpreuve(zone, epreuve, { rendre, quarts: QUARTS, cleChrono: `chrono:${utilisateur?.id ?? "anonyme"}:${cle}:${slug}`, enregistrer: enregistrer(idSection(type, cle, slug)), espace: { cle, cleBrouillon: `copie:${utilisateur?.id ?? "anonyme"}:${cle}:${slug}`, retour: "#epreuves-" + cle } });
+    monterEpreuve(zone, epreuve, { rendre, quarts: QUARTS, cleChrono: `chrono:${utilisateur?.id ?? "anonyme"}:${cle}:${slug}`, enregistrer: enregistrer(idSection(type, cle, slug)), espace: { cle, cleBrouillon: `copie:${utilisateur?.id ?? "anonyme"}:${cle}:${slug}`, retour: "#epreuves-" + cle, slug, envoi: envoiDe(idSection(type, cle, slug), sectionDuResultat(idSection(type, cle, slug)).titre) } });
   } catch (err) { document.body.classList.remove("esp-large"); zone.textContent = "Impossible d'afficher cette page : " + err.message; }
 }
 

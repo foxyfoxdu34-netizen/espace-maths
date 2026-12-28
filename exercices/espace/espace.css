@@ -12,6 +12,9 @@ body.esp-large .ep-droite:has(> :is(.ep-notes, .ent-bilan)) { display:block; ove
 .ep-droite > .ent-bilan { border-top:0; padding-top:0; margin:0 0 20px; }
 .ep-droite > .ent-attente, .ep-droite > .erreur { padding:24px; }
 
+.ep-envoi { display:inline-flex; flex-wrap:wrap; align-items:center; gap:4px 8px; } .ep-envoi[hidden] { display:none; }
+.ep-envoi-etat { font-size:.85rem; color:var(--ok); } .ep-envoi-etat.echec { color:var(--erreur); }
+
 /* Questions dans le sujet */
 body.esp-large .esp-q { cursor:pointer; box-shadow:-10px 0 0 var(--carte), -13px 0 0 transparent; }
 body.esp-large .esp-q.survol { box-shadow:-10px 0 0 var(--carte), -13px 0 0 #b9c7e8; }
