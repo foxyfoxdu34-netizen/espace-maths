@@ -13,12 +13,34 @@ export function pleinEcran(oui) {
 const bouton = (cls, texte) => { const b = el("button", cls, texte); b.type = "button"; return b; };
 
 // options : { zone, barre, gauche, droite (déjà dans zone), titre, retour (adresse de « Quitter »), apres : bouton après lequel
-//             placer les réglages, aLEcran : boutons réservés à l'écran partagé, espace : options de monterEspace }
-export function ecranPartage({ zone, barre, gauche, droite, titre, retour, apres, aLEcran = [], espace }) {
+//             placer les réglages, aLEcran : boutons réservés à l'écran partagé, espace : options de monterEspace,
+//             envoi facultatif (élève connecté) : { derniere() : date du dernier envoi ou null, envoyer(reponses) : date }, promesses }
+export function ecranPartage({ zone, barre, gauche, droite, titre, retour, apres, aLEcran = [], espace, envoi }) {
   let travail = null, finie = false, rester = false;
   const partage = () => document.body.classList.contains("esp-large");
   const bMode = bouton("discret", "Travailler sur feuille"), bPlein = bouton("discret ep-plein", "Plein écran"), quitterLien = el("a", "ep-quitter", "← Quitter");
   quitterLien.href = retour;
+  if (envoi) aLEcran = [...aLEcran, boutonEnvoi()];
+  // « Envoyer au professeur » : tout ce qui est écrit part, y compris ce qui n'était pas encore posé dans le sujet
+  function boutonEnvoi() {
+    const boite = el("span", "ep-envoi"), b = bouton("", "Envoyer au professeur"), etat = el("span", "ep-envoi-etat");
+    etat.setAttribute("role", "status");
+    boite.append(b, etat);
+    const envoyee = (date) => {
+      b.textContent = "Renvoyer ma copie";
+      etat.textContent = `Envoyée le ${new Date(date).toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}`;
+    };
+    envoi.derniere().then((d) => { if (d && !b.disabled) envoyee(d); }).catch((err) => { if (err.code === "PGRST202") boite.remove(); }); // base pas encore prête
+    b.addEventListener("click", async () => {
+      if (!travail) return;
+      b.disabled = true;
+      etat.classList.remove("echec"); etat.textContent = "Envoi…";
+      try { envoyee(await envoi.envoyer(travail.copie())); }
+      catch (err) { etat.classList.add("echec"); etat.textContent = `Pas envoyée : ${err?.message || err}`; }
+      b.disabled = false;
+    });
+    return boite;
+  }
   const ouvrir = (oui, garder = true) => {
     document.body.classList.toggle("esp-large", oui);
     bMode.textContent = oui ? "Travailler sur feuille" : "Répondre à l'écran";

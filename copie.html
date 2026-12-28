@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Copie d'un élève</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap">
+</head>
+<body class="impression-tout">
+<div id="copie" class="contenu">Chargement…</div>
+<script type="module">
+// Lecture d'une copie envoyée, dans un cadre isolé ouvert par index.html. Le contenu vient d'un élève : cette page
+// ne travaille que sans origine (sandbox sans allow-same-origin), donc sans accès à la session ni aux données du site.
+const zone = document.getElementById("copie");
+if (window.origin !== "null" || window.parent === window) zone.textContent = "Cette page s'ouvre depuis la fiche de l'élève.";
+else {
+  const dire = (m) => window.parent.postMessage(m, "*");
+  let recu = false;
+  // Lecture seule : sans ce clavier inerte, MathLive veut parler à la page parente et échoue faute d'origine
+  window.mathVirtualKeyboard = Object.assign(new EventTarget(), { visible: false, show() {}, hide() {}, connect() {}, disconnect() {}, update() {}, updateToolbar() {} });
+  window.addEventListener("message", async (ev) => {
+    if (ev.source !== window.parent) return;
+    if (ev.data?.imprimer) { window.print(); return; }
+    if (!ev.data?.copie || recu) return;
+    recu = true;
+    const style = document.createElement("style");
+    style.textContent = ev.data.css + "\nbody { background:none; overflow-y:hidden; }";
+    document.head.prepend(style);
+    try {
+      const { monterCopie } = await import(`./exercices/copie.js?v=${ev.data.v}`);
+      await monterCopie(zone, ev.data.copie, ev.data.v);
+    } catch (err) { console.error(err); zone.textContent = "Impossible d'afficher cette copie : " + err.message; }
+  });
+  new ResizeObserver(() => dire({ hauteur: zone.getBoundingClientRect().bottom + 12 })).observe(zone);
+  dire({ pret: true });
+}
+</script>
+</body>
+</html>

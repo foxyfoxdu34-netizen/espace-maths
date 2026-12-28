@@ -1,6 +1,7 @@
 // Espace de travail d'une épreuve : la copie de l'élève, question par question.
 // Structure commune ; les outils viennent de maths.js, pc.js et ecriture.js (format : FORMAT.md).
 import { el, bouton, champ, texte, curseur, preparer, clavierEcran, gommerSaisie, finirGommage, ICONES } from "./champs.js";
+import { chargerMathLive } from "../moteur.js";
 import { outilsDe } from "./classes.js";
 
 const MENUS = [
@@ -21,6 +22,48 @@ function chargerOutils() {
   return (outilsCharges ??= Promise.all([import("./maths.js"), import("./pc.js"), import("./ecriture.js")].map((m) =>
     m.then((x) => x.default).catch((err) => { console.error("Outils non chargés :", err); return null; })))
     .then((ms) => ms.filter(Boolean)));
+}
+
+function installerStyles(modules) {
+  if (!document.getElementById("esp-styles")) {
+    const style = el("style");
+    style.id = "esp-styles";
+    style.textContent = modules.map((m) => m.css ?? "").join("\n");
+    document.head.append(style);
+  }
+  if (!document.getElementById("esp-css")) {
+    const lien = el("link");
+    lien.id = "esp-css"; lien.rel = "stylesheet"; lien.href = new URL("./espace.css", import.meta.url).href;
+    document.head.append(lien);
+  }
+}
+const contexteDe = (cle) => ({ cle, classe: cle.replace("PC-", ""), matiere: cle.startsWith("PC-") ? "pc" : "maths" });
+const figuresDe = (noeuds) => noeuds.flatMap((n) => [...(n.matches?.("svg") ? [n] : []), ...(n.querySelectorAll?.("svg[role=img]") ?? [])]).map((s) => s.outerHTML);
+function rendu(latex) {
+  const s = el("span");
+  s.innerHTML = window.katex.renderToString(latex, { throwOnError: false });
+  return s;
+}
+const MANQUE = "Ce bloc ne peut pas être affiché pour le moment. Son contenu est conservé.";
+
+// Relecture d'une copie envoyée, sans éditeur : renvoie poser(ou, blocs, énoncé affiché de l'exercice)
+export async function lecteurDeCopie(cle) {
+  const [modules] = await Promise.all([chargerOutils(), chargerMathLive()]);
+  installerStyles(modules);
+  const parId = new Map(modules.flatMap((m) => m.outils ?? []).map((o) => [o.id, o]));
+  const rien = () => {};
+  return (ou, blocs, noeuds = []) => {
+    const ctx = {
+      ...contexteDe(cle), lectureSeule: true, figures: figuresDe(noeuds), signaler: rien, bouton: () => el("span", "esp-rien"),
+      champ: (o = {}) => champ({ ...o, lectureSeule: true }), texte: (o = {}) => texte({ ...o, lectureSeule: true }), inserer: rien, ajouterBloc: rien, rendu,
+    };
+    for (const b of blocs) {
+      const zone = el("div", `esp-corps esp-type-${b.id}`);
+      ou.append(zone);
+      try { parId.get(b.id).monter(zone, b.etat, ctx); }
+      catch (err) { console.error(err); zone.replaceChildren(el("p", "esp-manque", MANQUE)); }
+    }
+  };
 }
 
 // Questions d'un énoncé affiché : paragraphes qui commencent par « 1. », « 2. a. », « b. », « Q3. » ou « Affirmation 2. »
@@ -55,27 +98,17 @@ export function questionsDe(noeuds) {
 //             surPage(ouverte) : une page vient de s'ouvrir ou de se fermer (petits écrans) }
 // questions : [{ cle, nom, noeuds, demarche (la question a aussi une case résultat), ailleurs() : répondu hors de l'éditeur }] ;
 // sans elles, les questions sont lues dans l'énoncé.
-// Renvoie { rendre() : enregistre tout et ferme l'éditeur, fermer(), demonter(), clavierVoulu() }
+// Renvoie { rendre() : enregistre tout et ferme l'éditeur, copie() : enregistre tout et renvoie les réponses, fermer(), demonter(), clavierVoulu() }
 export async function monterEspace({ cle, cleBrouillon, zone: moitie, exercices, surPage, touches: propres = [], simple = false, libre = false, sans = [] }) {
   const [modules] = await Promise.all([chargerOutils(), preparer(propres, simple)]);
   const outils = outilsDe(modules.flatMap((m) => m.outils ?? []), cle).filter((o) => !sans.includes(o.id));
   const menus = [...new Map([...MENUS, ...modules.flatMap((m) => m.menus ?? [])].map((m) => [m.id, m])).values()].sort((a, b) => a.ordre - b.ordre);
   const parId = new Map(modules.flatMap((m) => m.outils ?? []).map((o) => [o.id, o]));
-  if (!document.getElementById("esp-styles")) {
-    const style = el("style");
-    style.id = "esp-styles";
-    style.textContent = modules.map((m) => m.css ?? "").join("\n");
-    document.head.append(style);
-  }
-  if (!document.getElementById("esp-css")) {
-    const lien = el("link");
-    lien.id = "esp-css"; lien.rel = "stylesheet"; lien.href = new URL("./espace.css", import.meta.url).href;
-    document.head.append(lien);
-  }
+  installerStyles(modules);
 
   const primaire = cle === "Primaire";
   moitie.classList.toggle("esp-primaire", primaire);
-  const contexte = { cle, classe: cle.replace("PC-", ""), matiere: cle.startsWith("PC-") ? "pc" : "maths" };
+  const contexte = contexteDe(cle);
   let seule = false, gomme = false, uid = 0;
   const questions = []; // { cle, blocs: [{ uid, id, etat, element, corps, vue }], enregistre (blocs posés dans le sujet), passe, futur, actuel, figures }
   let qActive = null, bActif = null;
@@ -157,20 +190,15 @@ export async function monterEspace({ cle, cleBrouillon, zone: moitie, exercices,
       inserer, ajouterBloc, rendu,
     };
   }
-  function rendu(latex) {
-    const s = el("span");
-    s.innerHTML = window.katex.renderToString(latex, { throwOnError: false });
-    return s;
-  }
   function monterBloc(b, fige = false) {
     b.vue?.demonter?.();
     b.vue = null;
     const zone = el("div", `esp-corps esp-type-${b.id}`);
     b.corps.replaceChildren(zone);
     const o = parId.get(b.id);
-    if (!o?.monter) { zone.append(el("p", "esp-manque", "Ce bloc ne peut pas être affiché pour le moment. Son contenu est conservé.")); return; }
+    if (!o?.monter) { zone.append(el("p", "esp-manque", MANQUE)); return; }
     try { b.vue = o.monter(zone, structuredClone(b.etat), ctxPour(b, fige)); }
-    catch (err) { console.error(err); zone.replaceChildren(el("p", "esp-manque", "Ce bloc ne peut pas être affiché pour le moment. Son contenu est conservé.")); }
+    catch (err) { console.error(err); zone.replaceChildren(el("p", "esp-manque", MANQUE)); }
   }
   function creerBloc(q, id, etat, u = ++uid) {
     const b = { uid: u, id, etat, q, element: el("div", "esp-bloc"), corps: el("div") };
@@ -260,7 +288,7 @@ export async function monterEspace({ cle, cleBrouillon, zone: moitie, exercices,
   accueil.append(el("p", "esp-accueil-titre", "Choisis une question dans le sujet"), el("p", "", "Sa page s'ouvre ici. Quand ta réponse est prête, enregistre-la : elle apparaît sous la question, dans le sujet."));
   page.append(accueil);
   for (const [i, ex] of exercices.entries()) {
-    const figures = ex.noeuds.flatMap((n) => [...(n.matches?.("svg") ? [n] : []), ...(n.querySelectorAll?.("svg[role=img]") ?? [])]).map((s) => s.outerHTML);
+    const figures = figuresDe(ex.noeuds);
     for (const d of ex.questions ?? questionsDe(ex.noeuds)) {
       const q = {
         cle: `${i + 1}|${d.cle}`, nom: d.nom, titre: ex.titre, partie: d.partie, noeuds: d.noeuds, demarche: d.demarche, ailleurs: d.ailleurs, figures,
@@ -570,6 +598,12 @@ export async function monterEspace({ cle, cleBrouillon, zone: moitie, exercices,
   return {
     demonter() { nettoyer(); moitie.replaceChildren(); },
     clavierVoulu: () => clavierEcran.voulu,
+    // Toutes les réponses, pour l'envoi au professeur : { clé de la question : [{ id, etat }] } ; les brouillons sont d'abord enregistrés
+    copie() {
+      valider();
+      for (const q of questions) if (aEnregistrer(q)) enregistrer(q, false);
+      return Object.fromEntries(questions.filter((q) => q.enregistre.length).map((q) => [q.cle, structuredClone(q.enregistre)]));
+    },
     fermer() { valider(); finGomme(); fermerBandeau(); fermerPanneau(); window.mathVirtualKeyboard?.hide(); },
     // Épreuve terminée : tout est enregistré, l'éditeur laisse la place aux corrigés
     rendre() {
